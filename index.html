@@ -31374,8 +31374,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
       games.innerHTML=rencontres.map(m=>'<article class="sa-game"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team"><strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team"><strong>'+m.ext+'</strong></div></div></article>').join("");
     };
     select.onchange=afficher;
-    if(configuration.selectId&&jours.length===0)return;
-    afficher();
+    select.dispatchEvent(new Event("change"));
   }catch(e){console.warn("Résultats du championnat indisponibles :",e);}
 }
 async function appliquerJourneePubliqueParDefaut(equipe,selectId) {
