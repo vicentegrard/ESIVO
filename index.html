@@ -31364,12 +31364,17 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
     const afficher=()=>{
       const jour=Number(select.value);
       const rencontres=matchs.filter(m=>Number(m.journee)===jour).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.heure||"").localeCompare(b.heure||""));
+      if(!rencontres.length){
+        if(!configuration.selectId)games.innerHTML='<p class="sa-note">Aucune rencontre enregistrée pour cette journée.</p>';
+        return;
+      }
       const titre=document.getElementById(titleId),compteur=document.getElementById(countId);
       if(titre)titre.textContent="Journée "+jour;
       if(compteur)compteur.textContent=matchs.length+" MATCH"+(matchs.length>1?"S":"");
-      games.innerHTML=rencontres.length?rencontres.map(m=>'<article class="sa-game"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team"><strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team"><strong>'+m.ext+'</strong></div></div></article>').join(""):'<p class="sa-note">Aucune rencontre enregistrée pour cette journée.</p>';
+      games.innerHTML=rencontres.map(m=>'<article class="sa-game"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team"><strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team"><strong>'+m.ext+'</strong></div></div></article>').join("");
     };
     select.onchange=afficher;
+    if(configuration.selectId&&jours.length===0)return;
     afficher();
   }catch(e){console.warn("Résultats du championnat indisponibles :",e);}
 }
