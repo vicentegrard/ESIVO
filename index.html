@@ -14328,7 +14328,8 @@ ${anciens
             <p class="sa-note">Pts : points · J : joués · V : victoires · N : nuls · D : défaites · BP/BC : buts pour/contre · Diff. : différence de buts.</p>
           </section>
         </div>
-      `;
+      ;
+      await afficherJourneesChampionnatPubliques(equipe,contenu);`;
       return;
     }
 
@@ -14682,7 +14683,7 @@ const resultatsJ7 = [
         }
       });
       afficherJournee();
-      appliquerJourneePubliqueParDefaut("Seniors A", "sa-round-select");
+      await afficherJourneesChampionnatPubliques(equipe,contenu,{selectId:"sa-round-select",gamesId:"sa-games",countId:"sa-round-count",titleId:"sa-round-title"});
       return;
     }
 
@@ -30046,9 +30047,7 @@ const resultatsJ7 = [
             '</div></article>'
         ).join("");
       };
-      document.getElementById("sb-round-select").addEventListener("change", afficherJourneeB);
-      appliquerJourneePubliqueParDefaut("Seniors B", "sb-round-select");
-      afficherJourneeB();
+      await afficherJourneesChampionnatPubliques(equipe,contenu,{selectId:"sb-round-select",gamesId:"sb-games",countId:"sb-round-count",titleId:"sb-round-title"});
       return;
     }
 
@@ -30303,9 +30302,7 @@ const resultatsJ7 = [
             '</div></article>'
         ).join("");
       };
-      document.getElementById("sc-round-select").addEventListener("change", afficherJourneeC);
-      appliquerJourneePubliqueParDefaut("Seniors C", "sc-round-select");
-      afficherJourneeC();
+      await afficherJourneesChampionnatPubliques(equipe,contenu,{selectId:"sc-round-select",gamesId:"sc-games",countId:"sc-round-count",titleId:"sc-round-title"});
       return;
     }
 
@@ -30529,9 +30526,7 @@ const resultatsJ7 = [
           '</article>'
         ).join("");
       };
-      document.getElementById("sf-round-select").addEventListener("change", afficherJourneeF);
-      appliquerJourneePubliqueParDefaut("Seniors Féminines à 8", "sf-round-select");
-      afficherJourneeF();
+      await afficherJourneesChampionnatPubliques(equipe,contenu,{selectId:"sf-round-select",gamesId:"sf-games",countId:"sf-round-count",titleId:"sf-round-title"});
       return;
     }
 
@@ -30837,9 +30832,7 @@ const resultatsJ7 = [
             '</div></article>'
         ).join("");
       };
-      document.getElementById("sv-round-select").addEventListener("change", afficherJourneeVeterans);
-      afficherJourneeVeterans();
-      appliquerJourneePubliqueParDefaut("Seniors Vétérans", "sv-round-select");
+      await afficherJourneesChampionnatPubliques(equipe,contenu,{selectId:"sv-round-select",gamesId:"sv-games",countId:"sv-round-count",titleId:"sv-round-title"});
       return;
     }
 
@@ -30930,7 +30923,8 @@ const classementU13 = donneesFirestore.clubs;
             BP : buts pour · BC : buts contre · Diff. : différence de buts
           </p>
         </div>
-      `;
+      ;
+      await afficherJourneesChampionnatPubliques(equipe,contenu);`;
       return;
     }
 
@@ -31344,6 +31338,40 @@ async function enregistrerJourneeParDefautAdmin() {
   if(!equipe||!CHAMPIONNATS_JOURNEES.includes(equipe)){msg.textContent="Choisis un championnat.";return;}
   try{await window.esivoDb.collection("parametres_classements").doc(equipe).set({journeeParDefaut:journee,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});msg.textContent="Journée "+journee+" enregistrée pour "+equipe+".";}
   catch(e){msg.textContent="Erreur : "+e.message;}
+}
+async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration={}) {
+  if(!window.esivoDb||!contenu)return;
+  const slug={U13:"u13",U18:"u18","Seniors A":"sa","Seniors B":"sb","Seniors C":"sc","Seniors Vétérans":"sv","Seniors Féminines à 8":"sf"}[equipe];
+  if(!slug)return;
+  let selectId=configuration.selectId||"public-round-"+slug;
+  let gamesId=configuration.gamesId||"public-games-"+slug;
+  let countId=configuration.countId||"public-count-"+slug;
+  let titleId=configuration.titleId||"public-title-"+slug;
+  if(!configuration.selectId){
+    contenu.insertAdjacentHTML("beforeend",'<section class="sa-panel public-championship-round" id="public-round-panel-'+slug+'"><div class="sa-panel-head"><div><span class="sa-eyebrow">TOUTES LES RENCONTRES</span><h3>Résultats du championnat</h3></div><span class="sa-chip" id="'+countId+'">0 MATCH</span></div><div class="sa-round"><div class="sa-round-heading"><small>SAISON 2026–2027</small><strong id="'+titleId+'">Journée 1</strong></div><label class="sa-round-select-wrap"><span>Afficher la journée</span><select id="'+selectId+'" aria-label="Choisir une journée"></select></label></div><div class="sa-games" id="'+gamesId+'"></div></section>');
+  }
+  const select=document.getElementById(selectId),games=document.getElementById(gamesId);
+  if(!select||!games)return;
+  try{
+    const snap=await window.esivoDb.collection("championnats_matchs").where("equipe","==",equipe).get();
+    const matchs=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const jours=[...new Set(matchs.map(m=>Number(m.journee)).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
+    const maxJour= Math.max(30,...jours);
+    if(!configuration.selectId){select.innerHTML=Array.from({length:maxJour},(_,i)=>'<option value="'+(i+1)+'">Journée '+(i+1)+'</option>').join("");}
+    const param=await window.esivoDb.collection("parametres_classements").doc(equipe).get();
+    const journeeDefaut=String(param.exists?param.data().journeeParDefaut||1:1);
+    if([...select.options].some(o=>o.value===journeeDefaut))select.value=journeeDefaut;
+    const afficher=()=>{
+      const jour=Number(select.value);
+      const rencontres=matchs.filter(m=>Number(m.journee)===jour).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.heure||"").localeCompare(b.heure||""));
+      const titre=document.getElementById(titleId),compteur=document.getElementById(countId);
+      if(titre)titre.textContent="Journée "+jour;
+      if(compteur)compteur.textContent=matchs.length+" MATCH"+(matchs.length>1?"S":"");
+      games.innerHTML=rencontres.length?rencontres.map(m=>'<article class="sa-game"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team"><strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team"><strong>'+m.ext+'</strong></div></div></article>').join(""):'<p class="sa-note">Aucune rencontre enregistrée pour cette journée.</p>';
+    };
+    select.onchange=afficher;
+    afficher();
+  }catch(e){console.warn("Résultats du championnat indisponibles :",e);}
 }
 async function appliquerJourneePubliqueParDefaut(equipe,selectId) {
   const select=document.getElementById(selectId);if(!select)return;
