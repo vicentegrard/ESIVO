@@ -32012,7 +32012,19 @@ async function recalculerClassementChampionnatAdmin(equipe) {
   if(!CHAMPIONNATS_JOURNEES.includes(equipe))throw new Error("Championnat non autorisé.");
   const ref=window.esivoDb.collection("classements").doc(equipe);
   const snap=await window.esivoDb.collection("championnats_matchs").where("equipe","==",equipe).get();
-  const matchs=snap.docs.map(d=>d.data()).filter(m=>m.resultatEnregistre===true);
+  // Un même match peut exister sous l'ancien identifiant aléatoire et le nouvel identifiant calendrier.
+  // On ne le compte qu'une fois, en privilégiant la saisie liée au calendrier.
+  const matchsUniques=new Map();
+  snap.docs.forEach(d=>{
+    const m=d.data();
+    if(m.resultatEnregistre!==true)return;
+    const cle=[Number(m.journee)||0,normaliserNomClubClassement(m.dom),normaliserNomClubClassement(m.ext)].join("|");
+    const precedent=matchsUniques.get(cle);
+    if(!precedent || (d.id.startsWith("cal_")&&!precedent.id.startsWith("cal_"))){
+      matchsUniques.set(cle,{id:d.id,...m});
+    }
+  });
+  const matchs=[...matchsUniques.values()];
   await window.esivoDb.runTransaction(async tx=>{
     const doc=await tx.get(ref);if(!doc.exists)throw new Error("Le document de classement "+equipe+" est introuvable.");
     const donnees=doc.data();if(!Array.isArray(donnees.clubs))throw new Error("La liste des clubs est invalide.");
