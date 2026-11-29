@@ -32125,7 +32125,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
             equipe,journee:Number(numero),dom:f.dom,ext:f.ext,
             date:f.date||sauvegarde?.date||"",heure:f.heure||sauvegarde?.heure||"",
             logoDom:f.logoDom,logoExt:f.logoExt,
-            resultatEnregistre:!!sauvegarde,
+            resultatEnregistre:sauvegarde?true:(f.scoreDom!=null&&f.scoreExt!=null),
             scoreDom:sauvegarde?sauvegarde.scoreDom:f.scoreDom,
             scoreExt:sauvegarde?sauvegarde.scoreExt:f.scoreExt,
             forfait:sauvegarde?.forfait||false,penalite:sauvegarde?.penalite||false
@@ -32149,7 +32149,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
     if([...select.options].some(o=>o.value===journeeDefaut))select.value=journeeDefaut;
     const afficher=()=>{
       const jour=Number(select.value);
-      const rencontres=matchs.filter(m=>Number(m.journee)===jour).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.heure||"").localeCompare(b.heure||""));
+      const rencontres=matchs.filter(m=>Number(m.journee)===jour);\n      if(!calendrier)rencontres.sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.heure||"").localeCompare(b.heure||""));
       if(!rencontres.length){
         if(!configuration.selectId)games.innerHTML='<p class="sa-note">Aucune rencontre enregistrée pour cette journée.</p>';
         return;
