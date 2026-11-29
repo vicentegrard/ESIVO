@@ -14682,6 +14682,7 @@ const resultatsJ7 = [
         }
       });
       afficherJournee();
+      appliquerJourneePubliqueParDefaut("Seniors A", "sa-round-select");
       return;
     }
 
@@ -30838,6 +30839,7 @@ const resultatsJ7 = [
       };
       document.getElementById("sv-round-select").addEventListener("change", afficherJourneeVeterans);
       afficherJourneeVeterans();
+      appliquerJourneePubliqueParDefaut("Seniors Vétérans", "sv-round-select");
       return;
     }
 
