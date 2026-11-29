@@ -32116,18 +32116,21 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
     if(calendrier){
       Object.keys(calendrier).forEach(numero=>{
         const fixtures=calendrier[numero]||[];
-        fixtures.forEach(f=>{
+        fixtures.forEach((f,index)=>{
           if(!f.dom||!f.ext||!f.logoDom||!f.logoExt)return;
-          const cle=cleMatch(f);
-          const candidats=documents.filter(d=>Number(d.journee)===Number(numero)&&cleMatch(d)===cle&&d.resultatEnregistre);
-          const sauvegarde=candidats.find(d=>d.logoDom&&d.logoExt)||candidats[0];
+          // Seul le document créé par la vraie saisie de score de cette rencontre fait foi.
+          // Les anciens documents libres/doublons ne doivent jamais fournir un score public.
+          const idOfficiel="cal_"+slug+"_"+numero+"_"+index;
+          const sauvegarde=documents.find(d=>d.id===idOfficiel&&d.resultatEnregistre===true
+            &&Number.isInteger(Number(d.scoreDom))&&Number.isInteger(Number(d.scoreExt))
+            &&d.scoreDom!==null&&d.scoreExt!==null);
           matchs.push({
             equipe,journee:Number(numero),dom:f.dom,ext:f.ext,
             date:f.date||sauvegarde?.date||"",heure:f.heure||sauvegarde?.heure||"",
             logoDom:f.logoDom,logoExt:f.logoExt,
-            resultatEnregistre:sauvegarde?true:(f.scoreDom!=null&&f.scoreExt!=null),
-            scoreDom:sauvegarde?sauvegarde.scoreDom:f.scoreDom,
-            scoreExt:sauvegarde?sauvegarde.scoreExt:f.scoreExt,
+            resultatEnregistre:!!sauvegarde,
+            scoreDom:sauvegarde?Number(sauvegarde.scoreDom):null,
+            scoreExt:sauvegarde?Number(sauvegarde.scoreExt):null,
             forfait:sauvegarde?.forfait||false,penalite:sauvegarde?.penalite||false
           });
         });
