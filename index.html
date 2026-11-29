@@ -31243,6 +31243,659 @@ function reinitialiserFormulaireMatchChampionnatAdmin() {
   const options=document.getElementById("adminMatchDecisionOptions");if(options)options.hidden=true;
   const titre=document.getElementById("adminJourneeTitre");if(titre)titre.textContent="Nouveau match";
 }
+// Calendriers préchargés pour la saisie des scores dans l'administration.
+window.__ESIVO_CHAMPIONNAT_CALENDRIERS = window.__ESIVO_CHAMPIONNAT_CALENDRIERS || {};
+window.__ESIVO_CHAMPIONNAT_CALENDRIERS["Seniors A"] = {1: [
+        {date:"Samedi 5 septembre 2026",heure:"18h30",dom:"LYSTRIENNE",logoDom:"logos/lystrienne.png",scoreDom:2,ext:"THAON BRETTEVILLE B",logoExt:"logos/thaon-bretteville-b.png",scoreExt:1},
+        {date:"Samedi 5 septembre 2026",heure:"19h15",dom:"AVANT GARDE C",logoDom:"logos/avant-garde-c.png",scoreDom:1,ext:"TERRE ET MER",logoExt:"logos/terre-et-mer.png",scoreExt:0},
+        {date:"Dimanche 6 septembre 2026",heure:"15h00",dom:"LE TRONQUAY",logoDom:"logos/le-tronquay.png",scoreDom:0,ext:"IFS B",logoExt:"logos/ifs-b.png",scoreExt:4},
+        {date:"Dimanche 6 septembre 2026",heure:"15h00",dom:"ST VIGOR LE GRAND",logoDom:"logos/st-vigor-le-grand.png",scoreDom:4,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:1},
+        {date:"Dimanche 6 septembre 2026",heure:"15h00",dom:"MOUEN",logoDom:"logos/mouen.png",scoreDom:1,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:4},
+        {date:"Dimanche 6 septembre 2026",heure:"15h00",dom:"BRETTEVILLE/ODON",logoDom:"logos/bretteville-odon.png",scoreDom:1,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:1}
+      ],
+2: [
+        {date:"Samedi 19 septembre 2026",heure:"18h00",dom:"IFS B",logoDom:"logos/ifs-b.png",scoreDom:4,ext:"LYSTRIENNE",logoExt:"logos/lystrienne.png",scoreExt:1},
+        {date:"Samedi 19 septembre 2026",heure:"19h00",dom:"THAON BRETTEVILLE B",logoDom:"logos/thaon-bretteville-b.png",scoreDom:3,ext:"ST VIGOR LE GRAND",logoExt:"logos/st-vigor-le-grand.png",scoreExt:1},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"TROARN",logoDom:"logos/troarn.png",scoreDom:1,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:0},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"TERRE ET MER",logoDom:"logos/terre-et-mer.png",scoreDom:2,ext:"MOUEN",logoExt:"logos/mouen.png",scoreExt:2},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:3,ext:"AVANT GARDE C",logoExt:"logos/avant-garde-c.png",scoreExt:3},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"LE TRONQUAY",logoDom:"logos/le-tronquay.png",scoreDom:2,ext:"BRETTEVILLE/ODON",logoExt:"logos/bretteville-odon.png",scoreExt:2}
+      ],
+3: [
+        {date:"Samedi 3 octobre 2026",heure:"18h30",dom:"LYSTRIENNE",logoDom:"logos/lystrienne.png",scoreDom:3,ext:"LE TRONQUAY",logoExt:"logos/le-tronquay.png",scoreExt:0},
+        {date:"Samedi 3 octobre 2026",heure:"19h15",dom:"AVANT GARDE C",logoDom:"logos/avant-garde-c.png",scoreDom:3,ext:"THAON BRETTEVILLE B",logoExt:"logos/thaon-bretteville-b.png",scoreExt:3},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"ST VIGOR LE GRAND",logoDom:"logos/st-vigor-le-grand.png",scoreDom:0,ext:"IFS B",logoExt:"logos/ifs-b.png",scoreExt:0},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"BRETTEVILLE/ODON",logoDom:"logos/bretteville-odon.png",scoreDom:1,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:3},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:3,ext:"TERRE ET MER",logoExt:"logos/terre-et-mer.png",scoreExt:0},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"MOUEN",logoDom:"logos/mouen.png",scoreDom:1,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:3}
+      ],
+4: [
+        {date:"Vendredi 9 octobre 2026",heure:"20h00",dom:"THAON BRETTEVILLE B",logoDom:"logos/thaon-bretteville-b.png",scoreDom:5,ext:"MOUEN",logoExt:"logos/mouen.png",scoreExt:2},
+        {date:"Samedi 10 octobre 2026",heure:"16h00",dom:"IFS B",logoDom:"logos/ifs-b.png",scoreDom:2,ext:"AVANT GARDE C",logoExt:"logos/avant-garde-c.png",scoreExt:1},
+        {date:"Samedi 10 octobre 2026",heure:"18h30",dom:"LYSTRIENNE",logoDom:"logos/lystrienne.png",scoreDom:2,ext:"BRETTEVILLE/ODON",logoExt:"logos/bretteville-odon.png",scoreExt:0},
+        {date:"Dimanche 11 octobre 2026",heure:"15h00",dom:"TERRE ET MER",logoDom:"logos/terre-et-mer.png",scoreDom:0,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:0},
+        {date:"Dimanche 11 octobre 2026",heure:"15h00",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:3,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:1},
+        {date:"Dimanche 11 octobre 2026",heure:"15h00",dom:"LE TRONQUAY",logoDom:"logos/le-tronquay.png",scoreDom:2,ext:"ST VIGOR LE GRAND",logoExt:"logos/st-vigor-le-grand.png",scoreExt:2}
+      ],
+5: [
+        {date:"Samedi 17 octobre 2026",heure:"19h15",dom:"AVANT GARDE C",logoDom:"logos/avant-garde-c.png",scoreDom:2,ext:"LE TRONQUAY",logoExt:"logos/le-tronquay.png",scoreExt:0},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"ST VIGOR LE GRAND",logoDom:"logos/st-vigor-le-grand.png",scoreDom:1,ext:"LYSTRIENNE",logoExt:"logos/lystrienne.png",scoreExt:2},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"TROARN",logoDom:"logos/troarn.png",scoreDom:3,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:1},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:4,ext:"THAON BRETTEVILLE B",logoExt:"logos/thaon-bretteville-b.png",scoreExt:0},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"MOUEN",logoDom:"logos/mouen.png",scoreDom:0,ext:"IFS B",logoExt:"logos/ifs-b.png",scoreExt:4},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"BRETTEVILLE/ODON",logoDom:"logos/bretteville-odon.png",scoreDom:1,ext:"TERRE ET MER",logoExt:"logos/terre-et-mer.png",scoreExt:4}
+      ],
+6: [
+        {date:"Vendredi 23 octobre 2026",heure:"20h00",dom:"THAON BRETTEVILLE B",logoDom:"logos/thaon-bretteville-b.png",scoreDom:3,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:1},
+        {date:"Samedi 24 octobre 2026",heure:"19h00",dom:"IFS B",logoDom:"logos/ifs-b.png",scoreDom:0,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:3},
+        {date:"Dimanche 25 octobre 2026",heure:"12h30",dom:"AVANT GARDE C",logoDom:"logos/avant-garde-c.png",scoreDom:0,ext:"LYSTRIENNE",logoExt:"logos/lystrienne.png",scoreExt:0},
+        {date:"Dimanche 25 octobre 2026",heure:"15h00",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:3,ext:"TERRE ET MER",logoExt:"logos/terre-et-mer.png",scoreExt:2},
+        {date:"Dimanche 25 octobre 2026",heure:"15h00",dom:"LE TRONQUAY",logoDom:"logos/le-tronquay.png",scoreDom:3,ext:"MOUEN",logoExt:"logos/mouen.png",scoreExt:2},
+        {date:"Dimanche 25 octobre 2026",heure:"15h00",dom:"ST VIGOR LE GRAND",logoDom:"logos/st-vigor-le-grand.png",scoreDom:4,ext:"BRETTEVILLE/ODON",logoExt:"logos/bretteville-odon.png",scoreExt:0}
+      ],
+7: [
+        {date:"Samedi 31 octobre 2026",heure:"19h15",dom:"AVANT GARDE C",logoDom:"logos/avant-garde-c.png",scoreDom:0,ext:"ST VIGOR LE GRAND",logoExt:"logos/st-vigor-le-grand.png",scoreExt:5},
+        {date:"Dimanche 1er novembre 2026",heure:"14h30",dom:"MOUEN",logoDom:"logos/mouen.png",scoreDom:0,ext:"LYSTRIENNE",logoExt:"logos/lystrienne.png",scoreExt:7},
+        {date:"Dimanche 1er novembre 2026",heure:"14h30",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:1,ext:"LE TRONQUAY",logoExt:"logos/le-tronquay.png",scoreExt:2},
+        {date:"Dimanche 1er novembre 2026",heure:"14h30",dom:"TROARN",logoDom:"logos/troarn.png",scoreDom:1,ext:"IFS B",logoExt:"logos/ifs-b.png",scoreExt:1},
+        {date:"Dimanche 1er novembre 2026",heure:"14h30",dom:"TERRE ET MER",logoDom:"logos/terre-et-mer.png",scoreDom:2,ext:"THAON BRETTEVILLE B",logoExt:"logos/thaon-bretteville-b.png",scoreExt:2},
+        {date:"Dimanche 1er novembre 2026",heure:"14h30",dom:"BRETTEVILLE/ODON",logoDom:"logos/bretteville-odon.png",scoreDom:1,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:3}
+      ],
+8: [
+        {date:"Samedi 7 novembre 2026",heure:"18h00",dom:"IFS B",logoDom:"logos/ifs-b.png",scoreDom:2,ext:"TERRE ET MER",logoExt:"logos/terre-et-mer.png",scoreExt:2},
+        {date:"Samedi 7 novembre 2026",heure:"19h00",dom:"THAON BRETTEVILLE B",logoDom:"logos/thaon-bretteville-b.png",scoreDom:5,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:1},
+        {date:"Samedi 7 novembre 2026",heure:"19h15",dom:"AVANT GARDE C",logoDom:"logos/avant-garde-c.png",scoreDom:1,ext:"BRETTEVILLE/ODON",logoExt:"logos/bretteville-odon.png",scoreExt:1},
+        {date:"Dimanche 8 novembre 2026",heure:"14h30",dom:"LE TRONQUAY",logoDom:"logos/le-tronquay.png",scoreDom:0,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:4},
+        {date:"Dimanche 8 novembre 2026",heure:"14h30",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:0,ext:"LYSTRIENNE",logoExt:"logos/lystrienne.png",scoreExt:3},
+        {date:"Dimanche 8 novembre 2026",heure:"14h30",dom:"ST VIGOR LE GRAND",logoDom:"logos/st-vigor-le-grand.png",scoreDom:7,ext:"MOUEN",logoExt:"logos/mouen.png",scoreExt:0}
+      ],
+9: [
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"ST VIGOR LE GRAND",logoDom:"logos/st-vigor-le-grand.png",scoreDom:null,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:null},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"MOUEN",logoDom:"logos/mouen.png",scoreDom:null,ext:"AVANT GARDE C",logoExt:"logos/avant-garde-c.png",scoreExt:null},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"TROARN",logoDom:"logos/troarn.png",scoreDom:null,ext:"LYSTRIENNE",logoExt:"logos/lystrienne.png",scoreExt:null},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"BRETTEVILLE/ODON",logoDom:"logos/bretteville-odon.png",scoreDom:null,ext:"THAON BRETTEVILLE B",logoExt:"logos/thaon-bretteville-b.png",scoreExt:null},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"IFS B",logoExt:"logos/ifs-b.png",scoreExt:null},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"TERRE ET MER",logoDom:"logos/terre-et-mer.png",scoreDom:null,ext:"LE TRONQUAY",logoExt:"logos/le-tronquay.png",scoreExt:null}
+      ],
+10: [
+        {date:"Samedi 28 novembre 2026",heure:"18h00",dom:"IFS B",logoDom:"logos/ifs-b.png",scoreDom:null,ext:"THAON BRETTEVILLE B",logoExt:"logos/thaon-bretteville-b.png",scoreExt:null},
+        {date:"Samedi 28 novembre 2026",heure:"18h30",dom:"LYSTRIENNE",logoDom:"logos/lystrienne.png",scoreDom:null,ext:"TERRE ET MER",logoExt:"logos/terre-et-mer.png",scoreExt:null},
+        {date:"Samedi 28 novembre 2026",heure:"19h15",dom:"AVANT GARDE C",logoDom:"logos/avant-garde-c.png",scoreDom:null,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:null},
+        {date:"Dimanche 29 novembre 2026",heure:"14h30",dom:"LE TRONQUAY",logoDom:"logos/le-tronquay.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Dimanche 29 novembre 2026",heure:"14h30",dom:"ST VIGOR LE GRAND",logoDom:"logos/st-vigor-le-grand.png",scoreDom:null,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:null},
+        {date:"Dimanche 29 novembre 2026",heure:"14h30",dom:"MOUEN",logoDom:"logos/mouen.png",scoreDom:null,ext:"BRETTEVILLE/ODON",logoExt:"logos/bretteville-odon.png",scoreExt:null}
+      ],
+11: [
+        {date:"Samedi 5 décembre 2026",heure:"18h00",dom:"IFS B",logoDom:"logos/ifs-b.png",scoreDom:null,ext:"BRETTEVILLE/ODON",logoExt:"logos/bretteville-odon.png",scoreExt:null},
+        {date:"Samedi 5 décembre 2026",heure:"19h00",dom:"THAON BRETTEVILLE B",logoDom:"logos/thaon-bretteville-b.png",scoreDom:null,ext:"LE TRONQUAY",logoExt:"logos/le-tronquay.png",scoreExt:null},
+        {date:"Dimanche 6 décembre 2026",heure:"14h30",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:null,ext:"MOUEN",logoExt:"logos/mouen.png",scoreExt:null},
+        {date:"Dimanche 6 décembre 2026",heure:"14h30",dom:"TROARN",logoDom:"logos/troarn.png",scoreDom:null,ext:"AVANT GARDE C",logoExt:"logos/avant-garde-c.png",scoreExt:null},
+        {date:"Dimanche 6 décembre 2026",heure:"14h30",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"LYSTRIENNE",logoExt:"logos/lystrienne.png",scoreExt:null},
+        {date:"Dimanche 6 décembre 2026",heure:"14h30",dom:"TERRE ET MER",logoDom:"logos/terre-et-mer.png",scoreDom:null,ext:"ST VIGOR LE GRAND",logoExt:"logos/st-vigor-le-grand.png",scoreExt:null}
+      ],
+12: [
+        {date:"Samedi 30 janvier 2027",heure:"18h30",dom:"LYSTRIENNE",logoDom:"logos/lystrienne.png",scoreDom:null,ext:"IFS B",logoExt:"logos/ifs-b.png",scoreExt:null},
+        {date:"Samedi 30 janvier 2027",heure:"19h15",dom:"AVANT GARDE C",logoDom:"logos/avant-garde-c.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:null,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:null},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"MOUEN",logoDom:"logos/mouen.png",scoreDom:null,ext:"TERRE ET MER",logoExt:"logos/terre-et-mer.png",scoreExt:null},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"ST VIGOR LE GRAND",logoDom:"logos/st-vigor-le-grand.png",scoreDom:null,ext:"THAON BRETTEVILLE B",logoExt:"logos/thaon-bretteville-b.png",scoreExt:null},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"BRETTEVILLE/ODON",logoDom:"logos/bretteville-odon.png",scoreDom:null,ext:"LE TRONQUAY",logoExt:"logos/le-tronquay.png",scoreExt:null}
+      ],
+13: [
+        {date:"Samedi 6 février 2027",heure:"18h",dom:"IFS B",logoDom:"logos/ifs-b.png",scoreDom:null,ext:"ST VIGOR LE GRAND",logoExt:"logos/st-vigor-le-grand.png",scoreExt:null},
+        {date:"Samedi 6 février 2027",heure:"19h",dom:"THAON BRETTEVILLE B",logoDom:"logos/thaon-bretteville-b.png",scoreDom:null,ext:"AVANT GARDE C",logoExt:"logos/avant-garde-c.png",scoreExt:null},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"LE TRONQUAY",logoDom:"logos/le-tronquay.png",scoreDom:null,ext:"LYSTRIENNE",logoExt:"logos/lystrienne.png",scoreExt:null},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"TROARN",logoDom:"logos/troarn.png",scoreDom:null,ext:"BRETTEVILLE/ODON",logoExt:"logos/bretteville-odon.png",scoreExt:null},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"TERRE ET MER",logoDom:"logos/terre-et-mer.png",scoreDom:null,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:null},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"MOUEN",logoExt:"logos/mouen.png",scoreExt:null}
+      ],
+14: [
+        {date:"Samedi 13 février 2027",heure:"19h15",dom:"AVANT GARDE C",logoDom:"logos/avant-garde-c.png",scoreDom:null,ext:"IFS B",logoExt:"logos/ifs-b.png",scoreExt:null},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"TROARN",logoDom:"logos/troarn.png",scoreDom:null,ext:"TERRE ET MER",logoExt:"logos/terre-et-mer.png",scoreExt:null},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"MOUEN",logoDom:"logos/mouen.png",scoreDom:null,ext:"THAON BRETTEVILLE B",logoExt:"logos/thaon-bretteville-b.png",scoreExt:null},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"ST VIGOR LE GRAND",logoDom:"logos/st-vigor-le-grand.png",scoreDom:null,ext:"LE TRONQUAY",logoExt:"logos/le-tronquay.png",scoreExt:null},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"BRETTEVILLE/ODON",logoDom:"logos/bretteville-odon.png",scoreDom:null,ext:"LYSTRIENNE",logoExt:"logos/lystrienne.png",scoreExt:null}
+      ],
+15: [
+        {date:"Samedi 13 mars 2027",heure:"18h",dom:"IFS B",logoDom:"logos/ifs-b.png",scoreDom:null,ext:"MOUEN",logoExt:"logos/mouen.png",scoreExt:null},
+        {date:"Samedi 13 mars 2027",heure:"18h30",dom:"LYSTRIENNE",logoDom:"logos/lystrienne.png",scoreDom:null,ext:"ST VIGOR LE GRAND",logoExt:"logos/st-vigor-le-grand.png",scoreExt:null},
+        {date:"Samedi 13 mars 2027",heure:"19h",dom:"THAON BRETTEVILLE B",logoDom:"logos/thaon-bretteville-b.png",scoreDom:null,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:null},
+        {date:"Dimanche 14 mars 2027",heure:"15h",dom:"LE TRONQUAY",logoDom:"logos/le-tronquay.png",scoreDom:null,ext:"AVANT GARDE C",logoExt:"logos/avant-garde-c.png",scoreExt:null},
+        {date:"Dimanche 14 mars 2027",heure:"15h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:null},
+        {date:"Dimanche 14 mars 2027",heure:"15h",dom:"TERRE ET MER",logoDom:"logos/terre-et-mer.png",scoreDom:null,ext:"BRETTEVILLE/ODON",logoExt:"logos/bretteville-odon.png",scoreExt:null}
+      ],
+16: [
+        {date:"Samedi 20 mars 2027",heure:"19h15",dom:"LYSTRIENNE",logoDom:"logos/lystrienne.png",scoreDom:null,ext:"AVANT GARDE C",logoExt:"logos/avant-garde-c.png",scoreExt:null},
+        {date:"Dimanche 21 mars 2027",heure:"15h",dom:"TERRE ET MER",logoDom:"logos/terre-et-mer.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Dimanche 21 mars 2027",heure:"15h",dom:"TROARN",logoDom:"logos/troarn.png",scoreDom:null,ext:"THAON BRETTEVILLE B",logoExt:"logos/thaon-bretteville-b.png",scoreExt:null},
+        {date:"Dimanche 21 mars 2027",heure:"15h",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:null,ext:"IFS B",logoExt:"logos/ifs-b.png",scoreExt:null},
+        {date:"Dimanche 21 mars 2027",heure:"15h",dom:"MOUEN",logoDom:"logos/mouen.png",scoreDom:null,ext:"LE TRONQUAY",logoExt:"logos/le-tronquay.png",scoreExt:null},
+        {date:"Dimanche 21 mars 2027",heure:"15h",dom:"BRETTEVILLE/ODON",logoDom:"logos/bretteville-odon.png",scoreDom:null,ext:"ST VIGOR LE GRAND",logoExt:"logos/st-vigor-le-grand.png",scoreExt:null}
+      ],
+17: [
+        {date:"Samedi 3 avril 2027",heure:"18h",dom:"IFS B",logoDom:"logos/ifs-b.png",scoreDom:null,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:null},
+        {date:"Samedi 3 avril 2027",heure:"18h30",dom:"LYSTRIENNE",logoDom:"logos/lystrienne.png",scoreDom:null,ext:"MOUEN",logoExt:"logos/mouen.png",scoreExt:null},
+        {date:"Samedi 3 avril 2027",heure:"19h",dom:"THAON BRETTEVILLE B",logoDom:"logos/thaon-bretteville-b.png",scoreDom:null,ext:"TERRE ET MER",logoExt:"logos/terre-et-mer.png",scoreExt:null},
+        {date:"Dimanche 4 avril 2027",heure:"15h",dom:"ST VIGOR LE GRAND",logoDom:"logos/st-vigor-le-grand.png",scoreDom:null,ext:"AVANT GARDE C",logoExt:"logos/avant-garde-c.png",scoreExt:null},
+        {date:"Dimanche 4 avril 2027",heure:"15h",dom:"LE TRONQUAY",logoDom:"logos/le-tronquay.png",scoreDom:null,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:null},
+        {date:"Dimanche 4 avril 2027",heure:"15h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"BRETTEVILLE/ODON",logoExt:"logos/bretteville-odon.png",scoreExt:null}
+      ],
+18: [
+        {date:"Dimanche 11 avril 2027",heure:"15h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"THAON BRETTEVILLE B",logoExt:"logos/thaon-bretteville-b.png",scoreExt:null},
+        {date:"Dimanche 11 avril 2027",heure:"15h",dom:"TERRE ET MER",logoDom:"logos/terre-et-mer.png",scoreDom:null,ext:"IFS B",logoExt:"logos/ifs-b.png",scoreExt:null},
+        {date:"Dimanche 11 avril 2027",heure:"15h",dom:"TROARN",logoDom:"logos/troarn.png",scoreDom:null,ext:"LE TRONQUAY",logoExt:"logos/le-tronquay.png",scoreExt:null},
+        {date:"Dimanche 11 avril 2027",heure:"15h",dom:"LYSTRIENNE",logoDom:"logos/lystrienne.png",scoreDom:null,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:null},
+        {date:"Dimanche 11 avril 2027",heure:"15h",dom:"MOUEN",logoDom:"logos/mouen.png",scoreDom:null,ext:"ST VIGOR LE GRAND",logoExt:"logos/st-vigor-le-grand.png",scoreExt:null},
+        {date:"Dimanche 11 avril 2027",heure:"15h",dom:"BRETTEVILLE/ODON",logoDom:"logos/bretteville-odon.png",scoreDom:null,ext:"AVANT GARDE C",logoExt:"logos/avant-garde-c.png",scoreExt:null}
+      ],
+19: [
+        {date:"Samedi 17 avril 2027",heure:"18h",dom:"IFS B",logoDom:"logos/ifs-b.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Samedi 17 avril 2027",heure:"18h30",dom:"LYSTRIENNE",logoDom:"logos/lystrienne.png",scoreDom:null,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:null},
+        {date:"Samedi 17 avril 2027",heure:"19h",dom:"THAON BRETTEVILLE B",logoDom:"logos/thaon-bretteville-b.png",scoreDom:null,ext:"BRETTEVILLE/ODON",logoExt:"logos/bretteville-odon.png",scoreExt:null},
+        {date:"Samedi 17 avril 2027",heure:"19h15",dom:"AVANT GARDE C",logoDom:"logos/avant-garde-c.png",scoreDom:null,ext:"MOUEN",logoExt:"logos/mouen.png",scoreExt:null},
+        {date:"Dimanche 18 avril 2027",heure:"15h",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:null,ext:"ST VIGOR LE GRAND",logoExt:"logos/st-vigor-le-grand.png",scoreExt:null},
+        {date:"Dimanche 18 avril 2027",heure:"15h",dom:"LE TRONQUAY",logoDom:"logos/le-tronquay.png",scoreDom:null,ext:"TERRE ET MER",logoExt:"logos/terre-et-mer.png",scoreExt:null}
+      ],
+20: [
+        {date:"Samedi 24 avril 2027",heure:"19h",dom:"THAON BRETTEVILLE B",logoDom:"logos/thaon-bretteville-b.png",scoreDom:null,ext:"IFS B",logoExt:"logos/ifs-b.png",scoreExt:null},
+        {date:"Dimanche 25 avril 2027",heure:"15h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"LE TRONQUAY",logoExt:"logos/le-tronquay.png",scoreExt:null},
+        {date:"Dimanche 25 avril 2027",heure:"15h",dom:"TERRE ET MER",logoDom:"logos/terre-et-mer.png",scoreDom:null,ext:"LYSTRIENNE",logoExt:"logos/lystrienne.png",scoreExt:null},
+        {date:"Dimanche 25 avril 2027",heure:"15h",dom:"TROARN",logoDom:"logos/troarn.png",scoreDom:null,ext:"ST VIGOR LE GRAND",logoExt:"logos/st-vigor-le-grand.png",scoreExt:null},
+        {date:"Dimanche 25 avril 2027",heure:"15h",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:null,ext:"AVANT GARDE C",logoExt:"logos/avant-garde-c.png",scoreExt:null},
+        {date:"Dimanche 25 avril 2027",heure:"15h",dom:"BRETTEVILLE/ODON",logoDom:"logos/bretteville-odon.png",scoreDom:null,ext:"MOUEN",logoExt:"logos/mouen.png",scoreExt:null}
+      ],
+21: [
+        {date:"Samedi 8 mai 2027",heure:"18h30",dom:"LYSTRIENNE",logoDom:"logos/lystrienne.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Samedi 8 mai 2027",heure:"19h15",dom:"AVANT GARDE C",logoDom:"logos/avant-garde-c.png",scoreDom:null,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:null},
+        {date:"Dimanche 9 mai 2027",heure:"15h",dom:"MOUEN",logoDom:"logos/mouen.png",scoreDom:null,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:null},
+        {date:"Dimanche 9 mai 2027",heure:"15h",dom:"LE TRONQUAY",logoDom:"logos/le-tronquay.png",scoreDom:null,ext:"THAON BRETTEVILLE B",logoExt:"logos/thaon-bretteville-b.png",scoreExt:null},
+        {date:"Dimanche 9 mai 2027",heure:"15h",dom:"ST VIGOR LE GRAND",logoDom:"logos/st-vigor-le-grand.png",scoreDom:null,ext:"TERRE ET MER",logoExt:"logos/terre-et-mer.png",scoreExt:null},
+        {date:"Dimanche 9 mai 2027",heure:"15h",dom:"BRETTEVILLE/ODON",logoDom:"logos/bretteville-odon.png",scoreDom:null,ext:"IFS B",logoExt:"logos/ifs-b.png",scoreExt:null}
+      ],
+22: [
+        {date:"Samedi 22 mai 2027",heure:"18h",dom:"IFS B",logoDom:"logos/ifs-b.png",scoreDom:null,ext:"LE TRONQUAY",logoExt:"logos/le-tronquay.png",scoreExt:null},
+        {date:"Samedi 22 mai 2027",heure:"19h",dom:"THAON BRETTEVILLE B",logoDom:"logos/thaon-bretteville-b.png",scoreDom:null,ext:"LYSTRIENNE",logoExt:"logos/lystrienne.png",scoreExt:null},
+        {date:"Dimanche 23 mai 2027",heure:"15h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"ST VIGOR LE GRAND",logoExt:"logos/st-vigor-le-grand.png",scoreExt:null},
+        {date:"Dimanche 23 mai 2027",heure:"15h",dom:"TERRE ET MER",logoDom:"logos/terre-et-mer.png",scoreDom:null,ext:"AVANT GARDE C",logoExt:"logos/avant-garde-c.png",scoreExt:null},
+        {date:"Dimanche 23 mai 2027",heure:"15h",dom:"TROARN",logoDom:"logos/troarn.png",scoreDom:null,ext:"MOUEN",logoExt:"logos/mouen.png",scoreExt:null},
+        {date:"Dimanche 23 mai 2027",heure:"15h",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:null,ext:"BRETTEVILLE/ODON",logoExt:"logos/bretteville-odon.png",scoreExt:null}
+      ]};
+window.__ESIVO_CHAMPIONNAT_CALENDRIERS["Seniors B"] = {1: [
+        {date:"Samedi 5 septembre 2026",heure:"18h30",dom:"COURSEULLES B",logoDom:"logos/courseulles.png",scoreDom:1,ext:"BRETTEVILLE/ODON B",logoExt:"logos/bretteville-odon.png",scoreExt:2},
+        {date:"Samedi 5 septembre 2026",heure:"18h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",scoreDom:4,ext:"ES PORTAISE",logoExt:"logos/es-portaise.png",scoreExt:2},
+        {date:"Dimanche 6 septembre 2026",heure:"15h00",dom:"TRÉVIÈRES",logoDom:"logos/trevieres.png",scoreDom:3,ext:"THAON BRETTEVILLE C",logoExt:"logos/thaon-bretteville-b.png",scoreExt:6},
+        {date:"Dimanche 6 septembre 2026",heure:"15h00",dom:"TERRE ET MER B",logoDom:"logos/terre-et-mer.png",scoreDom:2,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:0},
+        {date:"Dimanche 6 septembre 2026",heure:"15h00",dom:"ESIVO B",logoDom:"logos/esivo.png",scoreDom:0,ext:"HASTINGS",logoExt:"logos/hastings.png",scoreExt:1},
+        {date:"Dimanche 6 septembre 2026",heure:"15h00",dom:"CHEMIN VERT B",logoDom:"logos/chemin-vert.png",scoreDom:0,ext:"BASLY",logoExt:"logos/basly.png",scoreExt:3}
+      ],
+2: [
+        {date:"Samedi 19 septembre 2026",heure:"18h30",dom:"COURSEULLES B",logoDom:"logos/courseulles.png",scoreDom:1,ext:"CHEMIN VERT B",logoExt:"logos/chemin-vert.png",scoreExt:0},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"ES PORTAISE",logoDom:"logos/es-portaise.png",scoreDom:9,ext:"BASLY",logoExt:"logos/basly.png",scoreExt:2},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"HASTINGS",logoDom:"logos/hastings.png",scoreDom:2,ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",scoreExt:1},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:3,ext:"ESIVO B",logoExt:"logos/esivo.png",scoreExt:0},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"THAON BRETTEVILLE C",logoDom:"logos/thaon-bretteville-b.png",scoreDom:4,ext:"TERRE ET MER B",logoExt:"logos/terre-et-mer.png",scoreExt:2},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"BRETTEVILLE/ODON B",logoDom:"logos/bretteville-odon.png",scoreDom:2,ext:"TRÉVIÈRES",logoExt:"logos/trevieres.png",scoreExt:0}
+      ],
+3: [
+        {date:"Samedi 3 octobre 2026",heure:"18h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",scoreDom:3,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:3},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"TERRE ET MER B",logoDom:"logos/terre-et-mer.png",scoreDom:3,ext:"BRETTEVILLE/ODON B",logoExt:"logos/bretteville-odon.png",scoreExt:2},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"TRÉVIÈRES",logoDom:"logos/trevieres.png",scoreDom:1,ext:"COURSEULLES B",logoExt:"logos/courseulles.png",scoreExt:3},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"ESIVO B",logoDom:"logos/esivo.png",scoreDom:1,ext:"THAON BRETTEVILLE C",logoExt:"logos/thaon-bretteville-b.png",scoreExt:6},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"CHEMIN VERT B",logoDom:"logos/chemin-vert.png",scoreDom:0,ext:"ES PORTAISE",logoExt:"logos/es-portaise.png",scoreExt:1},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"BASLY",logoDom:"logos/basly.png",scoreDom:7,ext:"HASTINGS",logoExt:"logos/hastings.png",scoreExt:2}
+      ],
+4: [
+        {date:"Samedi 10 octobre 2026",heure:"18h30",dom:"COURSEULLES B",logoDom:"logos/courseulles.png",scoreDom:2,ext:"TERRE ET MER B",logoExt:"logos/terre-et-mer.png",scoreExt:0},
+        {date:"Dimanche 11 octobre 2026",heure:"15h00",dom:"HASTINGS",logoDom:"logos/hastings.png",scoreDom:2,ext:"ES PORTAISE",logoExt:"logos/es-portaise.png",scoreExt:3},
+        {date:"Dimanche 11 octobre 2026",heure:"15h00",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:1,ext:"BASLY",logoExt:"logos/basly.png",scoreExt:0},
+        {date:"Dimanche 11 octobre 2026",heure:"15h00",dom:"THAON BRETTEVILLE C",logoDom:"logos/thaon-bretteville-b.png",scoreDom:0,ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",scoreExt:3,note:"Pénalité"},
+        {date:"Dimanche 11 octobre 2026",heure:"15h00",dom:"BRETTEVILLE/ODON B",logoDom:"logos/bretteville-odon.png",scoreDom:3,ext:"ESIVO B",logoExt:"logos/esivo.png",scoreExt:2},
+        {date:"Dimanche 11 octobre 2026",heure:"15h00",dom:"TRÉVIÈRES",logoDom:"logos/trevieres.png",scoreDom:4,ext:"CHEMIN VERT B",logoExt:"logos/chemin-vert.png",scoreExt:3}
+      ],
+5: [
+        {date:"Samedi 17 octobre 2026",heure:"18h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",scoreDom:4,ext:"BRETTEVILLE/ODON B",logoExt:"logos/bretteville-odon.png",scoreExt:1},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"TERRE ET MER B",logoDom:"logos/terre-et-mer.png",scoreDom:1,ext:"TRÉVIÈRES",logoExt:"logos/trevieres.png",scoreExt:1},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"ESIVO B",logoDom:"logos/esivo.png",scoreDom:1,ext:"COURSEULLES B",logoExt:"logos/courseulles.png",scoreExt:7},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"ES PORTAISE",logoDom:"logos/es-portaise.png",scoreDom:5,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:0},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"BASLY",logoDom:"logos/basly.png",scoreDom:1,ext:"THAON BRETTEVILLE C",logoExt:"logos/thaon-bretteville-b.png",scoreExt:1},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"CHEMIN VERT B",logoDom:"logos/chemin-vert.png",scoreDom:0,ext:"HASTINGS",logoExt:"logos/hastings.png",scoreExt:3,note:"Pénalité"}
+      ],
+6: [
+        {date:"Dimanche 25 octobre 2026",heure:"15h00",dom:"THAON BRETTEVILLE C",logoDom:"logos/thaon-bretteville-b.png",scoreDom:2,ext:"ES PORTAISE",logoExt:"logos/es-portaise.png",scoreExt:3},
+        {date:"Dimanche 25 octobre 2026",heure:"15h00",dom:"BRETTEVILLE/ODON B",logoDom:"logos/bretteville-odon.png",scoreDom:1,ext:"BASLY",logoExt:"logos/basly.png",scoreExt:0},
+        {date:"Dimanche 25 octobre 2026",heure:"15h00",dom:"TRÉVIÈRES",logoDom:"logos/trevieres.png",scoreDom:1,ext:"ESIVO B",logoExt:"logos/esivo.png",scoreExt:0},
+        {date:"Dimanche 25 octobre 2026",heure:"15h00",dom:"TERRE ET MER B",logoDom:"logos/terre-et-mer.png",scoreDom:0,ext:"CHEMIN VERT B",logoExt:"logos/chemin-vert.png",scoreExt:0},
+        {date:"Mercredi 11 novembre 2026",heure:"15h00",dom:"COURSEULLES B",logoDom:"logos/courseulles.png",scoreDom:1,ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",scoreExt:1},
+        {date:"Dimanche 15 novembre 2026",heure:"15h00",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:5,ext:"HASTINGS",logoExt:"logos/hastings.png",scoreExt:3}
+      ],
+7: [
+        {date:"Samedi 31 octobre 2026",heure:"18h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",scoreDom:4,ext:"TRÉVIÈRES",logoExt:"logos/trevieres.png",scoreExt:4},
+        {date:"Dimanche 1er novembre 2026",heure:"14h30",dom:"ESIVO B",logoDom:"logos/esivo.png",scoreDom:2,ext:"TERRE ET MER B",logoExt:"logos/terre-et-mer.png",scoreExt:3},
+        {date:"Dimanche 1er novembre 2026",heure:"14h30",dom:"BASLY",logoDom:"logos/basly.png",scoreDom:1,ext:"COURSEULLES B",logoExt:"logos/courseulles.png",scoreExt:1},
+        {date:"Dimanche 1er novembre 2026",heure:"14h30",dom:"ES PORTAISE",logoDom:"logos/es-portaise.png",scoreDom:4,ext:"BRETTEVILLE/ODON B",logoExt:"logos/bretteville-odon.png",scoreExt:1},
+        {date:"Dimanche 1er novembre 2026",heure:"14h30",dom:"HASTINGS",logoDom:"logos/hastings.png",scoreDom:2,ext:"THAON BRETTEVILLE C",logoExt:"logos/thaon-bretteville-b.png",scoreExt:0},
+        {date:"Dimanche 1er novembre 2026",heure:"14h30",dom:"CHEMIN VERT B",logoDom:"logos/chemin-vert.png",scoreDom:2,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:1}
+      ],
+8: [
+        {date:"Samedi 7 novembre 2026",heure:"18h30",dom:"COURSEULLES B",logoDom:"logos/courseulles.png",scoreDom:0,ext:"ES PORTAISE",logoExt:"logos/es-portaise.png",scoreExt:0},
+        {date:"Dimanche 8 novembre 2026",heure:"14h30",dom:"THAON BRETTEVILLE C",logoDom:"logos/thaon-bretteville-b.png",scoreDom:2,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:3},
+        {date:"Dimanche 8 novembre 2026",heure:"14h30",dom:"BRETTEVILLE/ODON B",logoDom:"logos/bretteville-odon.png",scoreDom:0,ext:"HASTINGS",logoExt:"logos/hastings.png",scoreExt:5},
+        {date:"Dimanche 8 novembre 2026",heure:"14h30",dom:"TRÉVIÈRES",logoDom:"logos/trevieres.png",scoreDom:0,ext:"BASLY",logoExt:"logos/basly.png",scoreExt:1},
+        {date:"Dimanche 8 novembre 2026",heure:"14h30",dom:"TERRE ET MER B",logoDom:"logos/terre-et-mer.png",scoreDom:1,ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",scoreExt:3},
+        {date:"Dimanche 8 novembre 2026",heure:"14h30",dom:"ESIVO B",logoDom:"logos/esivo.png",scoreDom:1,ext:"CHEMIN VERT B",logoExt:"logos/chemin-vert.png",scoreExt:2}
+      ],
+9: [
+        {date:"Samedi 12 décembre 2026",heure:"18h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",ext:"ESIVO B",logoExt:"logos/esivo.png",aVenir:true},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"BASLY",logoDom:"logos/basly.png",ext:"TERRE ET MER B",logoExt:"logos/terre-et-mer.png",aVenir:true},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"ES PORTAISE",logoDom:"logos/es-portaise.png",ext:"TRÉVIÈRES",logoExt:"logos/trevieres.png",aVenir:true},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"CHEMIN VERT B",logoDom:"logos/chemin-vert.png",ext:"THAON BRETTEVILLE C",logoExt:"logos/thaon-bretteville-b.png",aVenir:true},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",ext:"BRETTEVILLE/ODON B",logoExt:"logos/bretteville-odon.png",aVenir:true},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"HASTINGS",logoDom:"logos/hastings.png",ext:"COURSEULLES B",logoExt:"logos/courseulles.png",aVenir:true}
+      ],
+10: [
+        {date:"Samedi 28 novembre 2026",heure:"18h30",dom:"COURSEULLES B",logoDom:"logos/courseulles.png",ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",aVenir:true},
+        {date:"Samedi 28 novembre 2026",heure:"18h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",ext:"CHEMIN VERT B",logoExt:"logos/chemin-vert.png",aVenir:true},
+        {date:"Dimanche 29 novembre 2026",heure:"14h30",dom:"BRETTEVILLE/ODON B",logoDom:"logos/bretteville-odon.png",ext:"THAON BRETTEVILLE C",logoExt:"logos/thaon-bretteville-b.png",aVenir:true},
+        {date:"Dimanche 29 novembre 2026",heure:"14h30",dom:"TRÉVIÈRES",logoDom:"logos/trevieres.png",ext:"HASTINGS",logoExt:"logos/hastings.png",aVenir:true},
+        {date:"Dimanche 29 novembre 2026",heure:"14h30",dom:"TERRE ET MER B",logoDom:"logos/terre-et-mer.png",ext:"ES PORTAISE",logoExt:"logos/es-portaise.png",aVenir:true},
+        {date:"Dimanche 29 novembre 2026",heure:"14h30",dom:"ESIVO B",logoDom:"logos/esivo.png",ext:"BASLY",logoExt:"logos/basly.png",aVenir:true}
+      ],
+11: [
+        {date:"Dimanche 6 décembre 2026",heure:"14h30",dom:"BASLY",logoDom:"logos/basly.png",ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",aVenir:true},
+        {date:"Dimanche 6 décembre 2026",heure:"14h30",dom:"ES PORTAISE",logoDom:"logos/es-portaise.png",ext:"ESIVO B",logoExt:"logos/esivo.png",aVenir:true},
+        {date:"Dimanche 6 décembre 2026",heure:"14h30",dom:"THAON BRETTEVILLE C",logoDom:"logos/thaon-bretteville-b.png",ext:"COURSEULLES B",logoExt:"logos/courseulles.png",aVenir:true},
+        {date:"Dimanche 6 décembre 2026",heure:"14h30",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",ext:"TRÉVIÈRES",logoExt:"logos/trevieres.png",aVenir:true},
+        {date:"Dimanche 6 décembre 2026",heure:"14h30",dom:"HASTINGS",logoDom:"logos/hastings.png",ext:"TERRE ET MER B",logoExt:"logos/terre-et-mer.png",aVenir:true},
+        {date:"Dimanche 6 décembre 2026",heure:"14h30",dom:"BRETTEVILLE/ODON B",logoDom:"logos/bretteville-odon.png",ext:"CHEMIN VERT B",logoExt:"logos/chemin-vert.png",aVenir:true}
+      ],
+12: [
+        {date:"Samedi 30 janvier 2027",heure:"18h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",ext:"HASTINGS",logoExt:"logos/hastings.png",aVenir:true},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"BASLY",logoDom:"logos/basly.png",ext:"ES PORTAISE",logoExt:"logos/es-portaise.png",aVenir:true},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"ESIVO B",logoDom:"logos/esivo.png",ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",aVenir:true},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"TERRE ET MER B",logoDom:"logos/terre-et-mer.png",ext:"THAON BRETTEVILLE C",logoExt:"logos/thaon-bretteville-b.png",aVenir:true},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"TRÉVIÈRES",logoDom:"logos/trevieres.png",ext:"BRETTEVILLE/ODON B",logoExt:"logos/bretteville-odon.png",aVenir:true},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"CHEMIN VERT B",logoDom:"logos/chemin-vert.png",ext:"COURSEULLES B",logoExt:"logos/courseulles.png",aVenir:true}
+      ],
+13: [
+        {date:"Samedi 6 février 2027",heure:"18h30",dom:"COURSEULLES B",logoDom:"logos/courseulles.png",ext:"TRÉVIÈRES",logoExt:"logos/trevieres.png",aVenir:true},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"BRETTEVILLE/ODON B",logoDom:"logos/bretteville-odon.png",ext:"TERRE ET MER B",logoExt:"logos/terre-et-mer.png",aVenir:true},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"THAON BRETTEVILLE C",logoDom:"logos/thaon-bretteville-b.png",ext:"ESIVO B",logoExt:"logos/esivo.png",aVenir:true},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"ES PORTAISE",logoDom:"logos/es-portaise.png",ext:"CHEMIN VERT B",logoExt:"logos/chemin-vert.png",aVenir:true},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"HASTINGS",logoDom:"logos/hastings.png",ext:"BASLY",logoExt:"logos/basly.png",aVenir:true},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",aVenir:true}
+      ],
+14: [
+        {date:"Samedi 13 février 2027",heure:"18h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",ext:"THAON BRETTEVILLE C",logoExt:"logos/thaon-bretteville-b.png",aVenir:true},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"ES PORTAISE",logoDom:"logos/es-portaise.png",ext:"HASTINGS",logoExt:"logos/hastings.png",aVenir:true},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"BASLY",logoDom:"logos/basly.png",ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",aVenir:true},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"ESIVO B",logoDom:"logos/esivo.png",ext:"BRETTEVILLE/ODON B",logoExt:"logos/bretteville-odon.png",aVenir:true},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"TERRE ET MER B",logoDom:"logos/terre-et-mer.png",ext:"COURSEULLES B",logoExt:"logos/courseulles.png",aVenir:true},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"CHEMIN VERT B",logoDom:"logos/chemin-vert.png",ext:"TRÉVIÈRES",logoExt:"logos/trevieres.png",aVenir:true}
+      ],
+15: [
+        {date:"Samedi 13 mars 2027",heure:"18h30",dom:"COURSEULLES B",logoDom:"logos/courseulles.png",ext:"ESIVO B",logoExt:"logos/esivo.png",aVenir:true},
+        {date:"Dimanche 14 mars 2027",heure:"15h",dom:"TRÉVIÈRES",logoDom:"logos/trevieres.png",ext:"TERRE ET MER B",logoExt:"logos/terre-et-mer.png",aVenir:true},
+        {date:"Dimanche 14 mars 2027",heure:"15h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",ext:"ES PORTAISE",logoExt:"logos/es-portaise.png",aVenir:true},
+        {date:"Dimanche 14 mars 2027",heure:"15h",dom:"THAON BRETTEVILLE C",logoDom:"logos/thaon-bretteville-b.png",ext:"BASLY",logoExt:"logos/basly.png",aVenir:true},
+        {date:"Dimanche 14 mars 2027",heure:"15h",dom:"BRETTEVILLE/ODON B",logoDom:"logos/bretteville-odon.png",ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",aVenir:true},
+        {date:"Dimanche 14 mars 2027",heure:"15h",dom:"HASTINGS",logoDom:"logos/hastings.png",ext:"CHEMIN VERT B",logoExt:"logos/chemin-vert.png",aVenir:true}
+      ],
+16: [
+        {date:"Samedi 20 mars 2027",heure:"18h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",ext:"COURSEULLES B",logoExt:"logos/courseulles.png",aVenir:true},
+        {date:"Dimanche 21 mars 2027",heure:"15h",dom:"HASTINGS",logoDom:"logos/hastings.png",ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",aVenir:true},
+        {date:"Dimanche 21 mars 2027",heure:"15h",dom:"ES PORTAISE",logoDom:"logos/es-portaise.png",ext:"THAON BRETTEVILLE C",logoExt:"logos/thaon-bretteville-b.png",aVenir:true},
+        {date:"Dimanche 21 mars 2027",heure:"15h",dom:"BASLY",logoDom:"logos/basly.png",ext:"BRETTEVILLE/ODON B",logoExt:"logos/bretteville-odon.png",aVenir:true},
+        {date:"Dimanche 21 mars 2027",heure:"15h",dom:"ESIVO B",logoDom:"logos/esivo.png",ext:"TRÉVIÈRES",logoExt:"logos/trevieres.png",aVenir:true},
+        {date:"Dimanche 21 mars 2027",heure:"15h",dom:"CHEMIN VERT B",logoDom:"logos/chemin-vert.png",ext:"TERRE ET MER B",logoExt:"logos/terre-et-mer.png",aVenir:true}
+      ],
+17: [
+        {date:"Samedi 3 avril 2027",heure:"18h30",dom:"COURSEULLES B",logoDom:"logos/courseulles.png",ext:"BASLY",logoExt:"logos/basly.png",aVenir:true},
+        {date:"Dimanche 4 avril 2027",heure:"15h",dom:"TRÉVIÈRES",logoDom:"logos/trevieres.png",ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",aVenir:true},
+        {date:"Dimanche 4 avril 2027",heure:"15h",dom:"TERRE ET MER B",logoDom:"logos/terre-et-mer.png",ext:"ESIVO B",logoExt:"logos/esivo.png",aVenir:true},
+        {date:"Dimanche 4 avril 2027",heure:"15h",dom:"BRETTEVILLE/ODON B",logoDom:"logos/bretteville-odon.png",ext:"ES PORTAISE",logoExt:"logos/es-portaise.png",aVenir:true},
+        {date:"Dimanche 4 avril 2027",heure:"15h",dom:"THAON BRETTEVILLE C",logoDom:"logos/thaon-bretteville-b.png",ext:"HASTINGS",logoExt:"logos/hastings.png",aVenir:true},
+        {date:"Dimanche 4 avril 2027",heure:"15h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",ext:"CHEMIN VERT B",logoExt:"logos/chemin-vert.png",aVenir:true}
+      ],
+18: [
+        {date:"Samedi 10 avril 2027",heure:"18h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",ext:"TERRE ET MER B",logoExt:"logos/terre-et-mer.png",aVenir:true},
+        {date:"Dimanche 11 avril 2027",heure:"15h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",ext:"THAON BRETTEVILLE C",logoExt:"logos/thaon-bretteville-b.png",aVenir:true},
+        {date:"Dimanche 11 avril 2027",heure:"15h",dom:"HASTINGS",logoDom:"logos/hastings.png",ext:"BRETTEVILLE/ODON B",logoExt:"logos/bretteville-odon.png",aVenir:true},
+        {date:"Dimanche 11 avril 2027",heure:"15h",dom:"ES PORTAISE",logoDom:"logos/es-portaise.png",ext:"COURSEULLES B",logoExt:"logos/courseulles.png",aVenir:true},
+        {date:"Dimanche 11 avril 2027",heure:"15h",dom:"BASLY",logoDom:"logos/basly.png",ext:"TRÉVIÈRES",logoExt:"logos/trevieres.png",aVenir:true},
+        {date:"Dimanche 11 avril 2027",heure:"15h",dom:"CHEMIN VERT B",logoDom:"logos/chemin-vert.png",ext:"ESIVO B",logoExt:"logos/esivo.png",aVenir:true}
+      ],
+19: [
+        {date:"Samedi 17 avril 2027",heure:"18h30",dom:"COURSEULLES B",logoDom:"logos/courseulles.png",ext:"HASTINGS",logoExt:"logos/hastings.png",aVenir:true},
+        {date:"Dimanche 18 avril 2027",heure:"15h",dom:"TERRE ET MER B",logoDom:"logos/terre-et-mer.png",ext:"BASLY",logoExt:"logos/basly.png",aVenir:true},
+        {date:"Dimanche 18 avril 2027",heure:"15h",dom:"ESIVO B",logoDom:"logos/esivo.png",ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",aVenir:true},
+        {date:"Dimanche 18 avril 2027",heure:"15h",dom:"TRÉVIÈRES",logoDom:"logos/trevieres.png",ext:"ES PORTAISE",logoExt:"logos/es-portaise.png",aVenir:true},
+        {date:"Dimanche 18 avril 2027",heure:"15h",dom:"THAON BRETTEVILLE C",logoDom:"logos/thaon-bretteville-b.png",ext:"CHEMIN VERT B",logoExt:"logos/chemin-vert.png",aVenir:true},
+        {date:"Dimanche 18 avril 2027",heure:"15h",dom:"BRETTEVILLE/ODON B",logoDom:"logos/bretteville-odon.png",ext:"BAIE DE L’ORNE",logoExt:"logos/baie-de-l-orne.png",aVenir:true}
+      ],
+20: [
+        {date:"Dimanche 25 avril 2027",heure:"15h",dom:"THAON BRETTEVILLE C",logoDom:"logos/thaon-bretteville-b.png",ext:"BRETTEVILLE/ODON B",logoExt:"logos/bretteville-odon.png",aVenir:true},
+        {date:"Dimanche 25 avril 2027",heure:"15h",dom:"BAIE DE L’ORNE",logoDom:"logos/baie-de-l-orne.png",ext:"COURSEULLES B",logoExt:"logos/courseulles.png",aVenir:true},
+        {date:"Dimanche 25 avril 2027",heure:"15h",dom:"HASTINGS",logoDom:"logos/hastings.png",ext:"TRÉVIÈRES",logoExt:"logos/trevieres.png",aVenir:true},
+        {date:"Dimanche 25 avril 2027",heure:"15h",dom:"ES PORTAISE",logoDom:"logos/es-portaise.png",ext:"TERRE ET MER B",logoExt:"logos/terre-et-mer.png",aVenir:true},
+        {date:"Dimanche 25 avril 2027",heure:"15h",dom:"BASLY",logoDom:"logos/basly.png",ext:"ESIVO B",logoExt:"logos/esivo.png",aVenir:true},
+        {date:"Dimanche 25 avril 2027",heure:"15h",dom:"CHEMIN VERT B",logoDom:"logos/chemin-vert.png",ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",aVenir:true}
+      ],
+21: [
+        {date:"Samedi 8 mai 2027",heure:"18h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",ext:"BASLY",logoExt:"logos/basly.png",aVenir:true},
+        {date:"Samedi 8 mai 2027",heure:"18h30",dom:"COURSEULLES B",logoDom:"logos/courseulles.png",ext:"THAON BRETTEVILLE C",logoExt:"logos/thaon-bretteville-b.png",aVenir:true},
+        {date:"Dimanche 9 mai 2027",heure:"15h",dom:"ESIVO B",logoDom:"logos/esivo.png",ext:"ES PORTAISE",logoExt:"logos/es-portaise.png",aVenir:true},
+        {date:"Dimanche 9 mai 2027",heure:"15h",dom:"TRÉVIÈRES",logoDom:"logos/trevieres.png",ext:"BAIE DE L’ORNE",logoExt:"logos/baie-de-l-orne.png",aVenir:true},
+        {date:"Dimanche 9 mai 2027",heure:"15h",dom:"TERRE ET MER B",logoDom:"logos/terre-et-mer.png",ext:"HASTINGS",logoExt:"logos/hastings.png",aVenir:true},
+        {date:"Dimanche 9 mai 2027",heure:"15h",dom:"CHEMIN VERT B",logoDom:"logos/chemin-vert.png",ext:"BRETTEVILLE/ODON B",logoExt:"logos/bretteville-odon.png",aVenir:true}
+      ],
+22: [
+        {date:"Dimanche 23 mai 2027",heure:"15h",dom:"THAON BRETTEVILLE C",logoDom:"logos/thaon-bretteville-b.png",ext:"TRÉVIÈRES",logoExt:"logos/trevieres.png",aVenir:true},
+        {date:"Dimanche 23 mai 2027",heure:"15h",dom:"BRETTEVILLE/ODON B",logoDom:"logos/bretteville-odon.png",ext:"COURSEULLES B",logoExt:"logos/courseulles.png",aVenir:true},
+        {date:"Dimanche 23 mai 2027",heure:"15h",dom:"BAIE DE L’ORNE",logoDom:"logos/baie-de-l-orne.png",ext:"TERRE ET MER B",logoExt:"logos/terre-et-mer.png",aVenir:true},
+        {date:"Dimanche 23 mai 2027",heure:"15h",dom:"HASTINGS",logoDom:"logos/hastings.png",ext:"ESIVO B",logoExt:"logos/esivo.png",aVenir:true},
+        {date:"Dimanche 23 mai 2027",heure:"15h",dom:"ES PORTAISE",logoDom:"logos/es-portaise.png",ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",aVenir:true},
+        {date:"Dimanche 23 mai 2027",heure:"15h",dom:"BASLY",logoDom:"logos/basly.png",ext:"CHEMIN VERT B",logoExt:"logos/chemin-vert.png",aVenir:true}
+      ]};
+window.__ESIVO_CHAMPIONNAT_CALENDRIERS["Seniors C"] = {1: [
+        {date:"Samedi 5 septembre 2026",heure:"19h15",dom:"CONDÉ EN NORMANDIE B",logoDom:"logos/conde-normandie-b.png",scoreDom:2,ext:"CAMPEAUX",logoExt:"logos/campeaux.png",scoreExt:1},
+        {date:"Dimanche 6 septembre 2026",heure:"15h00",dom:"INTER ODON B",logoDom:"logos/inter-odon.png",scoreDom:2,ext:"J.S DU BOCAGE B",logoExt:"logos/js-du-bocage-b.png",scoreExt:3},
+        {date:"Dimanche 6 septembre 2026",heure:"15h00",dom:"LE TOURNEUR",logoDom:"logos/le-tourneur.png",scoreDom:3,ext:"ESIVO C",logoExt:"logos/esivo.png",scoreExt:2},
+        {date:"Dimanche 6 septembre 2026",heure:"15h00",dom:"LA GRAVERIE B",logoDom:"logos/la-graverie-b.png",scoreDom:3,ext:"SAINT GERMAIN B",logoExt:"logos/saint-germain-b.png",scoreExt:0}
+      ],
+2: [
+        {date:"Dimanche 20 septembre 2026",heure:"13h00",dom:"ESIVO C",logoDom:"logos/esivo.png",scoreDom:1,ext:"CONDÉ EN NORMANDIE B",logoExt:"logos/conde-normandie-b.png",scoreExt:6},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"CAMPEAUX",logoDom:"logos/campeaux.png",scoreDom:6,ext:"SAINT GERMAIN B",logoExt:"logos/saint-germain-b.png",scoreExt:0},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"INTER ODON B",logoDom:"logos/inter-odon.png",scoreDom:4,ext:"LA GRAVERIE B",logoExt:"logos/la-graverie-b.png",scoreExt:3},
+        {date:"Dimanche 20 septembre 2026",heure:"15h00",dom:"J.S DU BOCAGE B",logoDom:"logos/js-du-bocage-b.png",scoreDom:5,ext:"LE TOURNEUR",logoExt:"logos/le-tourneur.png",scoreExt:0}
+      ],
+3: [
+        {date:"Samedi 3 octobre 2026",heure:"19h15",dom:"CONDÉ EN NORMANDIE B",logoDom:"logos/conde-normandie-b.png",scoreDom:3,ext:"J.S DU BOCAGE B",logoExt:"logos/js-du-bocage-b.png",scoreExt:2},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"LE TOURNEUR",logoDom:"logos/le-tourneur.png",scoreDom:1,ext:"INTER ODON B",logoExt:"logos/inter-odon.png",scoreExt:5},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"SAINT GERMAIN B",logoDom:"logos/saint-germain-b.png",scoreDom:2,ext:"ESIVO C",logoExt:"logos/esivo.png",scoreExt:2},
+        {date:"Dimanche 4 octobre 2026",heure:"15h00",dom:"LA GRAVERIE B",logoDom:"logos/la-graverie-b.png",scoreDom:0,ext:"CAMPEAUX",logoExt:"logos/campeaux.png",scoreExt:6}
+      ],
+4: [
+        {date:"Dimanche 11 octobre 2026",heure:"13h00",dom:"ESIVO C",logoDom:"logos/esivo.png",scoreDom:0,ext:"CAMPEAUX",logoExt:"logos/campeaux.png",scoreExt:3},
+        {date:"Dimanche 11 octobre 2026",heure:"15h00",dom:"J.S DU BOCAGE B",logoDom:"logos/js-du-bocage-b.png",scoreDom:3,ext:"SAINT GERMAIN B",logoExt:"logos/saint-germain-b.png",scoreExt:2},
+        {date:"Dimanche 11 octobre 2026",heure:"15h00",dom:"LE TOURNEUR",logoDom:"logos/le-tourneur.png",scoreDom:1,ext:"LA GRAVERIE B",logoExt:"logos/la-graverie-b.png",scoreExt:3},
+        {date:"Dimanche 11 octobre 2026",heure:"15h00",dom:"INTER ODON B",logoDom:"logos/inter-odon.png",scoreDom:3,ext:"CONDÉ EN NORMANDIE B",logoExt:"logos/conde-normandie-b.png",scoreExt:3}
+      ],
+5: [
+        {date:"Samedi 17 octobre 2026",heure:"19h15",dom:"CONDÉ EN NORMANDIE B",logoDom:"logos/conde-normandie-b.png",scoreDom:7,ext:"LE TOURNEUR",logoExt:"logos/le-tourneur.png",scoreExt:0},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"SAINT GERMAIN B",logoDom:"logos/saint-germain-b.png",scoreDom:0,ext:"INTER ODON B",logoExt:"logos/inter-odon.png",scoreExt:5},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"CAMPEAUX",logoDom:"logos/campeaux.png",scoreDom:2,ext:"J.S DU BOCAGE B",logoExt:"logos/js-du-bocage-b.png",scoreExt:0},
+        {date:"Dimanche 18 octobre 2026",heure:"15h00",dom:"LA GRAVERIE B",logoDom:"logos/la-graverie-b.png",scoreDom:9,ext:"ESIVO C",logoExt:"logos/esivo.png",scoreExt:0}
+      ],
+6: [
+        {date:"Samedi 7 novembre 2026",heure:"19h15",dom:"CONDÉ EN NORMANDIE B",logoDom:"logos/conde-normandie-b.png",scoreDom:1,ext:"LA GRAVERIE B",logoExt:"logos/la-graverie-b.png",scoreExt:2},
+        {date:"Dimanche 8 novembre 2026",heure:"14h30",dom:"J.S DU BOCAGE B",logoDom:"logos/js-du-bocage-b.png",scoreDom:3,ext:"ESIVO C",logoExt:"logos/esivo.png",scoreExt:0,note:"Forfait"},
+        {date:"Dimanche 8 novembre 2026",heure:"14h30",dom:"INTER ODON B",logoDom:"logos/inter-odon.png",scoreDom:1,ext:"CAMPEAUX",logoExt:"logos/campeaux.png",scoreExt:1},
+        {date:"Dimanche 8 novembre 2026",heure:"14h30",dom:"LE TOURNEUR",logoDom:"logos/le-tourneur.png",scoreDom:4,ext:"SAINT GERMAIN B",logoExt:"logos/saint-germain-b.png",scoreExt:2}
+      ],
+7: [
+        {date:"Dimanche 13 décembre 2026",heure:"13h00",dom:"ESIVO C",logoDom:"logos/esivo.png",aVenir:true,ext:"INTER ODON B",logoExt:"logos/inter-odon.png"},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"SAINT GERMAIN B",logoDom:"logos/saint-germain-b.png",aVenir:true,ext:"CONDÉ EN NORMANDIE B",logoExt:"logos/conde-normandie-b.png"},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"CAMPEAUX",logoDom:"logos/campeaux.png",aVenir:true,ext:"LE TOURNEUR",logoExt:"logos/le-tourneur.png"},
+        {date:"Dimanche 13 décembre 2026",heure:"14h30",dom:"J.S DU BOCAGE B",logoDom:"logos/js-du-bocage-b.png",aVenir:true,ext:"LA GRAVERIE B",logoExt:"logos/la-graverie-b.png"}
+      ],
+8: [
+        {date:"Samedi 30 janvier 2027",heure:"19h15",dom:"CONDÉ EN NORMANDIE B",logoDom:"logos/conde-normandie-b.png",aVenir:true,ext:"ESIVO C",logoExt:"logos/esivo.png"},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"SAINT GERMAIN B",logoDom:"logos/saint-germain-b.png",aVenir:true,ext:"CAMPEAUX",logoExt:"logos/campeaux.png"},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"LA GRAVERIE B",logoDom:"logos/la-graverie-b.png",aVenir:true,ext:"INTER ODON B",logoExt:"logos/inter-odon.png"},
+        {date:"Dimanche 31 janvier 2027",heure:"14h30",dom:"LE TOURNEUR",logoDom:"logos/le-tourneur.png",aVenir:true,ext:"J.S DU BOCAGE B",logoExt:"logos/js-du-bocage-b.png"}
+      ],
+9: [
+        {date:"Dimanche 7 février 2027",heure:"13h00",dom:"ESIVO C",logoDom:"logos/esivo.png",aVenir:true,ext:"SAINT GERMAIN B",logoExt:"logos/saint-germain-b.png"},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"INTER ODON B",logoDom:"logos/inter-odon.png",aVenir:true,ext:"LE TOURNEUR",logoExt:"logos/le-tourneur.png"},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"J.S DU BOCAGE B",logoDom:"logos/js-du-bocage-b.png",aVenir:true,ext:"CONDÉ EN NORMANDIE B",logoExt:"logos/conde-normandie-b.png"},
+        {date:"Dimanche 7 février 2027",heure:"14h30",dom:"CAMPEAUX",logoDom:"logos/campeaux.png",aVenir:true,ext:"LA GRAVERIE B",logoExt:"logos/la-graverie-b.png"}
+      ],
+10: [
+        {date:"Samedi 13 février 2027",heure:"19h15",dom:"CONDÉ EN NORMANDIE B",logoDom:"logos/conde-normandie-b.png",aVenir:true,ext:"INTER ODON B",logoExt:"logos/inter-odon.png"},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"CAMPEAUX",logoDom:"logos/campeaux.png",aVenir:true,ext:"ESIVO C",logoExt:"logos/esivo.png"},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"SAINT GERMAIN B",logoDom:"logos/saint-germain-b.png",aVenir:true,ext:"J.S DU BOCAGE B",logoExt:"logos/js-du-bocage-b.png"},
+        {date:"Dimanche 14 février 2027",heure:"14h30",dom:"LA GRAVERIE B",logoDom:"logos/la-graverie-b.png",aVenir:true,ext:"LE TOURNEUR",logoExt:"logos/le-tourneur.png"}
+      ],
+11: [
+        {date:"Dimanche 14 mars 2027",heure:"13h00",dom:"ESIVO C",logoDom:"logos/esivo.png",aVenir:true,ext:"LA GRAVERIE B",logoExt:"logos/la-graverie-b.png"},
+        {date:"Dimanche 14 mars 2027",heure:"15h00",dom:"LE TOURNEUR",logoDom:"logos/le-tourneur.png",aVenir:true,ext:"CONDÉ EN NORMANDIE B",logoExt:"logos/conde-normandie-b.png"},
+        {date:"Dimanche 14 mars 2027",heure:"15h00",dom:"INTER ODON B",logoDom:"logos/inter-odon.png",aVenir:true,ext:"SAINT GERMAIN B",logoExt:"logos/saint-germain-b.png"},
+        {date:"Dimanche 14 mars 2027",heure:"15h00",dom:"J.S DU BOCAGE B",logoDom:"logos/js-du-bocage-b.png",aVenir:true,ext:"CAMPEAUX",logoExt:"logos/campeaux.png"}
+      ],
+12: [
+        {date:"Dimanche 21 mars 2027",heure:"13h00",dom:"ESIVO C",logoDom:"logos/esivo.png",aVenir:true,ext:"J.S DU BOCAGE B",logoExt:"logos/js-du-bocage-b.png"},
+        {date:"Dimanche 21 mars 2027",heure:"15h00",dom:"CAMPEAUX",logoDom:"logos/campeaux.png",aVenir:true,ext:"INTER ODON B",logoExt:"logos/inter-odon.png"},
+        {date:"Dimanche 21 mars 2027",heure:"15h00",dom:"LA GRAVERIE B",logoDom:"logos/la-graverie-b.png",aVenir:true,ext:"CONDÉ EN NORMANDIE B",logoExt:"logos/conde-normandie-b.png"},
+        {date:"Dimanche 21 mars 2027",heure:"15h00",dom:"SAINT GERMAIN B",logoDom:"logos/saint-germain-b.png",aVenir:true,ext:"LE TOURNEUR",logoExt:"logos/le-tourneur.png"}
+      ],
+13: [
+        {date:"Samedi 3 avril 2027",heure:"19h15",dom:"CONDÉ EN NORMANDIE B",logoDom:"logos/conde-normandie-b.png",aVenir:true,ext:"SAINT GERMAIN B",logoExt:"logos/saint-germain-b.png"},
+        {date:"Dimanche 4 avril 2027",heure:"15h00",dom:"LE TOURNEUR",logoDom:"logos/le-tourneur.png",aVenir:true,ext:"CAMPEAUX",logoExt:"logos/campeaux.png"},
+        {date:"Dimanche 4 avril 2027",heure:"15h00",dom:"INTER ODON B",logoDom:"logos/inter-odon.png",aVenir:true,ext:"ESIVO C",logoExt:"logos/esivo.png"},
+        {date:"Dimanche 4 avril 2027",heure:"15h00",dom:"LA GRAVERIE B",logoDom:"logos/la-graverie-b.png",aVenir:true,ext:"J.S DU BOCAGE B",logoExt:"logos/js-du-bocage-b.png"}
+      ],
+14: [
+        {date:"Dimanche 11 avril 2027",heure:"13h00",dom:"ESIVO C",logoDom:"logos/esivo.png",aVenir:true,ext:"LE TOURNEUR",logoExt:"logos/le-tourneur.png"},
+        {date:"Dimanche 11 avril 2027",heure:"15h00",dom:"J.S DU BOCAGE B",logoDom:"logos/js-du-bocage-b.png",aVenir:true,ext:"INTER ODON B",logoExt:"logos/inter-odon.png"},
+        {date:"Dimanche 11 avril 2027",heure:"15h00",dom:"CAMPEAUX",logoDom:"logos/campeaux.png",aVenir:true,ext:"CONDÉ EN NORMANDIE B",logoExt:"logos/conde-normandie-b.png"},
+        {date:"Dimanche 11 avril 2027",heure:"15h00",dom:"SAINT GERMAIN B",logoDom:"logos/saint-germain-b.png",aVenir:true,ext:"LA GRAVERIE B",logoExt:"logos/la-graverie-b.png"}
+      ]};
+window.__ESIVO_CHAMPIONNAT_CALENDRIERS["Seniors Féminines à 8"] = {1: [
+        {date:"Dimanche 13 septembre 2026",heure:"11h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:2,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:3},
+        {date:"Dimanche 13 septembre 2026",heure:"11h",dom:"CAHAGNES",logoDom:"logos/cahagnes.png",scoreDom:0,ext:"GIBERVILLE",logoExt:"logos/giberville.png",scoreExt:0},
+        {date:"Dimanche 13 septembre 2026",heure:"13h",dom:"AUTHIE",logoDom:"logos/authie.png",scoreDom:3,ext:"HASTINGS",logoExt:"logos/hastings.png",scoreExt:0,note:"Forfait"},
+        {date:"Dimanche 13 septembre 2026",heure:"13h",dom:"ST DESIR B",logoDom:"logos/st-desir-b.png",scoreDom:1,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:1},
+        {date:"Dimanche 25 octobre 2026",heure:"12h30",dom:"AJS COLL. OUISTREHAM",logoDom:"logos/ajs-ouistreham-c.png",scoreDom:4,ext:"HONFLEUR",logoExt:"logos/honfleur.png",scoreExt:0},
+        {date:"Dimanche 25 octobre 2026",heure:"13h",dom:"MEZIDON",logoDom:"logos/mezidon.png",scoreDom:8,ext:"CAEN SUD OUEST",logoExt:"logos/caen-sud-ouest.png",scoreExt:0}
+      ],
+2: [
+        {date:"Dimanche 20 septembre 2026",heure:"11h",dom:"GIBERVILLE",logoDom:"logos/giberville.png",scoreDom:0,ext:"HONFLEUR",logoExt:"logos/honfleur.png",scoreExt:2},
+        {date:"Dimanche 20 septembre 2026",heure:"11h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:0,ext:"MEZIDON",logoExt:"logos/mezidon.png",scoreExt:5},
+        {date:"Dimanche 20 septembre 2026",heure:"11h",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:4,ext:"AUTHIE",logoExt:"logos/authie.png",scoreExt:0},
+        {date:"Dimanche 20 septembre 2026",heure:"13h",dom:"CAEN SUD OUEST",logoDom:"logos/caen-sud-ouest.png",scoreDom:1,ext:"CAHAGNES",logoExt:"logos/cahagnes.png",scoreExt:3},
+        {date:"Dimanche 20 septembre 2026",heure:"13h",dom:"HASTINGS",logoDom:"logos/hastings.png",scoreDom:1,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:3},
+        {date:"Dimanche 20 septembre 2026",heure:"13h",dom:"ST DESIR B",logoDom:"logos/st-desir-b.png",scoreDom:1,ext:"AJS COLL. OUISTREHAM",logoExt:"logos/ajs-ouistreham-c.png",scoreExt:1}
+      ],
+3: [
+        {date:"Dimanche 27 septembre 2026",heure:"11h",dom:"CAHAGNES",logoDom:"logos/cahagnes.png",scoreDom:1,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:1},
+        {date:"Dimanche 27 septembre 2026",heure:"13h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:0,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:5},
+        {date:"Dimanche 27 septembre 2026",heure:"13h",dom:"AUTHIE",logoDom:"logos/authie.png",scoreDom:3,ext:"ST DESIR B",logoExt:"logos/st-desir-b.png",scoreExt:0},
+        {date:"Dimanche 27 septembre 2026",heure:"13h",dom:"AJS COLL. OUISTREHAM",logoDom:"logos/ajs-ouistreham-c.png",scoreDom:3,ext:"GIBERVILLE",logoExt:"logos/giberville.png",scoreExt:2},
+        {date:"Dimanche 27 septembre 2026",heure:"13h",dom:"HONFLEUR",logoDom:"logos/honfleur.png",scoreDom:5,ext:"CAEN SUD OUEST",logoExt:"logos/caen-sud-ouest.png",scoreExt:0},
+        {date:"Mercredi 11 novembre 2026",heure:"16h",dom:"MEZIDON",logoDom:"logos/mezidon.png",scoreDom:10,ext:"HASTINGS",logoExt:"logos/hastings.png",scoreExt:0}
+      ],
+4: [
+        {date:"Dimanche 4 octobre 2026",heure:"11h",dom:"CAEN SUD OUEST",logoDom:"logos/caen-sud-ouest.png",scoreDom:0,ext:"GIBERVILLE",logoExt:"logos/giberville.png",scoreExt:2},
+        {date:"Dimanche 4 octobre 2026",heure:"11h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:1,ext:"HONFLEUR",logoExt:"logos/honfleur.png",scoreExt:3},
+        {date:"Dimanche 4 octobre 2026",heure:"11h",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:1,ext:"MEZIDON",logoExt:"logos/mezidon.png",scoreExt:6},
+        {date:"Dimanche 4 octobre 2026",heure:"13h",dom:"HASTINGS",logoDom:"logos/hastings.png",scoreDom:1,ext:"CAHAGNES",logoExt:"logos/cahagnes.png",scoreExt:1},
+        {date:"Dimanche 4 octobre 2026",heure:"13h",dom:"ST DESIR B",logoDom:"logos/st-desir-b.png",scoreDom:2,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:2},
+        {date:"Dimanche 6 décembre 2026",heure:"13h",dom:"AUTHIE",logoDom:"logos/authie.png",scoreDom:null,ext:"AJS COLL. OUISTREHAM",logoExt:"logos/ajs-ouistreham-c.png",scoreExt:null,aVenir:true}
+      ],
+5: [
+        {date:"Dimanche 11 octobre 2026",heure:"11h",dom:"GIBERVILLE",logoDom:"logos/giberville.png",scoreDom:2,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:0},
+        {date:"Dimanche 11 octobre 2026",heure:"11h",dom:"CAHAGNES",logoDom:"logos/cahagnes.png",scoreDom:2,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:7},
+        {date:"Dimanche 11 octobre 2026",heure:"13h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:2,ext:"AUTHIE",logoExt:"logos/authie.png",scoreExt:1},
+        {date:"Dimanche 11 octobre 2026",heure:"13h",dom:"MEZIDON",logoDom:"logos/mezidon.png",scoreDom:7,ext:"ST DESIR B",logoExt:"logos/st-desir-b.png",scoreExt:0},
+        {date:"Dimanche 11 octobre 2026",heure:"13h",dom:"HONFLEUR",logoDom:"logos/honfleur.png",scoreDom:6,ext:"HASTINGS",logoExt:"logos/hastings.png",scoreExt:0},
+        {date:"Dimanche 11 octobre 2026",heure:"13h",dom:"AJS COLL. OUISTREHAM",logoDom:"logos/ajs-ouistreham-c.png",scoreDom:2,ext:"CAEN SUD OUEST",logoExt:"logos/caen-sud-ouest.png",scoreExt:1}
+      ],
+6: [
+        {date:"Dimanche 18 octobre 2026",heure:"11h",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:10,ext:"HONFLEUR",logoExt:"logos/honfleur.png",scoreExt:0},
+        {date:"Dimanche 18 octobre 2026",heure:"11h",dom:"ST DESIR B",logoDom:"logos/st-desir-b.png",scoreDom:2,ext:"CAHAGNES",logoExt:"logos/cahagnes.png",scoreExt:6},
+        {date:"Dimanche 18 octobre 2026",heure:"13h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:4,ext:"CAEN SUD OUEST",logoExt:"logos/caen-sud-ouest.png",scoreExt:0},
+        {date:"Dimanche 18 octobre 2026",heure:"13h",dom:"HASTINGS",logoDom:"logos/hastings.png",scoreDom:0,ext:"GIBERVILLE",logoExt:"logos/giberville.png",scoreExt:4},
+        {date:"Dimanche 18 octobre 2026",heure:"13h",dom:"AUTHIE",logoDom:"logos/authie.png",scoreDom:0,ext:"MEZIDON",logoExt:"logos/mezidon.png",scoreExt:3},
+        {date:"Dimanche 18 octobre 2026",heure:"13h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:2,ext:"AJS COLL. OUISTREHAM",logoExt:"logos/ajs-ouistreham-c.png",scoreExt:2}
+      ],
+7: [
+        {date:"Dimanche 8 novembre 2026",heure:"11h",dom:"CAHAGNES",logoDom:"logos/cahagnes.png",scoreDom:3,ext:"AUTHIE",logoExt:"logos/authie.png",scoreExt:1},
+        {date:"Dimanche 8 novembre 2026",heure:"11h",dom:"MEZIDON",logoDom:"logos/mezidon.png",scoreDom:6,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:0},
+        {date:"Dimanche 8 novembre 2026",heure:"11h",dom:"GIBERVILLE",logoDom:"logos/giberville.png",scoreDom:0,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:4},
+        {date:"Dimanche 8 novembre 2026",heure:"12h30",dom:"HONFLEUR",logoDom:"logos/honfleur.png",scoreDom:6,ext:"ST DESIR B",logoExt:"logos/st-desir-b.png",scoreExt:0},
+        {date:"Dimanche 8 novembre 2026",heure:"12h30",dom:"AJS COLL. OUISTREHAM",logoDom:"logos/ajs-ouistreham-c.png",scoreDom:3,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:3},
+        {date:"Dimanche 8 novembre 2026",heure:"13h",dom:"CAEN SUD OUEST",logoDom:"logos/caen-sud-ouest.png",scoreDom:1,ext:"HASTINGS",logoExt:"logos/hastings.png",scoreExt:2}
+      ],
+8: [
+        {date:"Dimanche 15 novembre 2026",heure:"11h",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:3,ext:"CAEN SUD OUEST",logoExt:"logos/caen-sud-ouest.png",scoreExt:2},
+        {date:"Dimanche 15 novembre 2026",heure:"11h",dom:"ST DESIR B",logoDom:"logos/st-desir-b.png",scoreDom:4,ext:"GIBERVILLE",logoExt:"logos/giberville.png",scoreExt:3},
+        {date:"Dimanche 15 novembre 2026",heure:"11h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:4,ext:"CAHAGNES",logoExt:"logos/cahagnes.png",scoreExt:2},
+        {date:"Dimanche 15 novembre 2026",heure:"12h30",dom:"HASTINGS",logoDom:"logos/hastings.png",scoreDom:0,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:4},
+        {date:"Dimanche 15 novembre 2026",heure:"12h30",dom:"AUTHIE",logoDom:"logos/authie.png",scoreDom:3,ext:"HONFLEUR",logoExt:"logos/honfleur.png",scoreExt:1},
+        {date:"Dimanche 15 novembre 2026",heure:"12h30",dom:"MEZIDON",logoDom:"logos/mezidon.png",scoreDom:9,ext:"AJS COLL. OUISTREHAM",logoExt:"logos/ajs-ouistreham-c.png",scoreExt:0}
+      ],
+9: [
+        {date:"Dimanche 20 décembre 2026",heure:"11h",dom:"CAHAGNES",logoDom:"logos/cahagnes.png",scoreDom:null,ext:"MEZIDON",logoExt:"logos/mezidon.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 20 décembre 2026",heure:"11h",dom:"GIBERVILLE",logoDom:"logos/giberville.png",scoreDom:null,ext:"AUTHIE",logoExt:"logos/authie.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 20 décembre 2026",heure:"12h30",dom:"HONFLEUR",logoDom:"logos/honfleur.png",scoreDom:null,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 20 décembre 2026",heure:"12h30",dom:"AJS COLL. OUISTREHAM",logoDom:"logos/ajs-ouistreham-c.png",scoreDom:null,ext:"HASTINGS",logoExt:"logos/hastings.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 20 décembre 2026",heure:"12h30",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"INTER ODON",logoExt:"logos/inter-odon.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 20 décembre 2026",heure:"13h",dom:"CAEN SUD OUEST",logoDom:"logos/caen-sud-ouest.png",scoreDom:null,ext:"ST DESIR B",logoExt:"logos/st-desir-b.png",scoreExt:null,aVenir:true}
+      ],
+10: [
+        {date:"Dimanche 29 novembre 2026",heure:"11h",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:null,ext:"HASTINGS",logoExt:"logos/hastings.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 29 novembre 2026",heure:"11h",dom:"CAHAGNES",logoDom:"logos/cahagnes.png",scoreDom:null,ext:"AJS COLL. OUISTREHAM",logoExt:"logos/ajs-ouistreham-c.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 29 novembre 2026",heure:"12h30",dom:"ST DESIR B",logoDom:"logos/st-desir-b.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 29 novembre 2026",heure:"12h30",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:null,ext:"GIBERVILLE",logoExt:"logos/giberville.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 29 novembre 2026",heure:"12h30",dom:"MEZIDON",logoDom:"logos/mezidon.png",scoreDom:null,ext:"HONFLEUR",logoExt:"logos/honfleur.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 29 novembre 2026",heure:"13h30",dom:"AUTHIE",logoDom:"logos/authie.png",scoreDom:null,ext:"CAEN SUD OUEST",logoExt:"logos/caen-sud-ouest.png",scoreExt:null,aVenir:true}
+      ],
+11: [
+        {date:"Dimanche 13 décembre 2026",heure:"11h",dom:"GIBERVILLE",logoDom:"logos/giberville.png",scoreDom:null,ext:"MEZIDON",logoExt:"logos/mezidon.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 13 décembre 2026",heure:"11h",dom:"INTER ODON",logoDom:"logos/inter-odon.png",scoreDom:null,ext:"AJS COLL. OUISTREHAM",logoExt:"logos/ajs-ouistreham-c.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 13 décembre 2026",heure:"12h30",dom:"HONFLEUR",logoDom:"logos/honfleur.png",scoreDom:null,ext:"CAHAGNES",logoExt:"logos/cahagnes.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 13 décembre 2026",heure:"12h30",dom:"HASTINGS",logoDom:"logos/hastings.png",scoreDom:null,ext:"ST DESIR B",logoExt:"logos/st-desir-b.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 13 décembre 2026",heure:"12h30",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"AUTHIE",logoExt:"logos/authie.png",scoreExt:null,aVenir:true},
+        {date:"Dimanche 13 décembre 2026",heure:"13h",dom:"CAEN SUD OUEST",logoDom:"logos/caen-sud-ouest.png",scoreDom:null,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:null,aVenir:true}
+      ]};
+window.__ESIVO_CHAMPIONNAT_CALENDRIERS["Seniors Vétérans"] = {1: [
+        {date:"Dimanche 20 septembre 2026",heure:"10h",dom:"FCB2LC",logoDom:"logos/fcb2lc.png",scoreDom:1,ext:"MUANCE-CAGNY",logoExt:"logos/muance-cagny.png",scoreExt:2},
+        {date:"Dimanche 20 septembre 2026",heure:"10h",dom:"CINGAL",logoDom:"logos/cingal.png",scoreDom:2,ext:"FALAISE",logoExt:"logos/falaise.png",scoreExt:1},
+        {date:"Dimanche 20 septembre 2026",heure:"10h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:6,ext:"POTIGNY",logoExt:"logos/potigny.png",scoreExt:1},
+        {date:"Dimanche 20 septembre 2026",heure:"10h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:2,ext:"ROCQUANCOURT",logoExt:"logos/rocquancourt.png",scoreExt:0},
+        {date:"Dimanche 20 septembre 2026",heure:"10h",dom:"CONDÉ PÉTRUVIENNE",logoDom:"logos/conde-petruvienne.png",scoreDom:2,ext:"CASTELET",logoExt:"logos/castelet-st-sylvain.png",scoreExt:0}
+      ],
+2: [
+        {date:"Dimanche 27 septembre 2026",heure:"10h",dom:"POTIGNY",logoDom:"logos/potigny.png",scoreDom:1,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:7},
+        {date:"Dimanche 27 septembre 2026",heure:"10h",dom:"ROCQUANCOURT",logoDom:"logos/rocquancourt.png",scoreDom:0,ext:"CINGAL",logoExt:"logos/cingal.png",scoreExt:1},
+        {date:"Dimanche 27 septembre 2026",heure:"10h",dom:"FALAISE",logoDom:"logos/falaise.png",scoreDom:2,ext:"FCB2LC",logoExt:"logos/fcb2lc.png",scoreExt:2},
+        {date:"Dimanche 27 septembre 2026",heure:"10h",dom:"MUANCE-CAGNY",logoDom:"logos/muance-cagny.png",scoreDom:3,ext:"CASTELET",logoExt:"logos/castelet-st-sylvain.png",scoreExt:1},
+        {date:"Dimanche 27 septembre 2026",heure:"10h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:8,ext:"CONDÉ PÉTRUVIENNE",logoExt:"logos/conde-petruvienne.png",scoreExt:0}
+      ],
+3: [
+        {date:"Dimanche 11 octobre 2026",heure:"10h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:2,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:0},
+        {date:"Dimanche 11 octobre 2026",heure:"10h",dom:"CINGAL",logoDom:"logos/cingal.png",scoreDom:3,ext:"POTIGNY",logoExt:"logos/potigny.png",scoreExt:1},
+        {date:"Dimanche 11 octobre 2026",heure:"10h",dom:"FCB2LC",logoDom:"logos/fcb2lc.png",scoreDom:1,ext:"ROCQUANCOURT",logoExt:"logos/rocquancourt.png",scoreExt:0},
+        {date:"Dimanche 11 octobre 2026",heure:"10h",dom:"CASTELET",logoDom:"logos/castelet-st-sylvain.png",scoreDom:4,ext:"FALAISE",logoExt:"logos/falaise.png",scoreExt:6},
+        {date:"Dimanche 11 octobre 2026",heure:"10h",dom:"CONDÉ PÉTRUVIENNE",logoDom:"logos/conde-petruvienne.png",scoreDom:2,ext:"MUANCE-CAGNY",logoExt:"logos/muance-cagny.png",scoreExt:3}
+      ],
+4: [
+        {date:"Dimanche 18 octobre 2026",heure:"10h",dom:"FALAISE",logoDom:"logos/falaise.png",scoreDom:8,ext:"MUANCE-CAGNY",logoExt:"logos/muance-cagny.png",scoreExt:3},
+        {date:"Dimanche 18 octobre 2026",heure:"10h",dom:"ROCQUANCOURT",logoDom:"logos/rocquancourt.png",scoreDom:3,ext:"CASTELET",logoExt:"logos/castelet-st-sylvain.png",scoreExt:3},
+        {date:"Dimanche 18 octobre 2026",heure:"10h",dom:"POTIGNY",logoDom:"logos/potigny.png",scoreDom:2,ext:"FCB2LC",logoExt:"logos/fcb2lc.png",scoreExt:5},
+        {date:"Dimanche 18 octobre 2026",heure:"10h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:3,ext:"CINGAL",logoExt:"logos/cingal.png",scoreExt:5},
+        {date:"Dimanche 18 octobre 2026",heure:"10h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:4,ext:"CONDÉ PÉTRUVIENNE",logoExt:"logos/conde-petruvienne.png",scoreExt:1}
+      ],
+5: [
+        {date:"Dimanche 8 novembre 2026",heure:"10h",dom:"FCB2LC",logoDom:"logos/fcb2lc.png",scoreDom:0,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:4},
+        {date:"Dimanche 8 novembre 2026",heure:"10h",dom:"CINGAL",logoDom:"logos/cingal.png",scoreDom:1,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:1},
+        {date:"Dimanche 8 novembre 2026",heure:"10h",dom:"CASTELET",logoDom:"logos/castelet-st-sylvain.png",scoreDom:3,ext:"POTIGNY",logoExt:"logos/potigny.png",scoreExt:0},
+        {date:"Dimanche 8 novembre 2026",heure:"10h",dom:"CONDÉ PÉTRUVIENNE",logoDom:"logos/conde-petruvienne.png",scoreDom:1,ext:"FALAISE",logoExt:"logos/falaise.png",scoreExt:4},
+        {date:"Dimanche 8 novembre 2026",heure:"10h",dom:"MUANCE-CAGNY",logoDom:"logos/muance-cagny.png",scoreDom:3,ext:"ROCQUANCOURT",logoExt:"logos/rocquancourt.png",scoreExt:1}
+      ],
+6: [
+        {date:"Dimanche 15 novembre 2026",heure:"10h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:3,ext:"CASTELET",logoExt:"logos/castelet-st-sylvain.png",scoreExt:1},
+        {date:"Dimanche 15 novembre 2026",heure:"10h",dom:"POTIGNY",logoDom:"logos/potigny.png",scoreDom:1,ext:"MUANCE-CAGNY",logoExt:"logos/muance-cagny.png",scoreExt:1},
+        {date:"Dimanche 15 novembre 2026",heure:"10h",dom:"CINGAL",logoDom:"logos/cingal.png",scoreDom:3,ext:"CONDÉ PÉTRUVIENNE",logoExt:"logos/conde-petruvienne.png",scoreExt:2},
+        {date:"Dimanche 13 décembre 2026",heure:"10h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:null,ext:"FCB2LC",logoExt:"logos/fcb2lc.png",scoreExt:null},
+        {date:"Dimanche 13 décembre 2026",heure:"10h",dom:"ROCQUANCOURT",logoDom:"logos/rocquancourt.png",scoreDom:null,ext:"FALAISE",logoExt:"logos/falaise.png",scoreExt:null}
+      ],
+7: [
+        {date:"Dimanche 20 décembre 2026",heure:"10h",dom:"FALAISE",logoDom:"logos/falaise.png",scoreDom:null,ext:"POTIGNY",logoExt:"logos/potigny.png",scoreExt:null},
+        {date:"Dimanche 20 décembre 2026",heure:"10h",dom:"MUANCE-CAGNY",logoDom:"logos/muance-cagny.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Dimanche 20 décembre 2026",heure:"10h",dom:"CASTELET",logoDom:"logos/castelet-st-sylvain.png",scoreDom:null,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:null},
+        {date:"Dimanche 20 décembre 2026",heure:"10h",dom:"FCB2LC",logoDom:"logos/fcb2lc.png",scoreDom:null,ext:"CINGAL",logoExt:"logos/cingal.png",scoreExt:null},
+        {date:"Dimanche 20 décembre 2026",heure:"10h",dom:"CONDÉ PÉTRUVIENNE",logoDom:"logos/conde-petruvienne.png",scoreDom:null,ext:"ROCQUANCOURT",logoExt:"logos/rocquancourt.png",scoreExt:null}
+      ],
+8: [
+        {date:"Dimanche 29 novembre 2026",heure:"10h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"FALAISE",logoExt:"logos/falaise.png",scoreExt:null},
+        {date:"Dimanche 29 novembre 2026",heure:"10h",dom:"POTIGNY",logoDom:"logos/potigny.png",scoreDom:null,ext:"ROCQUANCOURT",logoExt:"logos/rocquancourt.png",scoreExt:null},
+        {date:"Dimanche 29 novembre 2026",heure:"10h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:null,ext:"MUANCE-CAGNY",logoExt:"logos/muance-cagny.png",scoreExt:null},
+        {date:"Dimanche 29 novembre 2026",heure:"10h",dom:"CINGAL",logoDom:"logos/cingal.png",scoreDom:null,ext:"CASTELET",logoExt:"logos/castelet-st-sylvain.png",scoreExt:null},
+        {date:"Dimanche 29 novembre 2026",heure:"10h",dom:"FCB2LC",logoDom:"logos/fcb2lc.png",scoreDom:null,ext:"CONDÉ PÉTRUVIENNE",logoExt:"logos/conde-petruvienne.png",scoreExt:null}
+      ],
+9: [
+        {date:"Dimanche 6 décembre 2026",heure:"10h",dom:"CASTELET",logoDom:"logos/castelet-st-sylvain.png",scoreDom:null,ext:"FCB2LC",logoExt:"logos/fcb2lc.png",scoreExt:null},
+        {date:"Dimanche 6 décembre 2026",heure:"10h",dom:"MUANCE-CAGNY",logoDom:"logos/muance-cagny.png",scoreDom:null,ext:"CINGAL",logoExt:"logos/cingal.png",scoreExt:null},
+        {date:"Dimanche 6 décembre 2026",heure:"10h",dom:"ROCQUANCOURT",logoDom:"logos/rocquancourt.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Dimanche 6 décembre 2026",heure:"10h",dom:"FALAISE",logoDom:"logos/falaise.png",scoreDom:null,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:null},
+        {date:"Dimanche 6 décembre 2026",heure:"10h",dom:"POTIGNY",logoDom:"logos/potigny.png",scoreDom:null,ext:"CONDÉ PÉTRUVIENNE",logoExt:"logos/conde-petruvienne.png",scoreExt:null}
+      ],
+10: [
+        {date:"Dimanche 31 janvier 2027",heure:"10h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:null,ext:"POTIGNY",logoExt:"logos/potigny.png",scoreExt:null},
+        {date:"Dimanche 31 janvier 2027",heure:"10h",dom:"CINGAL",logoDom:"logos/cingal.png",scoreDom:null,ext:"ROCQUANCOURT",logoExt:"logos/rocquancourt.png",scoreExt:null},
+        {date:"Dimanche 31 janvier 2027",heure:"10h",dom:"FCB2LC",logoDom:"logos/fcb2lc.png",scoreDom:null,ext:"FALAISE",logoExt:"logos/falaise.png",scoreExt:null},
+        {date:"Dimanche 31 janvier 2027",heure:"10h",dom:"CASTELET",logoDom:"logos/castelet-st-sylvain.png",scoreDom:null,ext:"MUANCE-CAGNY",logoExt:"logos/muance-cagny.png",scoreExt:null},
+        {date:"Dimanche 31 janvier 2027",heure:"10h",dom:"CONDÉ PÉTRUVIENNE",logoDom:"logos/conde-petruvienne.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null}
+      ],
+11: [
+        {date:"Dimanche 7 février 2027",heure:"10h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:null},
+        {date:"Dimanche 7 février 2027",heure:"10h",dom:"POTIGNY",logoDom:"logos/potigny.png",scoreDom:null,ext:"CINGAL",logoExt:"logos/cingal.png",scoreExt:null},
+        {date:"Dimanche 7 février 2027",heure:"10h",dom:"ROCQUANCOURT",logoDom:"logos/rocquancourt.png",scoreDom:null,ext:"FCB2LC",logoExt:"logos/fcb2lc.png",scoreExt:null},
+        {date:"Dimanche 7 février 2027",heure:"10h",dom:"FALAISE",logoDom:"logos/falaise.png",scoreDom:null,ext:"CASTELET",logoExt:"logos/castelet-st-sylvain.png",scoreExt:null},
+        {date:"Dimanche 7 février 2027",heure:"10h",dom:"MUANCE-CAGNY",logoDom:"logos/muance-cagny.png",scoreDom:null,ext:"CONDÉ PÉTRUVIENNE",logoExt:"logos/conde-petruvienne.png",scoreExt:null}
+      ],
+12: [
+        {date:"Dimanche 14 février 2027",heure:"10h",dom:"MUANCE-CAGNY",logoDom:"logos/muance-cagny.png",scoreDom:null,ext:"FALAISE",logoExt:"logos/falaise.png",scoreExt:null},
+        {date:"Dimanche 14 février 2027",heure:"10h",dom:"CASTELET",logoDom:"logos/castelet-st-sylvain.png",scoreDom:null,ext:"ROCQUANCOURT",logoExt:"logos/rocquancourt.png",scoreExt:null},
+        {date:"Dimanche 14 février 2027",heure:"10h",dom:"FCB2LC",logoDom:"logos/fcb2lc.png",scoreDom:null,ext:"POTIGNY",logoExt:"logos/potigny.png",scoreExt:null},
+        {date:"Dimanche 14 février 2027",heure:"10h",dom:"CINGAL",logoDom:"logos/cingal.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Dimanche 14 février 2027",heure:"10h",dom:"CONDÉ PÉTRUVIENNE",logoDom:"logos/conde-petruvienne.png",scoreDom:null,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:null}
+      ],
+13: [
+        {date:"Dimanche 14 mars 2027",heure:"10h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"FCB2LC",logoExt:"logos/fcb2lc.png",scoreExt:null},
+        {date:"Dimanche 14 mars 2027",heure:"10h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:null,ext:"CINGAL",logoExt:"logos/cingal.png",scoreExt:null},
+        {date:"Dimanche 14 mars 2027",heure:"10h",dom:"POTIGNY",logoDom:"logos/potigny.png",scoreDom:null,ext:"CASTELET",logoExt:"logos/castelet-st-sylvain.png",scoreExt:null},
+        {date:"Dimanche 14 mars 2027",heure:"10h",dom:"FALAISE",logoDom:"logos/falaise.png",scoreDom:null,ext:"CONDÉ PÉTRUVIENNE",logoExt:"logos/conde-petruvienne.png",scoreExt:null},
+        {date:"Dimanche 14 mars 2027",heure:"10h",dom:"ROCQUANCOURT",logoDom:"logos/rocquancourt.png",scoreDom:null,ext:"MUANCE-CAGNY",logoExt:"logos/muance-cagny.png",scoreExt:null}
+      ],
+14: [
+        {date:"Dimanche 4 avril 2027",heure:"10h",dom:"FCB2LC",logoDom:"logos/fcb2lc.png",scoreDom:null,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:null},
+        {date:"Dimanche 4 avril 2027",heure:"10h",dom:"CASTELET",logoDom:"logos/castelet-st-sylvain.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Dimanche 4 avril 2027",heure:"10h",dom:"MUANCE-CAGNY",logoDom:"logos/muance-cagny.png",scoreDom:null,ext:"POTIGNY",logoExt:"logos/potigny.png",scoreExt:null},
+        {date:"Dimanche 4 avril 2027",heure:"10h",dom:"FALAISE",logoDom:"logos/falaise.png",scoreDom:null,ext:"ROCQUANCOURT",logoExt:"logos/rocquancourt.png",scoreExt:null},
+        {date:"Dimanche 4 avril 2027",heure:"10h",dom:"CONDÉ PÉTRUVIENNE",logoDom:"logos/conde-petruvienne.png",scoreDom:null,ext:"CINGAL",logoExt:"logos/cingal.png",scoreExt:null}
+      ],
+15: [
+        {date:"Dimanche 18 avril 2027",heure:"10h",dom:"POTIGNY",logoDom:"logos/potigny.png",scoreDom:null,ext:"FALAISE",logoExt:"logos/falaise.png",scoreExt:null},
+        {date:"Dimanche 18 avril 2027",heure:"10h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"MUANCE-CAGNY",logoExt:"logos/muance-cagny.png",scoreExt:null},
+        {date:"Dimanche 18 avril 2027",heure:"10h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:null,ext:"CASTELET",logoExt:"logos/castelet-st-sylvain.png",scoreExt:null},
+        {date:"Dimanche 18 avril 2027",heure:"10h",dom:"CINGAL",logoDom:"logos/cingal.png",scoreDom:null,ext:"FCB2LC",logoExt:"logos/fcb2lc.png",scoreExt:null},
+        {date:"Dimanche 18 avril 2027",heure:"10h",dom:"ROCQUANCOURT",logoDom:"logos/rocquancourt.png",scoreDom:null,ext:"CONDÉ PÉTRUVIENNE",logoExt:"logos/conde-petruvienne.png",scoreExt:null}
+      ],
+16: [
+        {date:"Dimanche 16 mai 2027",heure:"10h",dom:"ROCQUANCOURT",logoDom:"logos/rocquancourt.png",scoreDom:null,ext:"POTIGNY",logoExt:"logos/potigny.png",scoreExt:null},
+        {date:"Dimanche 16 mai 2027",heure:"10h",dom:"FALAISE",logoDom:"logos/falaise.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Dimanche 16 mai 2027",heure:"10h",dom:"MUANCE-CAGNY",logoDom:"logos/muance-cagny.png",scoreDom:null,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:null},
+        {date:"Dimanche 16 mai 2027",heure:"10h",dom:"CASTELET",logoDom:"logos/castelet-st-sylvain.png",scoreDom:null,ext:"CINGAL",logoExt:"logos/cingal.png",scoreExt:null},
+        {date:"Dimanche 16 mai 2027",heure:"10h",dom:"CONDÉ PÉTRUVIENNE",logoDom:"logos/conde-petruvienne.png",scoreDom:null,ext:"FCB2LC",logoExt:"logos/fcb2lc.png",scoreExt:null}
+      ],
+17: [
+        {date:"Dimanche 23 mai 2027",heure:"10h",dom:"FCB2LC",logoDom:"logos/fcb2lc.png",scoreDom:null,ext:"CASTELET",logoExt:"logos/castelet-st-sylvain.png",scoreExt:null},
+        {date:"Dimanche 23 mai 2027",heure:"10h",dom:"CINGAL",logoDom:"logos/cingal.png",scoreDom:null,ext:"MUANCE-CAGNY",logoExt:"logos/muance-cagny.png",scoreExt:null},
+        {date:"Dimanche 23 mai 2027",heure:"10h",dom:"ESIVO",logoDom:"logos/esivo.png",scoreDom:null,ext:"ROCQUANCOURT",logoExt:"logos/rocquancourt.png",scoreExt:null},
+        {date:"Dimanche 23 mai 2027",heure:"10h",dom:"BAIE DE L'ORNE",logoDom:"logos/baie-de-l-orne.png",scoreDom:null,ext:"FALAISE",logoExt:"logos/falaise.png",scoreExt:null},
+        {date:"Dimanche 23 mai 2027",heure:"10h",dom:"CONDÉ PÉTRUVIENNE",logoDom:"logos/conde-petruvienne.png",scoreExt:null,ext:"POTIGNY",logoExt:"logos/potigny.png",scoreDom:null}
+      ],
+18: [
+        {date:"Dimanche 30 mai 2027",heure:"10h",dom:"MUANCE-CAGNY",logoDom:"logos/muance-cagny.png",scoreDom:null,ext:"FCB2LC",logoExt:"logos/fcb2lc.png",scoreExt:null},
+        {date:"Dimanche 30 mai 2027",heure:"10h",dom:"FALAISE",logoDom:"logos/falaise.png",scoreDom:null,ext:"CINGAL",logoExt:"logos/cingal.png",scoreExt:null},
+        {date:"Dimanche 30 mai 2027",heure:"10h",dom:"POTIGNY",logoDom:"logos/potigny.png",scoreDom:null,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:null},
+        {date:"Dimanche 30 mai 2027",heure:"10h",dom:"ROCQUANCOURT",logoDom:"logos/rocquancourt.png",scoreDom:null,ext:"BAIE DE L'ORNE",logoExt:"logos/baie-de-l-orne.png",scoreExt:null},
+        {date:"Dimanche 30 mai 2027",heure:"10h",dom:"CASTELET",logoDom:"logos/castelet-st-sylvain.png",scoreDom:null,ext:"CONDÉ PÉTRUVIENNE",logoExt:"logos/conde-petruvienne.png",scoreExt:null}
+      ]};
+
 async function chargerJourneeChampionnatAdmin() {
   const equipe=document.getElementById("adminJourneeEquipe")?.value;
   const journee=Number(document.getElementById("adminJourneeNumero")?.value);
