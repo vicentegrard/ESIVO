@@ -31925,7 +31925,7 @@ async function chargerJourneeChampionnatAdmin() {
     if(msg)msg.textContent=matchs.length+" rencontre(s) prévues. Chaque score s'enregistre indépendamment.";
   }catch(e){console.error(e);liste.textContent="Impossible de charger les scores : "+e.message;}
 }
-async async function enregistrerScoreCalendrierAdmin(equipe,journee,index){
+async function enregistrerScoreCalendrierAdmin(equipe,journee,index){
   const msg=document.getElementById("adminMatchChampionnatMessage");
   const utilisateur=window.esivoAuth?.currentUser;
   if(!utilisateur||utilisateur.uid!==ADMIN_UID){if(msg)msg.textContent="Accès refusé.";return;}
