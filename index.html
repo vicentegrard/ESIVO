@@ -29341,6 +29341,7 @@ ${anciens
           </section>
         </div>
       `;
+      await afficherJourneesChampionnatPubliques(equipe,contenu);
       return;
     }
 
@@ -29694,6 +29695,7 @@ const resultatsJ7 = [
         }
       });
       afficherJournee();
+      await afficherJourneesChampionnatPubliques(equipe,contenu,{selectId:"sa-round-select",gamesId:"sa-games",countId:"sa-round-count",titleId:"sa-round-title"});
       return;
     }
 
