@@ -31906,14 +31906,31 @@ async function chargerJourneeChampionnatAdmin() {
   if(!window.esivoDb){liste.textContent="Firestore n'est pas initialisé.";return;}
   if(titre)titre.textContent=equipe+" — Journée "+journee;
   const calendriers=window.__ESIVO_CHAMPIONNAT_CALENDRIERS||{};
-  const calendrier=calendriers[equipe];
-  if(!calendrier||!Array.isArray(calendrier[journee])){
-    liste.innerHTML="<p>Le calendrier de cette catégorie n'est pas encore raccordé à la saisie des résultats.</p>";
-    if(msg)msg.textContent="Calendrier indisponible pour "+equipe+".";
-    return;
-  }
-  liste.innerHTML="<p>Chargement des scores…</p>";
+  let calendrier=calendriers[equipe];
+  liste.innerHTML="<p>Chargement des rencontres et des scores…</p>";
   try{
+    if(!calendrier && ["U13","U18"].includes(equipe)){
+      const calendrierSnap=await window.esivoDb.collection("matchs").where("equipe","==",equipe).get();
+      calendrier={};
+      calendrierSnap.docs.forEach(doc=>{
+        const m=doc.data();
+        if(m.type!=="match")return;
+        const numero=Number(String(m.journee||"").match(/\\d+/)?.[0]);
+        if(!Number.isInteger(numero)||numero<1)return;
+        const logo=(m.logo||"").startsWith("logos/")?m.logo:"logos/"+(m.logo||"");
+        const fixture=m.domicile
+          ? {date:m.date||"",heure:m.heure||"",dom:"ESIVO",logoDom:"logos/esivo.png",ext:m.adversaire||"",logoExt:logo}
+          : {date:m.date||"",heure:m.heure||"",dom:m.adversaire||"",logoDom:logo,ext:"ESIVO",logoExt:"logos/esivo.png"};
+        calendrier[numero]=calendrier[numero]||[];
+        calendrier[numero].push(fixture);
+      });
+      window.__ESIVO_CHAMPIONNAT_CALENDRIERS[equipe]=calendrier;
+    }
+    if(!calendrier||!Array.isArray(calendrier[journee])){
+      liste.innerHTML="<p>Aucune rencontre programmée n'est disponible pour cette journée dans le calendrier de "+equipe+".</p>";
+      if(msg)msg.textContent="Aucune rencontre trouvée pour "+equipe+" — Journée "+journee+".";
+      return;
+    }
     const matchs=calendrier[journee];
     const refs=matchs.map((m,i)=>({m,i,id:"cal_"+({ "Seniors A":"sa","Seniors B":"sb","Seniors C":"sc","Seniors Vétérans":"sv","Seniors Féminines à 8":"sf","U18":"u18","U13":"u13"}[equipe]||"x")+"_"+journee+"_"+i}));
     const ids=refs.map(x=>x.id);
