@@ -11499,6 +11499,27 @@ function showPage(page) {
 .admin-championship-match-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#aeb2bf;font-size:12px;margin-bottom:8px}
 .admin-championship-match-score{font-weight:800;font-size:15px;color:#fff}.admin-championship-match-actions{display:flex;gap:8px;margin-top:10px}
 .admin-championship-match-actions button{padding:7px 11px;border-radius:8px}
+/* Score-entry cards: compact and usable on phones */
+#adminJourneeMatchsListe .admin-championship-match,
+#adminJourneeMatchsListe .admin-championship-match *{box-sizing:border-box}
+#adminJourneeMatchsListe .admin-championship-match{width:100%;max-width:100%;overflow:hidden;padding:12px}
+#adminJourneeMatchsListe .admin-fixture-row{display:grid!important;grid-template-columns:minmax(0,1fr) 112px minmax(0,1fr)!important;align-items:center;gap:6px!important;width:100%;margin-top:8px}
+#adminJourneeMatchsListe .admin-fixture-team{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:5px!important;min-width:0;width:100%}
+#adminJourneeMatchsListe .admin-fixture-team img{display:block!important;width:48px!important;height:48px!important;max-width:48px!important;max-height:48px!important;object-fit:contain!important;flex:0 0 48px!important}
+#adminJourneeMatchsListe .admin-fixture-team strong{display:block;width:100%;font-size:11px!important;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+#adminJourneeMatchsListe .admin-fixture-scores{display:flex!important;align-items:center;justify-content:center;gap:5px!important;min-width:0;width:112px}
+#adminJourneeMatchsListe .admin-fixture-scores input{display:block!important;flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:42px!important;padding:4px!important;margin:0!important;text-align:center!important;font-size:18px!important;font-weight:700}
+#adminJourneeMatchsListe .admin-fixture-match-actions{width:100%}
+#adminJourneeMatchsListe .admin-championship-match-actions{margin-top:10px}
+#adminJourneeMatchsListe .admin-championship-match-actions button{width:100%;min-height:38px}
+@media(max-width:620px){
+ #adminJourneeMatchsListe .admin-championship-match{padding:10px}
+ #adminJourneeMatchsListe .admin-fixture-row{grid-template-columns:minmax(0,1fr) 104px minmax(0,1fr)!important;gap:4px!important}
+ #adminJourneeMatchsListe .admin-fixture-team img{width:42px!important;height:42px!important;max-width:42px!important;max-height:42px!important;flex-basis:42px!important}
+ #adminJourneeMatchsListe .admin-fixture-scores{width:104px;gap:4px!important}
+ #adminJourneeMatchsListe .admin-fixture-scores input{flex-basis:40px!important;width:40px!important;min-width:40px!important;max-width:40px!important;height:40px!important}
+ #adminJourneeMatchsListe .admin-championship-match-top{font-size:11px}
+}
 @media(max-width:620px){.admin-championship-tools{padding:13px;margin-left:-4px;margin-right:-4px}.admin-championship-grid{grid-template-columns:1fr;gap:8px}.admin-default-round{align-items:stretch}.admin-default-round button{width:100%}.admin-match-actions button{flex:1} .admin-championship-match-actions button{flex:1}.admin-fixture-row{grid-template-columns:minmax(0,1fr) 105px minmax(0,1fr);gap:4px}.admin-fixture-team{flex-direction:column;gap:4px}.admin-fixture-team img{width:30px;height:30px}.admin-fixture-team strong{font-size:10px}.admin-fixture-scores input{width:38px}}
 </style>
 <button
