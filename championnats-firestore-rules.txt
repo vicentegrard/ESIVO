@@ -1,0 +1,39 @@
+/*
+  RÈGLES FIRESTORE — GESTION DES JOURNÉES ET CLASSEMENTS ESIVO
+
+  À AJOUTER dans le bloc :
+  match /databases/{database}/documents {
+    ...
+  }
+  AVANT le éventuel bloc final :
+  match /{document=**} { ... }
+
+  IMPORTANT : ajouter ces règles aux règles Firestore déjà en place.
+  Ne pas remplacer les règles existantes par ce fichier.
+  L'administrateur du site est identifié par son UID Firebase.
+*/
+
+match /championnats_matchs/{matchId} {
+  // Les visiteurs peuvent consulter les rencontres publiées.
+  allow read: if true;
+
+  // Seul le compte administrateur du site peut ajouter, modifier ou supprimer.
+  allow create, update, delete: if request.auth != null
+    && request.auth.uid == "89slmmfD1FQdOmwbdPna1lqXIVH2";
+}
+
+match /parametres_classements/{equipe} {
+  // Le site public lit la journée à afficher par défaut.
+  allow read: if true;
+
+  // Seul l'administrateur peut changer cette journée.
+  allow create, update, delete: if request.auth != null
+    && request.auth.uid == "89slmmfD1FQdOmwbdPna1lqXIVH2";
+}
+
+// Les classements sont publics ; seul l'administrateur peut les recalculer/modifier.
+match /classements/{equipe} {
+  allow read: if true;
+  allow create, update, delete: if request.auth != null
+    && request.auth.uid == "89slmmfD1FQdOmwbdPna1lqXIVH2";
+}
