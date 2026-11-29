@@ -32149,7 +32149,8 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
     if([...select.options].some(o=>o.value===journeeDefaut))select.value=journeeDefaut;
     const afficher=()=>{
       const jour=Number(select.value);
-      const rencontres=matchs.filter(m=>Number(m.journee)===jour);\n      if(!calendrier)rencontres.sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.heure||"").localeCompare(b.heure||""));
+      const rencontres=matchs.filter(m=>Number(m.journee)===jour);
+      if(!calendrier)rencontres.sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.heure||"").localeCompare(b.heure||""));
       if(!rencontres.length){
         if(!configuration.selectId)games.innerHTML='<p class="sa-note">Aucune rencontre enregistrée pour cette journée.</p>';
         return;
