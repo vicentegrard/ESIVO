@@ -30046,6 +30046,7 @@ const resultatsJ7 = [
         ).join("");
       };
       document.getElementById("sb-round-select").addEventListener("change", afficherJourneeB);
+      appliquerJourneePubliqueParDefaut("Seniors B", "sb-round-select");
       afficherJourneeB();
       return;
     }
@@ -30302,6 +30303,7 @@ const resultatsJ7 = [
         ).join("");
       };
       document.getElementById("sc-round-select").addEventListener("change", afficherJourneeC);
+      appliquerJourneePubliqueParDefaut("Seniors C", "sc-round-select");
       afficherJourneeC();
       return;
     }
@@ -30527,6 +30529,7 @@ const resultatsJ7 = [
         ).join("");
       };
       document.getElementById("sf-round-select").addEventListener("change", afficherJourneeF);
+      appliquerJourneePubliqueParDefaut("Seniors Féminines à 8", "sf-round-select");
       afficherJourneeF();
       return;
     }
