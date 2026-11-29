@@ -32097,21 +32097,53 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
   if(!window.esivoDb||!contenu)return;
   const slug={U13:"u13",U18:"u18","Seniors A":"sa","Seniors B":"sb","Seniors C":"sc","Seniors Vétérans":"sv","Seniors Féminines à 8":"sf"}[equipe];
   if(!slug)return;
-  let selectId=configuration.selectId||"public-round-"+slug;
-  let gamesId=configuration.gamesId||"public-games-"+slug;
-  let countId=configuration.countId||"public-count-"+slug;
-  let titleId=configuration.titleId||"public-title-"+slug;
+  const selectId=configuration.selectId||"public-round-"+slug;
+  const gamesId=configuration.gamesId||"public-games-"+slug;
+  const countId=configuration.countId||"public-count-"+slug;
+  const titleId=configuration.titleId||"public-title-"+slug;
   if(!configuration.selectId){
     contenu.insertAdjacentHTML("beforeend",'<section class="sa-panel public-championship-round" id="public-round-panel-'+slug+'"><div class="sa-panel-head"><div><span class="sa-eyebrow">TOUTES LES RENCONTRES</span><h3>Résultats du championnat</h3></div><span class="sa-chip" id="'+countId+'">0 MATCH</span></div><div class="sa-round"><div class="sa-round-heading"><small>SAISON 2026–2027</small><strong id="'+titleId+'">Journée 1</strong></div><label class="sa-round-select-wrap"><span>Afficher la journée</span><select id="'+selectId+'" aria-label="Choisir une journée"></select></label></div><div class="sa-games" id="'+gamesId+'"></div></section>');
   }
   const select=document.getElementById(selectId),games=document.getElementById(gamesId);
   if(!select||!games)return;
+  const cleEquipe=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const cleMatch=m=>[cleEquipe(m.dom),cleEquipe(m.ext)].sort().join("|");
   try{
     const snap=await window.esivoDb.collection("championnats_matchs").where("equipe","==",equipe).get();
-    const matchs=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const documents=snap.docs.map(d=>({id:d.id,...d.data()}));
+    const calendrier=(window.__ESIVO_CHAMPIONNAT_CALENDRIERS||{})[equipe]||null;
+    const matchs=[];
+    if(calendrier){
+      Object.keys(calendrier).forEach(numero=>{
+        const fixtures=calendrier[numero]||[];
+        fixtures.forEach(f=>{
+          if(!f.dom||!f.ext||!f.logoDom||!f.logoExt)return;
+          const cle=cleMatch(f);
+          const candidats=documents.filter(d=>Number(d.journee)===Number(numero)&&cleMatch(d)===cle&&d.resultatEnregistre);
+          const sauvegarde=candidats.find(d=>d.logoDom&&d.logoExt)||candidats[0];
+          matchs.push({
+            equipe,journee:Number(numero),dom:f.dom,ext:f.ext,
+            date:f.date||sauvegarde?.date||"",heure:f.heure||sauvegarde?.heure||"",
+            logoDom:f.logoDom,logoExt:f.logoExt,
+            resultatEnregistre:!!sauvegarde,
+            scoreDom:sauvegarde?sauvegarde.scoreDom:f.scoreDom,
+            scoreExt:sauvegarde?sauvegarde.scoreExt:f.scoreExt,
+            forfait:sauvegarde?.forfait||false,penalite:sauvegarde?.penalite||false
+          });
+        });
+      });
+    }else{
+      const vus=new Set();
+      documents.forEach(m=>{
+        if(!m.dom||!m.ext||!m.logoDom||!m.logoExt)return;
+        const cle=Number(m.journee)+"|"+cleMatch(m);
+        if(vus.has(cle))return;
+        vus.add(cle);matchs.push(m);
+      });
+    }
     const jours=[...new Set(matchs.map(m=>Number(m.journee)).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
-    const maxJour= Math.max(30,...jours);
-    if(!configuration.selectId){select.innerHTML=Array.from({length:maxJour},(_,i)=>'<option value="'+(i+1)+'">Journée '+(i+1)+'</option>').join("");}
+    const maxJour=Math.max(30,...jours);
+    if(!configuration.selectId)select.innerHTML=Array.from({length:maxJour},(_,i)=>'<option value="'+(i+1)+'">Journée '+(i+1)+'</option>').join("");
     const param=await window.esivoDb.collection("parametres_classements").doc(equipe).get();
     const journeeDefaut=String(param.exists?param.data().journeeParDefaut||1:1);
     if([...select.options].some(o=>o.value===journeeDefaut))select.value=journeeDefaut;
@@ -32125,7 +32157,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
       const titre=document.getElementById(titleId),compteur=document.getElementById(countId);
       if(titre)titre.textContent="Journée "+jour;
       if(compteur)compteur.textContent=matchs.length+" MATCH"+(matchs.length>1?"S":"");
-      games.innerHTML=rencontres.map(m=>'<article class="sa-game"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team"><img src="'+(m.logoDom||"") +'" alt=""><strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team"><img src="'+(m.logoExt||"") +'" alt=""><strong>'+m.ext+'</strong></div></div></article>').join("");
+      games.innerHTML=rencontres.map(m=>'<article class="sa-game"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||m.date||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team"><img src="'+m.logoDom+'" alt=""><strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team"><img src="'+m.logoExt+'" alt=""><strong>'+m.ext+'</strong></div></div></article>').join("");
     };
     select.onchange=afficher;
     select.dispatchEvent(new Event("change"));
