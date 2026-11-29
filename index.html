@@ -11396,52 +11396,8 @@ function showPage(page) {
 </div>
 
 <div class="content-card" id="admin-resultats" style="margin-top:20px;">
-  <h3>⚽ Gestion des résultats</h3>
-  <p>Enregistrer et modifier les résultats des matchs et les bilans des plateaux.</p>
-
-  <div class="form-group">
-    <label for="adminResultatsEquipe">Choisir une équipe</label>
-    <select id="adminResultatsEquipe"
-      onchange="chargerEvenementsResultatsAdmin(this.value)">
-      <option value="">-- Sélectionner une équipe --</option>
-      <option value="U7">U7</option>
-      <option value="U9">U9</option>
-      <option value="U11">U11</option>
-      <option value="U13">U13</option>
-      <option value="U18">U18</option>
-      <option value="Seniors A">Seniors A</option>
-      <option value="Seniors B">Seniors B</option>
-      <option value="Seniors C">Seniors C</option>
-      <option value="Seniors Vétérans">Seniors Vétérans</option>
-      <option value="Seniors Féminines à 8">Seniors Féminines à 8</option>
-    </select>
-  </div>
-
-  <div id="adminResultatsListe" style="margin-top:20px;">
-    <p>Sélectionne une équipe pour retrouver ses matchs et ses plateaux.</p>
-  </div>
-
-  <p id="adminResultatsMessage"></p>
-</div>
-
-        <div class="content-card" id="admin-classements" style="margin-top:20px;">
-  <h3>🏆 Gestion des classements & journées</h3>
-  <p>Gérer les journées, saisir les résultats et actualiser automatiquement les classements des championnats.</p>
-
-  <div class="form-group">
-    <label for="adminClassementEquipe">Choisir une équipe</label>
-    <select id="adminClassementEquipe" onchange="chargerClassementAdmin(this.value)">
-      <option value="">-- Sélectionner un championnat --</option>
-      <option value="U13">U13</option>
-      <option value="U18">U18</option>
-      <option value="Seniors A">Seniors A</option>
-      <option value="Seniors B">Seniors B</option>
-      <option value="Seniors C">Seniors C</option>
-      <option value="Seniors Vétérans">Seniors Vétérans</option>
-      <option value="Seniors Féminines à 8">Seniors Féminines à 8</option>
-    </select>
-  </div>
-
+  <h3>⚽ Saisie des résultats par journée</h3>
+  <p>Choisis un championnat et une journée : les rencontres s’affichent automatiquement. Saisis les scores pour actualiser le classement correspondant.</p>
 <div class="admin-championship-tools">
   <div class="admin-championship-intro">
     <strong>Gestion des journées et des résultats</strong>
@@ -11522,6 +11478,57 @@ function showPage(page) {
 }
 @media(max-width:620px){.admin-championship-tools{padding:13px;margin-left:-4px;margin-right:-4px}.admin-championship-grid{grid-template-columns:1fr;gap:8px}.admin-default-round{align-items:stretch}.admin-default-round button{width:100%}.admin-match-actions button{flex:1} .admin-championship-match-actions button{flex:1}.admin-fixture-row{grid-template-columns:minmax(0,1fr) 105px minmax(0,1fr);gap:4px}.admin-fixture-team{flex-direction:column;gap:4px}.admin-fixture-team img{width:30px;height:30px}.admin-fixture-team strong{font-size:10px}.admin-fixture-scores input{width:38px}}
 </style>
+  <details class="admin-resultats-avances" style="margin-top:18px;padding:14px;border:1px solid #414550;border-radius:12px;background:#20222b;color:#f4f4f6;">
+    <summary style="cursor:pointer;font-weight:700;">Autres saisies : plateaux et fiches détaillées</summary>
+    <div style="margin-top:14px;">
+
+  <div class="form-group">
+    <label for="adminResultatsEquipe">Choisir une équipe</label>
+    <select id="adminResultatsEquipe"
+      onchange="chargerEvenementsResultatsAdmin(this.value)">
+      <option value="">-- Sélectionner une équipe --</option>
+      <option value="U7">U7</option>
+      <option value="U9">U9</option>
+      <option value="U11">U11</option>
+      <option value="U13">U13</option>
+      <option value="U18">U18</option>
+      <option value="Seniors A">Seniors A</option>
+      <option value="Seniors B">Seniors B</option>
+      <option value="Seniors C">Seniors C</option>
+      <option value="Seniors Vétérans">Seniors Vétérans</option>
+      <option value="Seniors Féminines à 8">Seniors Féminines à 8</option>
+    </select>
+  </div>
+
+  <div id="adminResultatsListe" style="margin-top:20px;">
+    <p>Sélectionne une équipe pour retrouver ses matchs et ses plateaux.</p>
+  </div>
+
+  <p id="adminResultatsMessage"></p>
+    </div>
+  </details>
+
+</div>
+
+        <div class="content-card" id="admin-classements" style="margin-top:20px;">
+  <h3>🏆 Gestion des classements</h3>
+  <p>Consulter et gérer les classements des championnats. Les scores saisis dans la rubrique Résultats actualisent ces tableaux automatiquement.</p>
+
+  <div class="form-group">
+    <label for="adminClassementEquipe">Choisir une équipe</label>
+    <select id="adminClassementEquipe" onchange="chargerClassementAdmin(this.value)">
+      <option value="">-- Sélectionner un championnat --</option>
+      <option value="U13">U13</option>
+      <option value="U18">U18</option>
+      <option value="Seniors A">Seniors A</option>
+      <option value="Seniors B">Seniors B</option>
+      <option value="Seniors C">Seniors C</option>
+      <option value="Seniors Vétérans">Seniors Vétérans</option>
+      <option value="Seniors Féminines à 8">Seniors Féminines à 8</option>
+    </select>
+  </div>
+
+
 <button
   type="button"
   class="btn-primary"
@@ -26441,52 +26448,8 @@ function showPage(page) {
 </div>
 
 <div class="content-card" id="admin-resultats" style="margin-top:20px;">
-  <h3>⚽ Gestion des résultats</h3>
-  <p>Enregistrer et modifier les résultats des matchs et les bilans des plateaux.</p>
-
-  <div class="form-group">
-    <label for="adminResultatsEquipe">Choisir une équipe</label>
-    <select id="adminResultatsEquipe"
-      onchange="chargerEvenementsResultatsAdmin(this.value)">
-      <option value="">-- Sélectionner une équipe --</option>
-      <option value="U7">U7</option>
-      <option value="U9">U9</option>
-      <option value="U11">U11</option>
-      <option value="U13">U13</option>
-      <option value="U18">U18</option>
-      <option value="Seniors A">Seniors A</option>
-      <option value="Seniors B">Seniors B</option>
-      <option value="Seniors C">Seniors C</option>
-      <option value="Seniors Vétérans">Seniors Vétérans</option>
-      <option value="Seniors Féminines à 8">Seniors Féminines à 8</option>
-    </select>
-  </div>
-
-  <div id="adminResultatsListe" style="margin-top:20px;">
-    <p>Sélectionne une équipe pour retrouver ses matchs et ses plateaux.</p>
-  </div>
-
-  <p id="adminResultatsMessage"></p>
-</div>
-
-        <div class="content-card" id="admin-classements" style="margin-top:20px;">
-  <h3>🏆 Gestion des classements & journées</h3>
-  <p>Gérer les journées, saisir les résultats et actualiser automatiquement les classements des championnats.</p>
-
-  <div class="form-group">
-    <label for="adminClassementEquipe">Choisir une équipe</label>
-    <select id="adminClassementEquipe" onchange="chargerClassementAdmin(this.value)">
-      <option value="">-- Sélectionner un championnat --</option>
-      <option value="U13">U13</option>
-      <option value="U18">U18</option>
-      <option value="Seniors A">Seniors A</option>
-      <option value="Seniors B">Seniors B</option>
-      <option value="Seniors C">Seniors C</option>
-      <option value="Seniors Vétérans">Seniors Vétérans</option>
-      <option value="Seniors Féminines à 8">Seniors Féminines à 8</option>
-    </select>
-  </div>
-
+  <h3>⚽ Saisie des résultats par journée</h3>
+  <p>Choisis un championnat et une journée : les rencontres s’affichent automatiquement. Saisis les scores pour actualiser le classement correspondant.</p>
 <div class="admin-championship-tools">
   <div class="admin-championship-intro">
     <strong>Gestion des journées et des résultats</strong>
@@ -26546,6 +26509,57 @@ function showPage(page) {
 .admin-championship-match-actions button{padding:7px 11px;border-radius:8px}
 @media(max-width:620px){.admin-championship-tools{padding:13px;margin-left:-4px;margin-right:-4px}.admin-championship-grid{grid-template-columns:1fr;gap:8px}.admin-default-round{align-items:stretch}.admin-default-round button{width:100%}.admin-match-actions button{flex:1}.admin-championship-match-actions button{flex:1}}
 </style>
+  <details class="admin-resultats-avances" style="margin-top:18px;padding:14px;border:1px solid #414550;border-radius:12px;background:#20222b;color:#f4f4f6;">
+    <summary style="cursor:pointer;font-weight:700;">Autres saisies : plateaux et fiches détaillées</summary>
+    <div style="margin-top:14px;">
+
+  <div class="form-group">
+    <label for="adminResultatsEquipe">Choisir une équipe</label>
+    <select id="adminResultatsEquipe"
+      onchange="chargerEvenementsResultatsAdmin(this.value)">
+      <option value="">-- Sélectionner une équipe --</option>
+      <option value="U7">U7</option>
+      <option value="U9">U9</option>
+      <option value="U11">U11</option>
+      <option value="U13">U13</option>
+      <option value="U18">U18</option>
+      <option value="Seniors A">Seniors A</option>
+      <option value="Seniors B">Seniors B</option>
+      <option value="Seniors C">Seniors C</option>
+      <option value="Seniors Vétérans">Seniors Vétérans</option>
+      <option value="Seniors Féminines à 8">Seniors Féminines à 8</option>
+    </select>
+  </div>
+
+  <div id="adminResultatsListe" style="margin-top:20px;">
+    <p>Sélectionne une équipe pour retrouver ses matchs et ses plateaux.</p>
+  </div>
+
+  <p id="adminResultatsMessage"></p>
+    </div>
+  </details>
+
+</div>
+
+        <div class="content-card" id="admin-classements" style="margin-top:20px;">
+  <h3>🏆 Gestion des classements</h3>
+  <p>Consulter et gérer les classements des championnats. Les scores saisis dans la rubrique Résultats actualisent ces tableaux automatiquement.</p>
+
+  <div class="form-group">
+    <label for="adminClassementEquipe">Choisir une équipe</label>
+    <select id="adminClassementEquipe" onchange="chargerClassementAdmin(this.value)">
+      <option value="">-- Sélectionner un championnat --</option>
+      <option value="U13">U13</option>
+      <option value="U18">U18</option>
+      <option value="Seniors A">Seniors A</option>
+      <option value="Seniors B">Seniors B</option>
+      <option value="Seniors C">Seniors C</option>
+      <option value="Seniors Vétérans">Seniors Vétérans</option>
+      <option value="Seniors Féminines à 8">Seniors Féminines à 8</option>
+    </select>
+  </div>
+
+
 <button
   type="button"
   class="btn-primary"
