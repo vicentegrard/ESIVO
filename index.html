@@ -11425,8 +11425,8 @@ function showPage(page) {
 </div>
 
         <div class="content-card" id="admin-classements" style="margin-top:20px;">
-  <h3>🏆 Gestion des classements</h3>
-  <p>Gérer les classements des championnats de l'ESIVO.</p>
+  <h3>🏆 Gestion des classements & journées</h3>
+  <p>Gérer les journées, saisir les résultats et actualiser automatiquement les classements des championnats.</p>
 
   <div class="form-group">
     <label for="adminClassementEquipe">Choisir une équipe</label>
@@ -11442,6 +11442,87 @@ function showPage(page) {
     </select>
   </div>
 
+<div class="admin-championship-tools">
+  <div class="admin-championship-intro">
+    <strong>Gestion des journées et des résultats</strong>
+    <span>Une seule saisie alimente le classement de chaque championnat.</span>
+  </div>
+  <div class="admin-championship-grid">
+    <div class="form-group">
+      <label for="adminJourneeEquipe">Championnat</label>
+      <select id="adminJourneeEquipe" onchange="chargerJourneeChampionnatAdmin()">
+        <option value="">Choisir un championnat</option>
+        <option value="U13">U13</option><option value="U18">U18</option>
+        <option value="Seniors A">Seniors A</option><option value="Seniors B">Seniors B</option>
+        <option value="Seniors C">Seniors C</option><option value="Seniors Vétérans">Vétérans</option>
+        <option value="Seniors Féminines à 8">Féminines</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="adminJourneeNumero">Journée</label>
+      <select id="adminJourneeNumero" onchange="chargerJourneeChampionnatAdmin()">
+        <option value="1">Journée 1</option><option value="2">Journée 2</option><option value="3">Journée 3</option>
+        <option value="4">Journée 4</option><option value="5">Journée 5</option><option value="6">Journée 6</option>
+        <option value="7">Journée 7</option><option value="8">Journée 8</option><option value="9">Journée 9</option>
+        <option value="10">Journée 10</option><option value="11">Journée 11</option><option value="12">Journée 12</option>
+        <option value="13">Journée 13</option><option value="14">Journée 14</option><option value="15">Journée 15</option>
+        <option value="16">Journée 16</option><option value="17">Journée 17</option><option value="18">Journée 18</option>
+        <option value="19">Journée 19</option><option value="20">Journée 20</option><option value="21">Journée 21</option>
+        <option value="22">Journée 22</option><option value="23">Journée 23</option><option value="24">Journée 24</option>
+        <option value="25">Journée 25</option><option value="26">Journée 26</option><option value="27">Journée 27</option>
+        <option value="28">Journée 28</option><option value="29">Journée 29</option><option value="30">Journée 30</option>
+      </select>
+    </div>
+  </div>
+  <div class="admin-default-round">
+    <div><strong>Journée affichée par défaut sur le site</strong><small>Ce choix est indépendant pour chaque championnat.</small></div>
+    <button type="button" class="btn-primary" onclick="enregistrerJourneeParDefautAdmin()">Définir cette journée</button>
+    <span id="adminJourneeDefautMessage" role="status"></span>
+  </div>
+  <div class="admin-match-editor">
+    <h4 id="adminJourneeTitre">Sélectionne un championnat</h4>
+    <input type="hidden" id="adminChampionnatMatchId">
+    <div class="admin-championship-grid">
+      <div class="form-group"><label for="adminMatchDate">Date</label><input id="adminMatchDate" type="date"></div>
+      <div class="form-group"><label for="adminMatchHeure">Heure</label><input id="adminMatchHeure" type="time"></div>
+      <div class="form-group"><label for="adminMatchDom">Équipe à domicile</label><input id="adminMatchDom" type="text" placeholder="Nom du club"></div>
+      <div class="form-group"><label for="adminMatchExt">Équipe à l'extérieur</label><input id="adminMatchExt" type="text" placeholder="Nom du club"></div>
+      <div class="form-group"><label for="adminMatchScoreDom">Buts domicile</label><input id="adminMatchScoreDom" type="number" min="0" step="1" placeholder="—"></div>
+      <div class="form-group"><label for="adminMatchScoreExt">Buts extérieur</label><input id="adminMatchScoreExt" type="number" min="0" step="1" placeholder="—"></div>
+    </div>
+    <div class="admin-match-options">
+      <label><input type="checkbox" id="adminMatchForfait" onchange="basculerOptionsMatchChampionnatAdmin()"> Forfait</label>
+      <label><input type="checkbox" id="adminMatchPenalite" onchange="basculerOptionsMatchChampionnatAdmin()"> Pénalité</label>
+    </div>
+    <div class="admin-championship-grid" id="adminMatchDecisionOptions" hidden>
+      <div class="form-group"><label for="adminMatchEquipePerdante">Équipe sanctionnée / forfaitaire</label>
+        <select id="adminMatchEquipePerdante"><option value="dom">Équipe à domicile</option><option value="ext">Équipe à l'extérieur</option></select>
+      </div>
+      <p class="admin-match-hint">Le score sera automatiquement fixé à 0–3 ou 3–0 selon l'équipe désignée.</p>
+    </div>
+    <div class="admin-match-actions">
+      <button type="button" class="btn-primary" onclick="enregistrerMatchChampionnatAdmin()">Enregistrer le match</button>
+      <button type="button" class="btn-secondary" onclick="reinitialiserFormulaireMatchChampionnatAdmin()">Nouveau match</button>
+    </div>
+    <p id="adminMatchChampionnatMessage" role="status"></p>
+  </div>
+  <div id="adminJourneeMatchsListe" class="admin-championship-matches"><p>Choisis un championnat et une journée.</p></div>
+</div>
+<style>
+.admin-championship-tools{margin:18px 0 24px;padding:18px;border:1px solid #3d414c;border-radius:16px;background:linear-gradient(145deg,#242630,#1e2028);color:#f4f4f6}
+.admin-championship-intro{display:flex;flex-direction:column;gap:5px;margin-bottom:16px}.admin-championship-intro strong{font-size:17px}.admin-championship-intro span,.admin-default-round small{color:#aeb2bf;font-size:13px}
+.admin-championship-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-default-round{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px;margin:12px 0;border:1px solid #414550;border-radius:12px;background:#292c36}
+.admin-default-round>div{display:flex;flex-direction:column;gap:4px}.admin-default-round>span{font-size:12px;color:#75d39b}
+.admin-match-editor{padding:16px;border:1px solid #414550;border-radius:12px;background:#20222b}.admin-match-editor h4{margin:0 0 14px}
+.admin-match-options{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 14px}.admin-match-options label{display:flex;align-items:center;gap:8px;font-weight:700}
+.admin-match-hint{align-self:center;color:#c4c6cf;font-size:12px}.admin-match-actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-championship-matches{display:grid;gap:10px;margin-top:16px}.admin-championship-match{padding:13px;border:1px solid #414550;border-radius:11px;background:#292c36}
+.admin-championship-match-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#aeb2bf;font-size:12px;margin-bottom:8px}
+.admin-championship-match-score{font-weight:800;font-size:15px;color:#fff}.admin-championship-match-actions{display:flex;gap:8px;margin-top:10px}
+.admin-championship-match-actions button{padding:7px 11px;border-radius:8px}
+@media(max-width:620px){.admin-championship-tools{padding:13px;margin-left:-4px;margin-right:-4px}.admin-championship-grid{grid-template-columns:1fr;gap:8px}.admin-default-round{align-items:stretch}.admin-default-round button{width:100%}.admin-match-actions button{flex:1}.admin-championship-match-actions button{flex:1}}
+</style>
 <button
   type="button"
   class="btn-primary"
@@ -26354,8 +26435,8 @@ function showPage(page) {
 </div>
 
         <div class="content-card" id="admin-classements" style="margin-top:20px;">
-  <h3>🏆 Gestion des classements</h3>
-  <p>Gérer les classements des championnats de l'ESIVO.</p>
+  <h3>🏆 Gestion des classements & journées</h3>
+  <p>Gérer les journées, saisir les résultats et actualiser automatiquement les classements des championnats.</p>
 
   <div class="form-group">
     <label for="adminClassementEquipe">Choisir une équipe</label>
@@ -26371,6 +26452,87 @@ function showPage(page) {
     </select>
   </div>
 
+<div class="admin-championship-tools">
+  <div class="admin-championship-intro">
+    <strong>Gestion des journées et des résultats</strong>
+    <span>Une seule saisie alimente le classement de chaque championnat.</span>
+  </div>
+  <div class="admin-championship-grid">
+    <div class="form-group">
+      <label for="adminJourneeEquipe">Championnat</label>
+      <select id="adminJourneeEquipe" onchange="chargerJourneeChampionnatAdmin()">
+        <option value="">Choisir un championnat</option>
+        <option value="U13">U13</option><option value="U18">U18</option>
+        <option value="Seniors A">Seniors A</option><option value="Seniors B">Seniors B</option>
+        <option value="Seniors C">Seniors C</option><option value="Seniors Vétérans">Vétérans</option>
+        <option value="Seniors Féminines à 8">Féminines</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="adminJourneeNumero">Journée</label>
+      <select id="adminJourneeNumero" onchange="chargerJourneeChampionnatAdmin()">
+        <option value="1">Journée 1</option><option value="2">Journée 2</option><option value="3">Journée 3</option>
+        <option value="4">Journée 4</option><option value="5">Journée 5</option><option value="6">Journée 6</option>
+        <option value="7">Journée 7</option><option value="8">Journée 8</option><option value="9">Journée 9</option>
+        <option value="10">Journée 10</option><option value="11">Journée 11</option><option value="12">Journée 12</option>
+        <option value="13">Journée 13</option><option value="14">Journée 14</option><option value="15">Journée 15</option>
+        <option value="16">Journée 16</option><option value="17">Journée 17</option><option value="18">Journée 18</option>
+        <option value="19">Journée 19</option><option value="20">Journée 20</option><option value="21">Journée 21</option>
+        <option value="22">Journée 22</option><option value="23">Journée 23</option><option value="24">Journée 24</option>
+        <option value="25">Journée 25</option><option value="26">Journée 26</option><option value="27">Journée 27</option>
+        <option value="28">Journée 28</option><option value="29">Journée 29</option><option value="30">Journée 30</option>
+      </select>
+    </div>
+  </div>
+  <div class="admin-default-round">
+    <div><strong>Journée affichée par défaut sur le site</strong><small>Ce choix est indépendant pour chaque championnat.</small></div>
+    <button type="button" class="btn-primary" onclick="enregistrerJourneeParDefautAdmin()">Définir cette journée</button>
+    <span id="adminJourneeDefautMessage" role="status"></span>
+  </div>
+  <div class="admin-match-editor">
+    <h4 id="adminJourneeTitre">Sélectionne un championnat</h4>
+    <input type="hidden" id="adminChampionnatMatchId">
+    <div class="admin-championship-grid">
+      <div class="form-group"><label for="adminMatchDate">Date</label><input id="adminMatchDate" type="date"></div>
+      <div class="form-group"><label for="adminMatchHeure">Heure</label><input id="adminMatchHeure" type="time"></div>
+      <div class="form-group"><label for="adminMatchDom">Équipe à domicile</label><input id="adminMatchDom" type="text" placeholder="Nom du club"></div>
+      <div class="form-group"><label for="adminMatchExt">Équipe à l'extérieur</label><input id="adminMatchExt" type="text" placeholder="Nom du club"></div>
+      <div class="form-group"><label for="adminMatchScoreDom">Buts domicile</label><input id="adminMatchScoreDom" type="number" min="0" step="1" placeholder="—"></div>
+      <div class="form-group"><label for="adminMatchScoreExt">Buts extérieur</label><input id="adminMatchScoreExt" type="number" min="0" step="1" placeholder="—"></div>
+    </div>
+    <div class="admin-match-options">
+      <label><input type="checkbox" id="adminMatchForfait" onchange="basculerOptionsMatchChampionnatAdmin()"> Forfait</label>
+      <label><input type="checkbox" id="adminMatchPenalite" onchange="basculerOptionsMatchChampionnatAdmin()"> Pénalité</label>
+    </div>
+    <div class="admin-championship-grid" id="adminMatchDecisionOptions" hidden>
+      <div class="form-group"><label for="adminMatchEquipePerdante">Équipe sanctionnée / forfaitaire</label>
+        <select id="adminMatchEquipePerdante"><option value="dom">Équipe à domicile</option><option value="ext">Équipe à l'extérieur</option></select>
+      </div>
+      <p class="admin-match-hint">Le score sera automatiquement fixé à 0–3 ou 3–0 selon l'équipe désignée.</p>
+    </div>
+    <div class="admin-match-actions">
+      <button type="button" class="btn-primary" onclick="enregistrerMatchChampionnatAdmin()">Enregistrer le match</button>
+      <button type="button" class="btn-secondary" onclick="reinitialiserFormulaireMatchChampionnatAdmin()">Nouveau match</button>
+    </div>
+    <p id="adminMatchChampionnatMessage" role="status"></p>
+  </div>
+  <div id="adminJourneeMatchsListe" class="admin-championship-matches"><p>Choisis un championnat et une journée.</p></div>
+</div>
+<style>
+.admin-championship-tools{margin:18px 0 24px;padding:18px;border:1px solid #3d414c;border-radius:16px;background:linear-gradient(145deg,#242630,#1e2028);color:#f4f4f6}
+.admin-championship-intro{display:flex;flex-direction:column;gap:5px;margin-bottom:16px}.admin-championship-intro strong{font-size:17px}.admin-championship-intro span,.admin-default-round small{color:#aeb2bf;font-size:13px}
+.admin-championship-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-default-round{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px;margin:12px 0;border:1px solid #414550;border-radius:12px;background:#292c36}
+.admin-default-round>div{display:flex;flex-direction:column;gap:4px}.admin-default-round>span{font-size:12px;color:#75d39b}
+.admin-match-editor{padding:16px;border:1px solid #414550;border-radius:12px;background:#20222b}.admin-match-editor h4{margin:0 0 14px}
+.admin-match-options{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 14px}.admin-match-options label{display:flex;align-items:center;gap:8px;font-weight:700}
+.admin-match-hint{align-self:center;color:#c4c6cf;font-size:12px}.admin-match-actions{display:flex;gap:10px;flex-wrap:wrap}
+.admin-championship-matches{display:grid;gap:10px;margin-top:16px}.admin-championship-match{padding:13px;border:1px solid #414550;border-radius:11px;background:#292c36}
+.admin-championship-match-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#aeb2bf;font-size:12px;margin-bottom:8px}
+.admin-championship-match-score{font-weight:800;font-size:15px;color:#fff}.admin-championship-match-actions{display:flex;gap:8px;margin-top:10px}
+.admin-championship-match-actions button{padding:7px 11px;border-radius:8px}
+@media(max-width:620px){.admin-championship-tools{padding:13px;margin-left:-4px;margin-right:-4px}.admin-championship-grid{grid-template-columns:1fr;gap:8px}.admin-default-round{align-items:stretch}.admin-default-round button{width:100%}.admin-match-actions button{flex:1}.admin-championship-match-actions button{flex:1}}
+</style>
 <button
   type="button"
   class="btn-primary"
@@ -31049,6 +31211,140 @@ async function chargerClassementAdmin(equipe) {
     liste.textContent = "Impossible de charger ce classement.";
     message.textContent = erreur.message;
   }
+}
+
+const CHAMPIONNATS_JOURNEES = ["U13","U18","Seniors A","Seniors B","Seniors C","Seniors Vétérans","Seniors Féminines à 8"];
+const normaliserNomClubClassement = nom => String(nom || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleUpperCase("fr-FR").replace(/[^A-Z0-9]/g,"");
+function basculerOptionsMatchChampionnatAdmin() {
+  const forfait = document.getElementById("adminMatchForfait")?.checked;
+  const penalite = document.getElementById("adminMatchPenalite")?.checked;
+  const options = document.getElementById("adminMatchDecisionOptions");
+  if (forfait && penalite) {
+    document.getElementById("adminMatchPenalite").checked = false;
+  }
+  if (options) options.hidden = !(forfait || penalite);
+}
+function reinitialiserFormulaireMatchChampionnatAdmin() {
+  ["adminChampionnatMatchId","adminMatchDate","adminMatchHeure","adminMatchDom","adminMatchExt","adminMatchScoreDom","adminMatchScoreExt"].forEach(id => {const e=document.getElementById(id);if(e)e.value="";});
+  ["adminMatchForfait","adminMatchPenalite"].forEach(id=>{const e=document.getElementById(id);if(e)e.checked=false;});
+  const options=document.getElementById("adminMatchDecisionOptions");if(options)options.hidden=true;
+  const titre=document.getElementById("adminJourneeTitre");if(titre)titre.textContent="Nouveau match";
+}
+async function chargerJourneeChampionnatAdmin() {
+  const equipe=document.getElementById("adminJourneeEquipe")?.value;
+  const journee=Number(document.getElementById("adminJourneeNumero")?.value);
+  const liste=document.getElementById("adminJourneeMatchsListe");
+  const titre=document.getElementById("adminJourneeTitre");
+  if(!equipe||!liste)return;
+  if(!window.esivoDb){liste.textContent="Firestore n'est pas initialisé.";return;}
+  if(titre)titre.textContent=equipe+" — Journée "+journee;
+  liste.innerHTML="<p>Chargement des rencontres…</p>";
+  try {
+    const snap=await window.esivoDb.collection("championnats_matchs").where("equipe","==",equipe).get();
+    const matchs=snap.docs.map(d=>({id:d.id,...d.data()})).filter(m=>Number(m.journee)===journee).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.heure||"").localeCompare(b.heure||""));
+    liste.innerHTML=matchs.length?matchs.map(m=>'<article class="admin-championship-match"><div class="admin-championship-match-top"><span>'+ (m.date||"Date à définir") +' · '+(m.heure||"Horaire à définir")+'</span><span>'+(m.forfait?"FORFAIT":m.penalite?"PÉNALITÉ":m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</span></div><div class="admin-championship-match-score">'+m.dom+' '+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"—")+' '+m.ext+'</div><div class="admin-championship-match-actions"><button type="button" class="admin-btn-primary" onclick="editerMatchChampionnatAdmin(\''+m.id+'\')">Modifier</button><button type="button" class="admin-btn-danger" onclick="supprimerMatchChampionnatAdmin(\''+m.id+'\')">Supprimer</button></div></article>').join(""):'<p>Aucun match enregistré pour cette journée.</p>';
+    const msg=document.getElementById("adminMatchChampionnatMessage");if(msg)msg.textContent=matchs.length+" rencontre(s) pour cette journée.";
+  } catch(e){console.error(e);liste.textContent="Impossible de charger les rencontres : "+e.message;}
+}
+async function editerMatchChampionnatAdmin(id) {
+  const doc=await window.esivoDb.collection("championnats_matchs").doc(id).get();if(!doc.exists)return;
+  const m=doc.data();
+  document.getElementById("adminChampionnatMatchId").value=id;
+  document.getElementById("adminMatchDate").value=m.date||"";
+  document.getElementById("adminMatchHeure").value=m.heure||"";
+  document.getElementById("adminMatchDom").value=m.dom||"";
+  document.getElementById("adminMatchExt").value=m.ext||"";
+  document.getElementById("adminMatchScoreDom").value=m.resultatEnregistre?m.scoreDom:"";
+  document.getElementById("adminMatchScoreExt").value=m.resultatEnregistre?m.scoreExt:"";
+  document.getElementById("adminMatchForfait").checked=m.forfait===true;
+  document.getElementById("adminMatchPenalite").checked=m.penalite===true;
+  document.getElementById("adminMatchEquipePerdante").value=m.equipeSanctionnee==="ext"?"ext":"dom";
+  basculerOptionsMatchChampionnatAdmin();
+  document.getElementById("adminJourneeTitre").textContent="Modification du match";
+  document.getElementById("adminMatchChampionnatMessage").textContent="Match chargé : modifie les informations puis enregistre.";
+  document.getElementById("adminMatchDom").scrollIntoView({behavior:"smooth",block:"center"});
+}
+async function supprimerMatchChampionnatAdmin(id) {
+  if(!confirm("Supprimer cette rencontre et recalculer le classement ?"))return;
+  try {await window.esivoDb.collection("championnats_matchs").doc(id).delete();await recalculerClassementChampionnatAdmin(document.getElementById("adminJourneeEquipe").value);await chargerJourneeChampionnatAdmin();}
+  catch(e){alert("Suppression impossible : "+e.message);}
+}
+async function enregistrerMatchChampionnatAdmin() {
+  const msg=document.getElementById("adminMatchChampionnatMessage");
+  const utilisateur=window.esivoAuth.currentUser;
+  if(!utilisateur||utilisateur.uid!==ADMIN_UID){msg.textContent="Accès refusé.";return;}
+  const equipe=document.getElementById("adminJourneeEquipe").value;
+  const journee=Number(document.getElementById("adminJourneeNumero").value);
+  const id=document.getElementById("adminChampionnatMatchId").value;
+  const dom=document.getElementById("adminMatchDom").value.trim();
+  const ext=document.getElementById("adminMatchExt").value.trim();
+  const date=document.getElementById("adminMatchDate").value;
+  const heure=document.getElementById("adminMatchHeure").value;
+  const forfait=document.getElementById("adminMatchForfait").checked;
+  const penalite=document.getElementById("adminMatchPenalite").checked;
+  const equipeSanctionnee=document.getElementById("adminMatchEquipePerdante").value;
+  let scoreDom=document.getElementById("adminMatchScoreDom").value;
+  let scoreExt=document.getElementById("adminMatchScoreExt").value;
+  if(!equipe||!CHAMPIONNATS_JOURNEES.includes(equipe)||!dom||!ext||normaliserNomClubClassement(dom)===normaliserNomClubClassement(ext)){msg.textContent="Sélectionne un championnat et deux équipes différentes.";return;}
+  if(forfait&&penalite){msg.textContent="Choisis soit Forfait, soit Pénalité.";return;}
+  if(forfait||penalite){scoreDom=equipeSanctionnee==="dom"?"0":"3";scoreExt=equipeSanctionnee==="dom"?"3":"0";}
+  const resultatEnregistre=scoreDom!==""||scoreExt!=="";
+  if(resultatEnregistre&&(!Number.isInteger(Number(scoreDom))||!Number.isInteger(Number(scoreExt))||Number(scoreDom)<0||Number(scoreExt)<0)){msg.textContent="Renseigne deux scores entiers positifs.";return;}
+  if(resultatEnregistre&&(!date)){msg.textContent="Renseigne la date du match.";return;}
+  const donnees={equipe,journee,date,heure,dom,ext,resultatEnregistre,scoreDom:resultatEnregistre?Number(scoreDom):null,scoreExt:resultatEnregistre?Number(scoreExt):null,forfait,penalite,equipeSanctionnee:(forfait||penalite)?equipeSanctionnee:null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  msg.textContent="Enregistrement…";
+  try{
+    const ref=window.esivoDb.collection("championnats_matchs");
+    if(id)await ref.doc(id).update(donnees);else await ref.add({...donnees,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await recalculerClassementChampionnatAdmin(equipe);
+    reinitialiserFormulaireMatchChampionnatAdmin();
+    msg.textContent="Rencontre enregistrée. Classement recalculé.";
+    await chargerJourneeChampionnatAdmin();
+  }catch(e){console.error(e);msg.textContent="Erreur : "+e.message;}
+}
+async function recalculerClassementChampionnatAdmin(equipe) {
+  if(!CHAMPIONNATS_JOURNEES.includes(equipe))throw new Error("Championnat non autorisé.");
+  const ref=window.esivoDb.collection("classements").doc(equipe);
+  const snap=await window.esivoDb.collection("championnats_matchs").where("equipe","==",equipe).get();
+  const matchs=snap.docs.map(d=>d.data()).filter(m=>m.resultatEnregistre===true);
+  await window.esivoDb.runTransaction(async tx=>{
+    const doc=await tx.get(ref);if(!doc.exists)throw new Error("Le document de classement "+equipe+" est introuvable.");
+    const donnees=doc.data();if(!Array.isArray(donnees.clubs))throw new Error("La liste des clubs est invalide.");
+    const clubs=donnees.clubs.map(club=>{
+      const base=club.baseStats||{joues:Number(club.joues)||0,victoires:Number(club.victoires)||0,nuls:Number(club.nuls)||0,defaites:Number(club.defaites)||0,forfait:Number(club.forfait)||0,butsPour:Number(club.butsPour)||0,butsContre:Number(club.butsContre)||0,points:Number(club.points)||0};
+      return {...club,baseStats:base,joues:Number(base.joues)||0,victoires:Number(base.victoires)||0,nuls:Number(base.nuls)||0,defaites:Number(base.defaites)||0,forfait:Number(base.forfait)||0,butsPour:Number(base.butsPour)||0,butsContre:Number(base.butsContre)||0,points:Number(base.points)||0};
+    });
+    const trouver=nom=>clubs.find(club=>normaliserNomClubClassement(club.equipe)===normaliserNomClubClassement(nom));
+    for(const m of matchs){
+      const dom=trouver(m.dom),ext=trouver(m.ext);if(!dom||!ext)continue;
+      const sd=Number(m.scoreDom),se=Number(m.scoreExt);
+      dom.joues++;ext.joues++;dom.butsPour+=sd;dom.butsContre+=se;ext.butsPour+=se;ext.butsContre+=sd;
+      if(sd>se){dom.victoires++;ext.defaites++;dom.points+=3; if(m.forfait&&m.equipeSanctionnee==="ext")ext.points-=1;}
+      else if(se>sd){ext.victoires++;dom.defaites++;ext.points+=3;if(m.forfait&&m.equipeSanctionnee==="dom")dom.points-=1;}
+      else{dom.nuls++;ext.nuls++;dom.points++;ext.points++;}
+      if(m.forfait){const forfaitaire=m.equipeSanctionnee==="dom"?dom:ext;forfaitaire.forfait++;}
+    }
+    clubs.forEach(club=>{club.difference=club.butsPour-club.butsContre;});
+    clubs.sort((a,b)=>b.points-a.points||b.difference-a.difference||b.butsPour-a.butsPour||a.equipe.localeCompare(b.equipe,"fr"));
+    clubs.forEach((club,index)=>club.position=index+1);
+    tx.update(ref,{clubs,nombreClubs:clubs.length,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  });
+}
+async function enregistrerJourneeParDefautAdmin() {
+  const equipe=document.getElementById("adminJourneeEquipe").value;
+  const journee=Number(document.getElementById("adminJourneeNumero").value);
+  const msg=document.getElementById("adminJourneeDefautMessage");
+  const utilisateur=window.esivoAuth.currentUser;
+  if(!utilisateur||utilisateur.uid!==ADMIN_UID){msg.textContent="Accès refusé.";return;}
+  if(!equipe||!CHAMPIONNATS_JOURNEES.includes(equipe)){msg.textContent="Choisis un championnat.";return;}
+  try{await window.esivoDb.collection("parametres_classements").doc(equipe).set({journeeParDefaut:journee,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});msg.textContent="Journée "+journee+" enregistrée pour "+equipe+".";}
+  catch(e){msg.textContent="Erreur : "+e.message;}
+}
+async function appliquerJourneePubliqueParDefaut(equipe,selectId) {
+  const select=document.getElementById(selectId);if(!select)return;
+  try{const doc=await window.esivoDb.collection("parametres_classements").doc(equipe).get();if(!doc.exists)return;
+    const journee=String(doc.data().journeeParDefaut||"");if([...select.options].some(o=>o.value===journee)){select.value=journee;select.dispatchEvent(new Event("change"));}
+  }catch(e){console.warn("Préférence de journée indisponible :",e);}
 }
 
   function actualiserApercuLogoClassementAdmin(select) {
