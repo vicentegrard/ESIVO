@@ -31915,7 +31915,7 @@ async function chargerJourneeChampionnatAdmin() {
       calendrierSnap.docs.forEach(doc=>{
         const m=doc.data();
         if(m.type!=="match")return;
-        const numero=Number(String(m.journee||"").match(/\\d+/)?.[0]);
+        const numero=Number(String(m.journee||"").match(/\d+/)?.[0]);
         if(!Number.isInteger(numero)||numero<1)return;
         const logo=(m.logo||"").startsWith("logos/")?m.logo:"logos/"+(m.logo||"");
         const fixture=m.domicile
