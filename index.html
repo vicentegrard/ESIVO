@@ -14323,7 +14323,7 @@ ${anciens
                 <tr class="${club.equipe === "ESIVO" ? "sa-highlight" : ""}">
                   <td><span class="sa-rank">${club.position}</span></td>
                   <td><div class="sa-club"><img src="${club.logo}" alt=""><strong>${club.equipe}</strong></div></td>
-                  <td><strong>${club.points}</strong></td><td>${club.joues}</td><td>${club.victoires}</td><td>${club.nuls}</td><td>${club.defaites}</td><td>${club.forfait}</td><td>${club.butsPour}</td><td>${club.butsContre}</td><td>${Number(club.difference) > 0 ? Number(club.difference) : club.difference}</td>
+                  <td><strong>${club.points}</strong></td><td>${club.joues}</td><td>${club.victoires}</td><td>${club.nuls}</td><td>${club.defaites}</td><td>${club.forfait}</td><td>${club.butsPour}</td><td>${club.butsContre}</td><td>${club.difference}</td>
                 </tr>`).join("")}</tbody>
             </table></div>
             <div class="sa-mobile-table">${classementU18.map(club => `
@@ -30279,7 +30279,7 @@ const resultatsJ7 = [
                     <tr class="${club.equipe === "ESIVO C" ? "sa-highlight" : ""}">
                       <td><span class="sa-rank">${club.position}</span></td>
                       <td><div class="sa-club"><img src="${club.logo}" alt=""><strong>${club.equipe}</strong></div></td>
-                      <td><strong>${club.points}</strong></td><td>${club.joues}</td><td>${club.victoires}</td><td>${club.nuls}</td><td>${club.defaites}</td><td>${club.forfait}</td><td>${club.butsPour}</td><td>${club.butsContre}</td><td>${club.difference}</td>
+                      <td><strong>${club.points}</strong></td><td>${club.joues}</td><td>${club.victoires}</td><td>${club.nuls}</td><td>${club.defaites}</td><td>${club.forfait}</td><td>${club.butsPour}</td><td>${club.butsContre}</td><td>${Number(club.difference) > 0 ? Number(club.difference) : club.difference}</td>
                     </tr>
                   `).join("")}
                 </tbody>
