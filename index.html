@@ -32118,15 +32118,12 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
         const fixtures=calendrier[numero]||[];
         fixtures.forEach((f,index)=>{
           if(!f.dom||!f.ext||!f.logoDom||!f.logoExt)return;
-          // Retrouve aussi les anciens résultats déjà enregistrés avec un identifiant Firestore aléatoire.
-          // Le calendrier officiel reste la seule source des rencontres affichées : les documents orphelins
-          // ne créent donc jamais de carte supplémentaire.
+          // Seul le document officiel de cette rencontre peut fournir un score.
+          // Les anciens documents libres/doublons ne doivent pas contaminer d'autres matchs.
           const idOfficiel="cal_"+slug+"_"+numero+"_"+index;
-          const candidats=documents.filter(d=>Number(d.journee)===Number(numero)
-            &&cleMatch(d)===cleMatch(f)&&d.resultatEnregistre===true
+          const sauvegarde=documents.find(d=>d.id===idOfficiel&&d.resultatEnregistre===true
             &&d.scoreDom!==null&&d.scoreExt!==null
             &&Number.isInteger(Number(d.scoreDom))&&Number.isInteger(Number(d.scoreExt)));
-          const sauvegarde=candidats.find(d=>d.id===idOfficiel)||candidats[0];
           matchs.push({
             equipe,journee:Number(numero),dom:f.dom,ext:f.ext,
             date:f.date||sauvegarde?.date||"",heure:f.heure||sauvegarde?.heure||"",
