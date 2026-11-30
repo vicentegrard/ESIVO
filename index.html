@@ -31961,7 +31961,7 @@ async function chargerJourneeChampionnatAdmin() {
     refs.forEach((x,i)=>{
       const carte=liste.children[i];if(!carte)return;
       const zone=document.createElement("div");
-      zone.style.cssText="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #454550";
+      zone.className="admin-match-management";
       zone.innerHTML='<label style="font-size:12px;color:#ddd">Équipe sanctionnée <select id="sanction-'+i+'" style="max-width:150px;padding:7px;background:#22232b;color:#fff;border:1px solid #555;border-radius:7px"><option value="dom">'+x.m.dom+'</option><option value="ext">'+x.m.ext+'</option></select></label><button type="button" class="admin-btn-secondary" data-statut="forfait">Forfait</button><button type="button" class="admin-btn-secondary" data-statut="penalite">Pénalité</button><button type="button" class="admin-btn-secondary" data-statut="reporte">Reporté</button><label style="display:flex;flex-direction:column;gap:5px;color:#ddd;font-size:12px">Nouvelle date<input type="date" id="date-report-'+i+'" style="padding:8px;background:#22232b;color:#fff;border:1px solid #555;border-radius:7px"></label><label style="display:flex;flex-direction:column;gap:5px;color:#ddd;font-size:12px">Nouvelle heure<input type="time" id="heure-report-'+i+'" style="padding:8px;background:#22232b;color:#fff;border:1px solid #555;border-radius:7px"></label><button type="button" class="admin-btn-primary" data-reprogrammer>Reprogrammer le match</button>';
       zone.querySelectorAll("[data-statut]").forEach(btn=>btn.addEventListener("click",()=>definirStatutMatchCalendrierAdmin(equipe,journee,i,btn.dataset.statut)));
       zone.querySelector("[data-reprogrammer]").addEventListener("click",()=>reprogrammerMatchCalendrierAdmin(equipe,journee,i));
@@ -34924,5 +34924,68 @@ initialiserInteractionsProfils();
 
 </script>
 
+<style>
+
+/* Harmonisation visuelle des commandes de saisie des résultats */
+#admin-resultats .admin-championship-grid .form-group{min-width:0;margin:0}
+#adminJourneeEquipe,#adminJourneeNumero,
+#admin-resultats .admin-championship-tools select,
+#admin-resultats .admin-championship-tools input[type="date"],
+#admin-resultats .admin-championship-tools input[type="time"]{
+  box-sizing:border-box;min-height:44px;width:100%;max-width:100%;
+  padding:10px 38px 10px 12px;border:1px solid #d34a55;border-radius:9px;
+  background-color:#a71926;color:#fff;font:inherit;font-weight:650;
+  color-scheme:dark;box-shadow:0 2px 8px rgba(0,0,0,.16);
+}
+#adminJourneeEquipe,#adminJourneeNumero,
+#admin-resultats .admin-championship-tools select{
+  appearance:none;-webkit-appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+}
+#admin-resultats .admin-championship-tools select option{background:#242630;color:#fff}
+#admin-resultats .admin-championship-tools input::placeholder{color:#f5c7cb}
+#admin-resultats .admin-championship-tools select:focus,
+#admin-resultats .admin-championship-tools input:focus{outline:2px solid #f07882;outline-offset:2px;border-color:#fff}
+#adminJourneeMatchsListe .admin-match-management{
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px!important;
+  align-items:end!important;width:100%;margin-top:13px!important;padding-top:12px!important;
+  border-top:1px solid #454550
+}
+#adminJourneeMatchsListe .admin-match-management label{
+  display:flex!important;flex-direction:column!important;justify-content:flex-end;gap:6px!important;
+  min-width:0;font-size:12px;font-weight:650;color:#e5e5eb!important
+}
+#adminJourneeMatchsListe .admin-match-management label:first-child{grid-column:span 2}
+#adminJourneeMatchsListe .admin-match-management select,
+#adminJourneeMatchsListe .admin-match-management input[type="date"],
+#adminJourneeMatchsListe .admin-match-management input[type="time"]{
+  width:100%!important;min-width:0!important;min-height:42px!important;padding:8px 10px!important;
+  border:1px solid #d34a55!important;border-radius:8px!important;background:#a71926!important;
+  color:#fff!important;font:inherit!important;font-size:13px!important;font-weight:600!important;
+  color-scheme:dark;box-sizing:border-box!important
+}
+#adminJourneeMatchsListe .admin-match-management button{
+  min-width:0;min-height:42px;padding:9px 10px;border:1px solid #c83a46;border-radius:8px;
+  background:#8f1420;color:#fff;font-weight:700;line-height:1.2;cursor:pointer
+}
+#adminJourneeMatchsListe .admin-match-management button:hover{background:#bd202d;border-color:#f07882}
+#adminJourneeMatchsListe .admin-match-management button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:760px){
+  #admin-resultats .admin-championship-tools{padding:14px}
+  #admin-resultats .admin-championship-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  #admin-resultats .admin-default-round{align-items:stretch}
+  #admin-resultats .admin-default-round>div{width:100%}
+  #admin-resultats .admin-default-round button{width:100%}
+  #adminJourneeMatchsListe .admin-match-management{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}
+  #adminJourneeMatchsListe .admin-match-management label:first-child{grid-column:1/-1}
+  #adminJourneeMatchsListe .admin-match-management button{width:100%;font-size:12px}
+}
+@media(max-width:380px){
+  #adminJourneeMatchsListe .admin-match-management{grid-template-columns:minmax(0,1fr)}
+  #adminJourneeMatchsListe .admin-match-management label:first-child{grid-column:auto}
+}
+
+</style>
 </body>
 </html>
