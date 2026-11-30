@@ -32126,7 +32126,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
             &&documentOfficiel.scoreDom!==null&&documentOfficiel.scoreExt!==null
             &&Number.isInteger(Number(documentOfficiel.scoreDom))&&Number.isInteger(Number(documentOfficiel.scoreExt))
             ?documentOfficiel:null;
-          // Tous les championnats possèdent des résultats historiques dans leur calendrier.
+          // Les calendriers préchargés contiennent les résultats historiques des équipes concernées.
           // Ils servent de secours uniquement si aucun document officiel n'existe encore.
           // Un document officiel (même sans score) reste prioritaire : effacer un score
           // dans l'administration ne doit pas faire réapparaître l'ancien résultat.
