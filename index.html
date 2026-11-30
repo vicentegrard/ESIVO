@@ -32124,13 +32124,19 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
           const sauvegarde=documents.find(d=>d.id===idOfficiel&&d.resultatEnregistre===true
             &&d.scoreDom!==null&&d.scoreExt!==null
             &&Number.isInteger(Number(d.scoreDom))&&Number.isInteger(Number(d.scoreExt)));
+          // Les journées 1 à 8 des Seniors A possèdent des scores historiques
+          // intégrés au calendrier. On les conserve comme secours si Firestore
+          // ne contient pas encore le document officiel de la rencontre.
+          const scoreHistorique=equipe==="Seniors A"&&Number(numero)>=1&&Number(numero)<=8
+            &&f.scoreDom!==null&&f.scoreExt!==null
+            &&Number.isInteger(Number(f.scoreDom))&&Number.isInteger(Number(f.scoreExt));
           matchs.push({
             equipe,journee:Number(numero),dom:f.dom,ext:f.ext,
             date:f.date||sauvegarde?.date||"",heure:f.heure||sauvegarde?.heure||"",
             logoDom:f.logoDom,logoExt:f.logoExt,
-            resultatEnregistre:!!sauvegarde,
-            scoreDom:sauvegarde?Number(sauvegarde.scoreDom):null,
-            scoreExt:sauvegarde?Number(sauvegarde.scoreExt):null,
+            resultatEnregistre:!!sauvegarde||scoreHistorique,
+            scoreDom:sauvegarde?Number(sauvegarde.scoreDom):scoreHistorique?Number(f.scoreDom):null,
+            scoreExt:sauvegarde?Number(sauvegarde.scoreExt):scoreHistorique?Number(f.scoreExt):null,
             forfait:sauvegarde?.forfait||false,penalite:sauvegarde?.penalite||false
           });
         });
