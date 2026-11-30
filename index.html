@@ -14323,13 +14323,13 @@ ${anciens
                 <tr class="${club.equipe === "ESIVO" ? "sa-highlight" : ""}">
                   <td><span class="sa-rank">${club.position}</span></td>
                   <td><div class="sa-club"><img src="${club.logo}" alt=""><strong>${club.equipe}</strong></div></td>
-                  <td><strong>${club.points}</strong></td><td>${club.joues}</td><td>${club.victoires}</td><td>${club.nuls}</td><td>${club.defaites}</td><td>${club.forfait}</td><td>${club.butsPour}</td><td>${club.butsContre}</td><td>${club.difference}</td>
+                  <td><strong>${club.points}</strong></td><td>${club.joues}</td><td>${club.victoires}</td><td>${club.nuls}</td><td>${club.defaites}</td><td>${club.forfait}</td><td>${club.butsPour}</td><td>${club.butsContre}</td><td>${Number(club.difference) > 0 ? Number(club.difference) : club.difference}</td>
                 </tr>`).join("")}</tbody>
             </table></div>
             <div class="sa-mobile-table">${classementU18.map(club => `
               <article class="sa-mobile-row ${club.equipe === "ESIVO" ? "sa-highlight" : ""}">
                 <div class="sa-mobile-top"><span class="sa-rank">${club.position}</span><img src="${club.logo}" alt=""><strong>${club.equipe}</strong><b>${club.points} pts</b></div>
-                <div class="sa-mobile-stats">${[["joues","J"],["victoires","V"],["nuls","N"],["defaites","D"],["forfait","F"],["butsPour","BP"],["butsContre","BC"],["difference","Diff."]].map(([key,label]) => `<span><b>${club[key] ?? 0}</b><small>${label}</small></span>`).join("")}</div>
+                <div class="sa-mobile-stats">${[["joues","J"],["victoires","V"],["nuls","N"],["defaites","D"],["forfait","F"],["butsPour","BP"],["butsContre","BC"],["difference","Diff."]].map(([key,label]) => `<span><b>${key === "difference" && Number(club[key]) > 0 ? Number(club[key]) : (club[key] ?? 0)}</b><small>${label}</small></span>`).join("")}</div>
               </article>`).join("")}</div>
             <p class="sa-note">Pts : points · J : joués · V : victoires · N : nuls · D : défaites · BP/BC : buts pour/contre · Diff. : différence de buts.</p>
           </section>
@@ -30888,7 +30888,6 @@ const classementU13 = donneesFirestore.clubs;
                   <th>BP</th>
                   <th>BC</th>
                   <th>Diff.</th>
-                  <th>Série</th>
                 </tr>
               </thead>
               <tbody>
@@ -30916,7 +30915,6 @@ const classementU13 = donneesFirestore.clubs;
                     <td style="text-align:center;">${club.butsPour}</td>
                     <td style="text-align:center;">${club.butsContre}</td>
                     <td style="text-align:center;">${club.difference}</td>
-                    <td style="text-align:center;">${club.serie}</td>
                   </tr>
                 `).join("")}
               </tbody>
