@@ -31999,6 +31999,7 @@ async function reprogrammerMatchCalendrierAdmin(equipe,journee,index){
   const slug=({"Seniors A":"sa","Seniors B":"sb","Seniors C":"sc","Seniors Vétérans":"sv","Seniors Féminines à 8":"sf","U18":"u18","U13":"u13"})[equipe],id="cal_"+slug+"_"+journee+"_"+index;
   try{
     await window.esivoDb.collection("championnats_matchs").doc(id).set({equipe,journee,index,dom:match.dom,ext:match.ext,date,heure,logoDom:match.logoDom||"",logoExt:match.logoExt||"",statutMatch:"reprogramme",reporte:false,resultatEnregistre:false,scoreDom:null,scoreExt:null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    await recalculerClassementChampionnatAdmin(equipe);
     if(msg)msg.textContent="Match reprogrammé au "+new Date(date+"T12:00:00").toLocaleDateString("fr-FR")+" à "+heure+".";
     await chargerJourneeChampionnatAdmin();
   }catch(e){console.error(e);if(msg)msg.textContent="Erreur : "+e.message;}
@@ -32018,8 +32019,11 @@ async function enregistrerScoreCalendrierAdmin(equipe,journee,index){
   const id="cal_"+slug+"_"+journee+"_"+index;
   try{
     if(msg)msg.textContent="Enregistrement du score et recalcul du classement…";
-    await window.esivoDb.collection("championnats_matchs").doc(id).set({
-      equipe,journee,index,dom:match.dom,ext:match.ext,date:match.date,heure:match.heure,
+    const refMatch=window.esivoDb.collection("championnats_matchs").doc(id);
+    const precedent=await refMatch.get();
+    const anciennesDonnees=precedent.exists?precedent.data():{};
+    await refMatch.set({
+      equipe,journee,index,dom:match.dom,ext:match.ext,date:anciennesDonnees.date||match.date,heure:anciennesDonnees.heure||match.heure,
       logoDom:match.logoDom||"",logoExt:match.logoExt||"",
       resultatEnregistre:true,scoreDom:Number(sd),scoreExt:Number(se),
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
