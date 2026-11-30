@@ -31956,10 +31956,54 @@ async function chargerJourneeChampionnatAdmin() {
       const se=v&&v.resultatEnregistre?v.scoreExt:(m.scoreExt??"");
       const logoDom=m.logoDom||"",logoExt=m.logoExt||"";
       return '<article class="admin-championship-match" style="display:block!important;width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;box-sizing:border-box!important;padding:12px!important;margin:0 0 10px!important;overflow:hidden!important"><div class="admin-championship-match-top" style="display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;font-size:11px!important;margin:0 0 10px!important"><span>'+m.date+' · '+m.heure+'</span><span>'+(sd!==""&&se!==""?"SCORE ENREGISTRÉ":"À SAISIR")+'</span></div><div class="admin-fixture-row" style="display:grid!important;grid-template-columns:minmax(0,1fr) 108px minmax(0,1fr)!important;align-items:center!important;gap:5px!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important"><div class="admin-fixture-team" style="display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:0!important;width:100%!important;height:auto!important"><img src="'+logoDom+'" alt="" style="display:block!important;width:52px!important;height:52px!important;min-width:52px!important;max-width:52px!important;min-height:52px!important;max-height:52px!important;object-fit:contain!important;flex:0 0 52px!important"><strong style="display:block!important;width:100%!important;font-size:11px!important;line-height:1.2!important;text-align:center!important;overflow-wrap:anywhere!important">'+dom+'</strong></div><div class="admin-fixture-scores" style="display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:108px!important;min-width:108px!important;max-width:108px!important;height:auto!important"><input aria-label="Buts '+dom+'" type="number" min="0" step="1" id="score-dom-'+i+'" value="'+(sd??"")+'" placeholder="–" style="display:block!important;box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;padding:3px!important;margin:0!important;text-align:center!important;font-size:18px!important;font-weight:700!important"><span style="display:block!important;flex:0 0 10px!important;width:10px!important;text-align:center!important">–</span><input aria-label="Buts '+ext+'" type="number" min="0" step="1" id="score-ext-'+i+'" value="'+(se??"")+'" placeholder="–" style="display:block!important;box-sizing:border-box!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;max-width:44px!important;height:44px!important;min-height:44px!important;padding:3px!important;margin:0!important;text-align:center!important;font-size:18px!important;font-weight:700!important"></div><div class="admin-fixture-team" style="display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;min-width:0!important;width:100%!important;height:auto!important"><img src="'+logoExt+'" alt="" style="display:block!important;width:52px!important;height:52px!important;min-width:52px!important;max-width:52px!important;min-height:52px!important;max-height:52px!important;object-fit:contain!important;flex:0 0 52px!important"><strong style="display:block!important;width:100%!important;font-size:11px!important;line-height:1.2!important;text-align:center!important;overflow-wrap:anywhere!important">'+ext+'</strong></div></div><div class="admin-championship-match-actions" style="display:block!important;width:100%!important;margin-top:10px!important"><button type="button" class="admin-btn-primary" style="display:block!important;width:100%!important;min-height:38px!important" onclick="enregistrerScoreCalendrierAdmin(\''+equipe.replace(/'/g,"\\'")+'\', '+journee+', '+i+')">Enregistrer le score</button></div></article>';
+
     }).join("");
-    if(msg)msg.textContent=matchs.length+" rencontre(s) prévues. Chaque score s'enregistre indépendamment.";
+    refs.forEach((x,i)=>{
+      const carte=liste.children[i];if(!carte)return;
+      const zone=document.createElement("div");
+      zone.style.cssText="display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #454550";
+      zone.innerHTML='<label style="font-size:12px;color:#ddd">Équipe sanctionnée <select id="sanction-'+i+'" style="max-width:150px;padding:7px;background:#22232b;color:#fff;border:1px solid #555;border-radius:7px"><option value="dom">'+x.m.dom+'</option><option value="ext">'+x.m.ext+'</option></select></label><button type="button" class="admin-btn-secondary" data-statut="forfait">Forfait</button><button type="button" class="admin-btn-secondary" data-statut="penalite">Pénalité</button><button type="button" class="admin-btn-secondary" data-statut="reporte">Reporté</button><label style="display:flex;flex-direction:column;gap:5px;color:#ddd;font-size:12px">Nouvelle date<input type="date" id="date-report-'+i+'" style="padding:8px;background:#22232b;color:#fff;border:1px solid #555;border-radius:7px"></label><label style="display:flex;flex-direction:column;gap:5px;color:#ddd;font-size:12px">Nouvelle heure<input type="time" id="heure-report-'+i+'" style="padding:8px;background:#22232b;color:#fff;border:1px solid #555;border-radius:7px"></label><button type="button" class="admin-btn-primary" data-reprogrammer>Reprogrammer le match</button>';
+      zone.querySelectorAll("[data-statut]").forEach(btn=>btn.addEventListener("click",()=>definirStatutMatchCalendrierAdmin(equipe,journee,i,btn.dataset.statut)));
+      zone.querySelector("[data-reprogrammer]").addEventListener("click",()=>reprogrammerMatchCalendrierAdmin(equipe,journee,i));
+      carte.appendChild(zone);
+    });
+    if(msg)msg.textContent=matchs.length+" rencontre(s) prévues. Chaque action ne modifie que le match sélectionné.";
   }catch(e){console.error(e);liste.textContent="Impossible de charger les scores : "+e.message;}
 }
+
+async function definirStatutMatchCalendrierAdmin(equipe,journee,index,statut){
+  const msg=document.getElementById("adminMatchChampionnatMessage"),user=window.esivoAuth?.currentUser;
+  if(!user||user.uid!==ADMIN_UID){if(msg)msg.textContent="Accès refusé.";return;}
+  const match=window.__ESIVO_CHAMPIONNAT_CALENDRIERS?.[equipe]?.[journee]?.[index];
+  if(!match){if(msg)msg.textContent="Rencontre introuvable.";return;}
+  const slug=({"Seniors A":"sa","Seniors B":"sb","Seniors C":"sc","Seniors Vétérans":"sv","Seniors Féminines à 8":"sf","U18":"u18","U13":"u13"})[equipe];
+  const id="cal_"+slug+"_"+journee+"_"+index,perdant=document.getElementById("sanction-"+index)?.value||"dom";
+  try{
+    const data={equipe,journee,index,dom:match.dom,ext:match.ext,logoDom:match.logoDom||"",logoExt:match.logoExt||"",statutMatch:statut,forfait:statut==="forfait",penalite:statut==="penalite",reporte:statut==="reporte",resultatEnregistre:statut!=="reporte",updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(statut==="reporte"){data.scoreDom=null;data.scoreExt=null;data.equipeSanctionnee=null;}
+    else if(statut==="forfait"||statut==="penalite"){data.equipeSanctionnee=perdant;data.scoreDom=perdant==="dom"?0:3;data.scoreExt=perdant==="dom"?3:0;}
+    else return;
+    await window.esivoDb.collection("championnats_matchs").doc(id).set(data,{merge:true});
+    await recalculerClassementChampionnatAdmin(equipe);
+    const sel=document.getElementById("adminClassementEquipe");if(sel){sel.value=equipe;await chargerClassementAdmin(equipe);}
+    if(msg)msg.textContent=statut==="reporte"?"Match marqué comme reporté. Classement actualisé.":"Statut "+statut+" enregistré. Classement actualisé.";
+    await chargerJourneeChampionnatAdmin();
+  }catch(e){console.error(e);if(msg)msg.textContent="Erreur : "+e.message;}
+}
+async function reprogrammerMatchCalendrierAdmin(equipe,journee,index){
+  const msg=document.getElementById("adminMatchChampionnatMessage"),user=window.esivoAuth?.currentUser;
+  if(!user||user.uid!==ADMIN_UID){if(msg)msg.textContent="Accès refusé.";return;}
+  const match=window.__ESIVO_CHAMPIONNAT_CALENDRIERS?.[equipe]?.[journee]?.[index];
+  const date=document.getElementById("date-report-"+index)?.value,heure=document.getElementById("heure-report-"+index)?.value;
+  if(!match||!date||!heure){if(msg)msg.textContent="Choisis une nouvelle date et une nouvelle heure.";return;}
+  const slug=({"Seniors A":"sa","Seniors B":"sb","Seniors C":"sc","Seniors Vétérans":"sv","Seniors Féminines à 8":"sf","U18":"u18","U13":"u13"})[equipe],id="cal_"+slug+"_"+journee+"_"+index;
+  try{
+    await window.esivoDb.collection("championnats_matchs").doc(id).set({equipe,journee,index,dom:match.dom,ext:match.ext,date,heure,logoDom:match.logoDom||"",logoExt:match.logoExt||"",statutMatch:"reprogramme",reporte:false,resultatEnregistre:false,scoreDom:null,scoreExt:null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    if(msg)msg.textContent="Match reprogrammé au "+new Date(date+"T12:00:00").toLocaleDateString("fr-FR")+" à "+heure+".";
+    await chargerJourneeChampionnatAdmin();
+  }catch(e){console.error(e);if(msg)msg.textContent="Erreur : "+e.message;}
+}
+
 async function enregistrerScoreCalendrierAdmin(equipe,journee,index){
   const msg=document.getElementById("adminMatchChampionnatMessage");
   const utilisateur=window.esivoAuth?.currentUser;
@@ -32135,12 +32179,12 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
             &&Number.isInteger(Number(f.scoreDom))&&Number.isInteger(Number(f.scoreExt));
           matchs.push({
             equipe,journee:Number(numero),dom:f.dom,ext:f.ext,
-            date:f.date||sauvegarde?.date||"",heure:f.heure||sauvegarde?.heure||"",
+            date:documentOfficiel?.date||f.date||"",heure:documentOfficiel?.heure||f.heure||"",
             logoDom:f.logoDom,logoExt:f.logoExt,
-            resultatEnregistre:!!sauvegarde||scoreHistorique,
+            resultatEnregistre:documentOfficiel?.statutMatch==="reporte"?false:(!!sauvegarde||scoreHistorique),
             scoreDom:sauvegarde?Number(sauvegarde.scoreDom):scoreHistorique?Number(f.scoreDom):null,
             scoreExt:sauvegarde?Number(sauvegarde.scoreExt):scoreHistorique?Number(f.scoreExt):null,
-            forfait:sauvegarde?.forfait||false,penalite:sauvegarde?.penalite||false
+            forfait:sauvegarde?.forfait||false,penalite:sauvegarde?.penalite||false,statutMatch:documentOfficiel?.statutMatch||""
           });
         });
       });
@@ -32170,7 +32214,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
       const titre=document.getElementById(titleId),compteur=document.getElementById(countId);
       if(titre)titre.textContent="Journée "+jour;
       if(compteur)compteur.textContent=matchs.length+" MATCH"+(matchs.length>1?"S":"");
-      games.innerHTML=rencontres.map(m=>'<article class="sa-game'+(/^ESIVO(?:\s|$)/i.test(String(m.dom||""))||/^ESIVO(?:\s|$)/i.test(String(m.ext||""))?" sa-game-esivo":"")+'"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||m.date||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team"><img src="'+m.logoDom+'" alt=""><strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team"><img src="'+m.logoExt+'" alt=""><strong>'+m.ext+'</strong></div></div></article>').join("");
+      games.innerHTML=rencontres.map(m=>'<article class="sa-game'+(/^ESIVO(?:\s|$)/i.test(String(m.dom||""))||/^ESIVO(?:\s|$)/i.test(String(m.ext||""))?" sa-game-esivo":"")+'"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||m.date||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team"><img src="'+m.logoDom+'" alt=""><strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.statutMatch==="reporte"?"REPORTÉ":m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team"><img src="'+m.logoExt+'" alt=""><strong>'+m.ext+'</strong></div></div></article>').join("");
     };
     select.onchange=afficher;
     select.dispatchEvent(new Event("change"));
