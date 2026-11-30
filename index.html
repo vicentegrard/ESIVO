@@ -32174,7 +32174,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
       Object.keys(calendrier).forEach(numero=>{
         const fixtures=calendrier[numero]||[];
         fixtures.forEach((f,index)=>{
-          if(!f.dom||!f.ext||!f.logoDom||!f.logoExt)return;
+          if(!f.dom||!f.ext)return;
           // Seul le document officiel de cette rencontre peut fournir un score.
           // Les anciens documents libres/doublons ne doivent pas contaminer d'autres matchs.
           const idOfficiel="cal_"+slug+"_"+numero+"_"+index;
@@ -32211,8 +32211,8 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
       });
     }
     const jours=[...new Set(matchs.map(m=>Number(m.journee)).filter(n=>Number.isInteger(n)&&n>0))].sort((a,b)=>a-b);
-    const maxJour=Math.max(30,...jours);
-    if(!configuration.selectId)select.innerHTML=Array.from({length:maxJour},(_,i)=>'<option value="'+(i+1)+'">Journée '+(i+1)+'</option>').join("");
+    const maxJour=Math.max(1,...jours);
+    if(!configuration.selectId)select.innerHTML=jours.map(numero=>'<option value="'+numero+'">Journée '+numero+'</option>').join("");
     const param=await window.esivoDb.collection("parametres_classements").doc(equipe).get();
     const journeeDefaut=String(param.exists?param.data().journeeParDefaut||1:1);
     if([...select.options].some(o=>o.value===journeeDefaut))select.value=journeeDefaut;
@@ -32227,7 +32227,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
       const titre=document.getElementById(titleId),compteur=document.getElementById(countId);
       if(titre)titre.textContent="Journée "+jour;
       if(compteur)compteur.textContent=matchs.length+" MATCH"+(matchs.length>1?"S":"");
-      games.innerHTML=rencontres.map(m=>'<article class="sa-game'+(/^ESIVO(?:\s|$)/i.test(String(m.dom||""))||/^ESIVO(?:\s|$)/i.test(String(m.ext||""))?" sa-game-esivo":"")+'"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||m.date||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team"><img src="'+m.logoDom+'" alt=""><strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.statutMatch==="reporte"?"REPORTÉ":m.statutMatch==="reprogramme"?"REPROGRAMMÉ":m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team"><img src="'+m.logoExt+'" alt=""><strong>'+m.ext+'</strong></div></div></article>').join("");
+      games.innerHTML=rencontres.map(m=>'<article class="sa-game'+(/^ESIVO(?:\s|$)/i.test(String(m.dom||""))||/^ESIVO(?:\s|$)/i.test(String(m.ext||""))?" sa-game-esivo":"")+'"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||m.date||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team">'+(m.logoDom?'<img src="'+m.logoDom+'" alt="">':"")+'<strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.statutMatch==="reporte"?"REPORTÉ":m.statutMatch==="reprogramme"?"REPROGRAMMÉ":m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team">'+(m.logoExt?'<img src="'+m.logoExt+'" alt="">':"")+'<strong>'+m.ext+'</strong></div></div></article>').join("");
     };
     select.onchange=afficher;
     select.dispatchEvent(new Event("change"));
