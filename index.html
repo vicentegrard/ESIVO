@@ -14335,6 +14335,17 @@ ${anciens
           </section>
         </div>
       `;
+      const resultatsJ1U18 = [
+        {date:"Samedi 19 septembre 2026",heure:"15h30",dom:"CASTELET-ST SYLVAIN",logoDom:"logos/castelet-st-sylvain.png",scoreDom:1,ext:"TROARN",logoExt:"logos/troarn.png",scoreExt:5},
+        {date:"Samedi 19 septembre 2026",heure:"15h30",dom:"POTIGNY",logoDom:"logos/potigny.png",scoreDom:5,ext:"ASTDV B",logoExt:"logos/astdv-b.png",scoreExt:3},
+        {date:"Samedi 19 septembre 2026",heure:"15h30",dom:"ST CYR FERVAQUES",logoDom:"logos/st-cyr-fervaques.png",scoreDom:8,ext:"AJS COLL. OUISTREHAM B",logoExt:"logos/ajs-ouistreham-c.png",scoreExt:0},
+        {date:"Samedi 19 septembre 2026",heure:"15h30",dom:"HÉROUVILLE C",logoDom:"logos/herouville-c.png",scoreDom:7,ext:"FALAISE C",logoExt:"logos/falaise-c.png",scoreExt:0},
+        {date:"Samedi 10 octobre 2026",heure:"15h30",dom:"MOYAUX B",logoDom:"logos/moyaux-b.png",scoreDom:0,ext:"ESIVO",logoExt:"logos/esivo.png",scoreExt:3,forfait:true}
+      ];
+      window.__ESIVO_CHAMPIONNAT_CALENDRIERS = window.__ESIVO_CHAMPIONNAT_CALENDRIERS || {};
+      window.__ESIVO_CHAMPIONNAT_CALENDRIERS["U18"] = {
+        1: resultatsJ1U18
+      };
       await afficherJourneesChampionnatPubliques(equipe,contenu);
       return;
     }
@@ -32186,7 +32197,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
             resultatEnregistre:documentOfficiel?.statutMatch==="reporte"?false:(!!sauvegarde||scoreHistorique),
             scoreDom:sauvegarde?Number(sauvegarde.scoreDom):scoreHistorique?Number(f.scoreDom):null,
             scoreExt:sauvegarde?Number(sauvegarde.scoreExt):scoreHistorique?Number(f.scoreExt):null,
-            forfait:sauvegarde?.forfait||false,penalite:sauvegarde?.penalite||false,statutMatch:documentOfficiel?.statutMatch||""
+            forfait:sauvegarde?.forfait||f.forfait||false,penalite:sauvegarde?.penalite||f.penalite||false,statutMatch:documentOfficiel?.statutMatch||""
           });
         });
       });
