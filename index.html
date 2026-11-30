@@ -32025,7 +32025,7 @@ async function enregistrerScoreCalendrierAdmin(equipe,journee,index){
     await refMatch.set({
       equipe,journee,index,dom:match.dom,ext:match.ext,date:anciennesDonnees.date||match.date,heure:anciennesDonnees.heure||match.heure,
       logoDom:match.logoDom||"",logoExt:match.logoExt||"",
-      resultatEnregistre:true,scoreDom:Number(sd),scoreExt:Number(se),
+      resultatEnregistre:true,scoreDom:Number(sd),scoreExt:Number(se),forfait:false,penalite:false,reporte:false,statutMatch:"termine",equipeSanctionnee:null,
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     },{merge:true});
     await recalculerClassementChampionnatAdmin(equipe);
