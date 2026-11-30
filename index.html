@@ -14329,7 +14329,7 @@ ${anciens
             <div class="sa-mobile-table">${classementU18.map(club => `
               <article class="sa-mobile-row ${club.equipe === "ESIVO" ? "sa-highlight" : ""}">
                 <div class="sa-mobile-top"><span class="sa-rank">${club.position}</span><img src="${club.logo}" alt=""><strong>${club.equipe}</strong><b>${club.points} pts</b></div>
-                <div class="sa-mobile-stats">${[["joues","J"],["victoires","V"],["nuls","N"],["defaites","D"],["forfait","F"],["butsPour","BP"],["butsContre","BC"],["difference","Diff."]].map(([key,label]) => `<span><b>${key === "difference" && Number(club[key]) > 0 ? Number(club[key]) : (club[key] ?? 0)}</b><small>${label}</small></span>`).join("")}</div>
+                <div class="sa-mobile-stats">${[["joues","J"],["victoires","V"],["nuls","N"],["defaites","D"],["forfait","F"],["butsPour","BP"],["butsContre","BC"],["difference","Diff."]].map(([key,label]) => `<span><b>${club[key] ?? 0}</b><small>${label}</small></span>`).join("")}</div>
               </article>`).join("")}</div>
             <p class="sa-note">Pts : points · J : joués · V : victoires · N : nuls · D : défaites · BP/BC : buts pour/contre · Diff. : différence de buts.</p>
           </section>
@@ -30290,7 +30290,7 @@ const resultatsJ7 = [
                 <article class="sa-mobile-row ${club.equipe === "ESIVO C" ? "sa-highlight" : ""}">
                   <div class="sa-mobile-top"><span class="sa-rank">${club.position}</span><img src="${club.logo}" alt=""><strong>${club.equipe}</strong><b>${club.points} pts</b></div>
                   <div class="sa-mobile-stats">
-                    ${[["joues","J"],["victoires","V"],["nuls","N"],["defaites","D"],["forfait","F"],["butsPour","BP"],["butsContre","BC"],["difference","Diff."]].map(([key,label]) => `<span><b>${club[key] ?? 0}</b><small>${label}</small></span>`).join("")}
+                    ${[["joues","J"],["victoires","V"],["nuls","N"],["defaites","D"],["forfait","F"],["butsPour","BP"],["butsContre","BC"],["difference","Diff."]].map(([key,label]) => `<span><b>${key === "difference" && Number(club[key]) > 0 ? Number(club[key]) : (club[key] ?? 0)}</b><small>${label}</small></span>`).join("")}
                   </div>
                 </article>
               `).join("")}
