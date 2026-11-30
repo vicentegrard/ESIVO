@@ -32121,14 +32121,17 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
           // Seul le document officiel de cette rencontre peut fournir un score.
           // Les anciens documents libres/doublons ne doivent pas contaminer d'autres matchs.
           const idOfficiel="cal_"+slug+"_"+numero+"_"+index;
-          const sauvegarde=documents.find(d=>d.id===idOfficiel&&d.resultatEnregistre===true
-            &&d.scoreDom!==null&&d.scoreExt!==null
-            &&Number.isInteger(Number(d.scoreDom))&&Number.isInteger(Number(d.scoreExt)));
-          // Les journées 1 à 8 des Seniors A possèdent des scores historiques
-          // intégrés au calendrier. On les conserve comme secours si Firestore
-          // ne contient pas encore le document officiel de la rencontre.
-          const scoreHistorique=equipe==="Seniors A"&&Number(numero)>=1&&Number(numero)<=8
-            &&f.scoreDom!==null&&f.scoreExt!==null
+          const documentOfficiel=documents.find(d=>d.id===idOfficiel);
+          const sauvegarde=documentOfficiel?.resultatEnregistre===true
+            &&documentOfficiel.scoreDom!==null&&documentOfficiel.scoreExt!==null
+            &&Number.isInteger(Number(documentOfficiel.scoreDom))&&Number.isInteger(Number(documentOfficiel.scoreExt))
+            ?documentOfficiel:null;
+          // Tous les championnats possèdent des résultats historiques dans leur calendrier.
+          // Ils servent de secours uniquement si aucun document officiel n'existe encore.
+          // Un document officiel (même sans score) reste prioritaire : effacer un score
+          // dans l'administration ne doit pas faire réapparaître l'ancien résultat.
+          const scoreHistorique=!documentOfficiel
+            &&f.scoreDom!==null&&f.scoreDom!==undefined&&f.scoreExt!==null&&f.scoreExt!==undefined
             &&Number.isInteger(Number(f.scoreDom))&&Number.isInteger(Number(f.scoreExt));
           matchs.push({
             equipe,journee:Number(numero),dom:f.dom,ext:f.ext,
@@ -32167,7 +32170,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
       const titre=document.getElementById(titleId),compteur=document.getElementById(countId);
       if(titre)titre.textContent="Journée "+jour;
       if(compteur)compteur.textContent=matchs.length+" MATCH"+(matchs.length>1?"S":"");
-      games.innerHTML=rencontres.map(m=>'<article class="sa-game'+(m.dom==="ESIVO"||m.ext==="ESIVO"?" sa-game-esivo":"")+'"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||m.date||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team"><img src="'+m.logoDom+'" alt=""><strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team"><img src="'+m.logoExt+'" alt=""><strong>'+m.ext+'</strong></div></div></article>').join("");
+      games.innerHTML=rencontres.map(m=>'<article class="sa-game'+(/^ESIVO(?:\\s|$)/i.test(String(m.dom||""))||/^ESIVO(?:\\s|$)/i.test(String(m.ext||""))?" sa-game-esivo":"")+'"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||m.date||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team"><img src="'+m.logoDom+'" alt=""><strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team"><img src="'+m.logoExt+'" alt=""><strong>'+m.ext+'</strong></div></div></article>').join("");
     };
     select.onchange=afficher;
     select.dispatchEvent(new Event("change"));
