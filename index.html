@@ -17216,8 +17216,9 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
   if(m.dom!==nomClub&&m.ext!==nomClub)return;
   const doc=docs.find(d=>d.id==="cal_"+slug+"_"+n+"_"+index);
   const estClubEsivo=String(nomClub||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().includes("ESIVO");
-  const adversaireCalendrier=m.dom===nomClub?m.ext:m.dom;
-  const sourceResultat=resultatsDocs.find(d=>String(d.adversaire||"").trim().toUpperCase()===String(adversaireCalendrier||"").trim().toUpperCase()&&String(d.date||"").slice(0,10)===String(m.date||"").slice(0,10));
+  const nomEquipeESIVO=equipe==="Seniors C"?"ESIVO C":equipe==="Seniors B"?"ESIVO B":"ESIVO";
+  const adversaireCalendrier=m.dom===nomEquipeESIVO?m.ext:m.dom;
+  const sourceResultat=resultatsDocs.find(d=>String(d.adversaire||"").trim().toUpperCase()===String(adversaireCalendrier||"").trim().toUpperCase()&&dateOrdreFR(d.date)===dateOrdreFR(m.date));
   if(String(doc?.statutMatch||m.statutMatch||"").toLowerCase()==="reporte")return;
   if(doc&&!(doc.resultatEnregistre===true&&doc.scoreDom!=null&&doc.scoreExt!=null)&&!sourceResultat)return;
   const sd=doc&&doc.scoreDom!=null?Number(doc.scoreDom):sourceResultat?(sourceResultat.domicile?Number(sourceResultat.butsESIVO):Number(sourceResultat.butsAdversaire)):m.scoreDom;
