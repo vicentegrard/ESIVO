@@ -17217,7 +17217,12 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
   const sd=doc?Number(doc.scoreDom):m.scoreDom,se=doc?Number(doc.scoreExt):m.scoreExt;
   if(sd==null||se==null||!Number.isFinite(sd)||!Number.isFinite(se))return;
   const dom=m.dom===nomClub,a=dom?sd:se,b=dom?se:sd;
-  liste.push({j:Number(n),date:doc?.date||m.date,ordre:dateOrdreFR(doc?.date||m.date),heure:doc?.heure||m.heure||"",adv:dom?m.ext:m.dom,logo:dom?m.logoExt:m.logoDom,logoClub:dom?m.logoDom:m.logoExt,score:a+" – "+b,etat:a>b?"W":a===b?"D":"L",lib:a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom,competition:division,detail:"JOURNÉE "+n});
+  const estForfait=doc?.forfait===true||m.forfait===true;
+  const forfaitEquipe=String(doc?.forfaitEquipe||m.forfaitEquipe||"").trim().toLowerCase();
+  const clubEstEsivo=String(nomClub||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().includes("ESIVO");
+  const clubForfait=estForfait&&(forfaitEquipe?((forfaitEquipe==="esivo")===clubEstEsivo):a<b);
+  const etat=a>b?"W":a===b?"D":"L";
+  liste.push({j:Number(n),date:doc?.date||m.date,ordre:dateOrdreFR(doc?.date||m.date),heure:doc?.heure||m.heure||"",adv:dom?m.ext:m.dom,logo:dom?m.logoExt:m.logoDom,logoClub:dom?m.logoDom:m.logoExt,score:a+" – "+b,etat,lib:estForfait?"FORFAIT":a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom,competition:division,detail:"JOURNÉE "+n});
  }));
   const matchsCoupe=[
     {club:"LYSTRIENNE",dom:false,adv:"CÔTE DE NACRE",logo:"logos/cote-de-nacre.png",logoClub:"logos/lystrienne.png",sd:0,se:4,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
@@ -17228,6 +17233,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
     {club:"INTER ODON",dom:false,adv:"AFTFC",logo:"logos/aftfc.png",logoClub:"logos/inter-odon.png",sd:1,se:4,competition:"COUPE CALVADOS",detail:"TOUR 2"},
     {club:"LE TRONQUAY",dom:false,adv:"SOURDEVAL",logo:"logos/sourdeval.png",logoClub:"logos/le-tronquay.png",sd:6,se:0,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
     {club:"MOUEN",dom:false,adv:"HONFLEUR B",logo:"logos/honfleur.png",logoClub:"logos/mouen.png",sd:0,se:2,competition:"COUPE CALVADOS",detail:"TOUR 2"},
+    {equipe:"Seniors C",club:"ESIVO C",dom:false,adv:"CAEN SUD OUEST C",logo:"logos/caen-sud-ouest.png",logoClub:"logos/esivo.png",sd:2,se:2,competition:"COUPE INTER SPORT",detail:"TOUR 1",date:"Dimanche 27 septembre 2026",ordre:20260927,heure:"13h",detailResultat:"QUALIFICATION AUX TIRS AU BUT (4–2)"},
     {equipe:"Seniors B",club:"ES PORTAISE",dom:false,adv:"GRAINVILLE/ODON",logo:"logos/grainville-odon.png",logoClub:"logos/es-portaise.png",sd:3,se:4,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
     {equipe:"Seniors B",club:"AJS COLL. OUISTREHAM",dom:true,adv:"COURSEULLES B",logo:"logos/courseulles.png",logoClub:"logos/ajs-ouistreham-c.png",sd:1,se:2,competition:"COUPE CALVADOS",detail:"TOUR 2"},
     {equipe:"Seniors B",club:"COURSEULLES B",dom:false,adv:"AJS COLL. OUISTREHAM",logo:"logos/ajs-ouistreham-c.png",logoClub:"logos/courseulles.png",sd:1,se:2,competition:"COUPE CALVADOS",detail:"TOUR 2"},
@@ -17235,7 +17241,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
     {equipe:"Seniors B",club:"BASLY",dom:false,adv:"TERRE ET MER B",logo:"logos/terre-et-mer.png",logoClub:"logos/basly.png",sd:2,se:3,competition:"COUPE CALVADOS",detail:"TOUR 2"},
     {equipe:"Seniors B",club:"CHEMIN VERT B",dom:true,adv:"LIVAROT B",logo:"logos/livarot.png",logoClub:"logos/chemin-vert.png",sd:3,se:4,competition:"COUPE CALVADOS",detail:"TOUR 2"}
   ];
- matchsCoupe.filter(m=>(m.equipe||"Seniors A")===equipe&&m.club===nomClub).forEach(m=>{const a=m.dom?m.sd:m.se,b=m.dom?m.se:m.sd;liste.push({j:0,date:"Dimanche 15 novembre 2026",ordre:20261115,heure:"14h30",adv:m.adv,logo:m.logo,logoClub:m.logoClub,score:a+" – "+b,etat:a>b?"W":a===b?"D":"L",lib:a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom:m.dom,competition:m.competition,detail:m.detail,detailResultat:m.detailResultat});});
+ matchsCoupe.filter(m=>(m.equipe||"Seniors A")===equipe&&m.club===nomClub).forEach(m=>{const a=m.dom?m.sd:m.se,b=m.dom?m.se:m.sd;liste.push({j:0,date:m.date||"Dimanche 15 novembre 2026",ordre:m.ordre||20261115,heure:m.heure||"14h30",adv:m.adv,logo:m.logo,logoClub:m.logoClub,score:a+" – "+b,etat:a>b?"W":a===b?"D":"L",lib:a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom:m.dom,competition:m.competition,detail:m.detail,detailResultat:m.detailResultat});});
  liste.sort((a,b)=>b.ordre-a.ordre||b.heure.localeCompare(a.heure)||b.j-a.j);
  const cinq=liste.slice(0,5),logo=cinq[0]?.logoClub||"",bilan={W:0,D:0,L:0};cinq.forEach(m=>bilan[m.etat]++);
  const modal=document.createElement("div");modal.className="esivo-club-modal";
