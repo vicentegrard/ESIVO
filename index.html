@@ -17219,7 +17219,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
     {club:"LE TRONQUAY",dom:false,adv:"SOURDEVAL",logo:"logos/sourdeval.png",logoClub:"logos/le-tronquay.png",sd:6,se:0,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
     {club:"MOUEN",dom:false,adv:"HONFLEUR B",logo:"logos/honfleur.png",logoClub:"logos/mouen.png",sd:0,se:2,competition:"COUPE CALVADOS",detail:"TOUR 2"}
   ];
- if(equipe==="Seniors A")matchsCoupe.filter(m=>m.club===nomClub).forEach(m=>{const a=m.dom?m.sd:m.se,b=m.dom?m.se:m.sd;liste.push({j:0,date:"Dimanche 15 novembre 2026",ordre:20261115,heure:"14h30",adv:m.adv,logo:m.logo,logoClub:m.logoClub,score:a+" – "+b,etat:a>b?"W":a===b?"D":"L",lib:a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom:m.dom,competition:m.competition,detail:m.detail});});
+ if(equipe==="Seniors A")matchsCoupe.filter(m=>m.club===nomClub).forEach(m=>{const a=m.dom?m.sd:m.se,b=m.dom?m.se:m.sd;liste.push({j:0,date:"Dimanche 15 novembre 2026",ordre:20261115,heure:"14h30",adv:m.adv,logo:m.logo,logoClub:m.logoClub,score:a+" – "+b,etat:a>b?"W":a===b?"D":"L",lib:a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom:m.dom,competition:m.competition,detail:m.detail,detailResultat:m.detailResultat});});
  liste.sort((a,b)=>b.ordre-a.ordre||b.heure.localeCompare(a.heure)||b.j-a.j);
  const cinq=liste.slice(0,5),logo=cinq[0]?.logoClub||"",bilan={W:0,D:0,L:0};cinq.forEach(m=>bilan[m.etat]++);
  const modal=document.createElement("div");modal.className="esivo-club-modal";
