@@ -31307,7 +31307,14 @@ window.__ESIVO_CHAMPIONNAT_CALENDRIERS["U18"] = {1: [
   {date:"Samedi 12 décembre 2026",heure:"15h15",dom:"ST CYR FERVAQUES",logoDom:"logos/st-cyr-fervaques.png",ext:"CASTELET-ST SYLVAIN",logoExt:"logos/castelet-st-sylvain.png"},
   {date:"Samedi 12 décembre 2026",heure:"15h15",dom:"POTIGNY",logoDom:"logos/potigny.png",ext:"FALAISE C",logoExt:"logos/falaise-c.png"},
   {date:"Samedi 12 décembre 2026",heure:"15h15",dom:"MOYAUX B",logoDom:"logos/moyaux-b.png",ext:"HÉROUVILLE C",logoExt:"logos/herouville-c.png"},
-  {date:"Samedi 12 décembre 2026",heure:"15h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",ext:"ESIVO",logoExt:"logos/esivo.png"}
+  {date:"Samedi 12 décembre 2026",heure:"15h30",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",ext:"ESIVO",logoExt:"logos/esivo.png"},
+7: [
+  {date:"Samedi 28 novembre 2026",heure:"14h",dom:"ESIVO",logoDom:"logos/esivo.png",ext:"ASTDV B",logoExt:"logos/astdv-b.png",statutMatch:"reporte"},
+  {date:"Samedi 28 novembre 2026",heure:"15h15",dom:"TROARN",logoDom:"logos/troarn.png",ext:"POTIGNY",logoExt:"logos/potigny.png"},
+  {date:"Samedi 28 novembre 2026",heure:"15h15",dom:"FALAISE C",logoDom:"logos/falaise-c.png",ext:"ST CYR FERVAQUES",logoExt:"logos/st-cyr-fervaques.png"},
+  {date:"Samedi 28 novembre 2026",heure:"15h15",dom:"CASTELET-ST SYLVAIN",logoDom:"logos/castelet-st-sylvain.png",ext:"MOYAUX B",logoExt:"logos/moyaux-b.png"},
+  {date:"Samedi 28 novembre 2026",heure:"15h15",dom:"AJS COLL. OUISTREHAM B",logoDom:"logos/ajs-ouistreham-c.png",ext:"HÉROUVILLE C",logoExt:"logos/herouville-c.png"}
+]
 ]
 };
 window.__ESIVO_CHAMPIONNAT_CALENDRIERS["Seniors A"] = {1: [
@@ -32237,10 +32244,10 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
             equipe,journee:Number(numero),dom:f.dom,ext:f.ext,
             date:documentOfficiel?.date||f.date||"",heure:documentOfficiel?.heure||f.heure||"",
             logoDom:f.logoDom,logoExt:f.logoExt,
-            resultatEnregistre:documentOfficiel?.statutMatch==="reporte"?false:(!!sauvegarde||scoreHistorique),
+            resultatEnregistre:documentOfficiel?.statutMatch==="reporte"||f.statutMatch==="reporte"?false:(!!sauvegarde||scoreHistorique),
             scoreDom:sauvegarde?Number(sauvegarde.scoreDom):scoreHistorique?Number(f.scoreDom):null,
             scoreExt:sauvegarde?Number(sauvegarde.scoreExt):scoreHistorique?Number(f.scoreExt):null,
-            forfait:sauvegarde?.forfait||f.forfait||false,penalite:sauvegarde?.penalite||f.penalite||false,statutMatch:documentOfficiel?.statutMatch||""
+            forfait:sauvegarde?.forfait||f.forfait||false,penalite:sauvegarde?.penalite||f.penalite||false,statutMatch:documentOfficiel?.statutMatch||f.statutMatch||""
           });
         });
       });
