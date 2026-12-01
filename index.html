@@ -9141,6 +9141,7 @@ const logosDisponibles = [
   "bourgibus-soliers.png",
   "bretteville-odon.png",
   "caen-sud-ouest.png",
+  "cote-de-nacre.png",
   "cahagnes.png",
   "campeaux.png",
   "castelet-st-sylvain.png",
@@ -9186,6 +9187,7 @@ const logosDisponibles = [
   "st-cyr-fervaques.png",
   "st-desir-b.png",
   "st-vigor-le-grand.png",
+  "sourdeval.png",
   "terre-et-mer.png",
   "thaon-bretteville-b.png",
   "trevieres.png",
@@ -15967,6 +15969,7 @@ const logosDisponiblesClassementAdmin = [
   "bourgibus-soliers.png",
   "bretteville-odon.png",
   "caen-sud-ouest.png",
+  "cote-de-nacre.png",
   "caen.png",
   "cahagnes.png",
   "campeaux.png",
@@ -16011,6 +16014,7 @@ const logosDisponiblesClassementAdmin = [
   "st-cyr-fervaques.png",
   "st-desir-b.png",
   "st-vigor-le-grand.png",
+  "sourdeval.png",
   "terre-et-mer.png",
   "thaon-bretteville-b.png",
   "trevieres.png",
@@ -17189,11 +17193,23 @@ async function enregistrerJourneeParDefautAdmin() {
 async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
  if(equipe!=="Seniors A")return;const cal=(window.__ESIVO_CHAMPIONNAT_CALENDRIERS||{})[equipe]||{},liste=[];let docs=[];
  try{if(window.esivoDb){const snap=await window.esivoDb.collection("championnats_matchs").where("equipe","==",equipe).get();docs=snap.docs.map(d=>({id:d.id,...d.data()}));}}catch(err){console.warn("Scores officiels de la fiche club indisponibles :",err);}
- Object.keys(cal).forEach(n=>(cal[n]||[]).forEach((m,index)=>{if(m.dom!==nomClub&&m.ext!==nomClub)return;const doc=docs.find(d=>d.id==="cal_sa_"+n+"_"+index);if(String(doc?.statutMatch||m.statutMatch||"").toLowerCase()==="reporte")return;if(doc&&!(doc.resultatEnregistre===true&&doc.scoreDom!=null&&doc.scoreExt!=null))return;const sd=doc?Number(doc.scoreDom):m.scoreDom,se=doc?Number(doc.scoreExt):m.scoreExt;if(sd==null||se==null)return;const dom=m.dom===nomClub,a=dom?sd:se,b=dom?se:sd;liste.push({j:Number(n),date:doc?.date||m.date,adv:dom?m.ext:m.dom,logo:dom?m.logoExt:m.logoDom,logoClub:dom?m.logoDom:m.logoExt,score:a+" – "+b,etat:a>b?"W":a===b?"D":"L",lib:a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom});}));
- liste.sort((a,b)=>b.j-a.j);const cinq=liste.slice(0,5),logo=cinq[0]?.logoClub||"",bilan={W:0,D:0,L:0};cinq.forEach(m=>bilan[m.etat]++);
- const modal=document.createElement("div");modal.className="esivo-club-modal";let h='<section class="esivo-club-dialog" role="dialog" aria-modal="true"><header class="esivo-club-cover"><button class="esivo-club-close" aria-label="Fermer">×</button><div class="esivo-club-identity"><img src="'+logo+'" alt=""><div><span class="esivo-club-kicker">FICHE CLUB · SAISON 2026–2027</span><h2>'+nomClub+'</h2><p>Départemental 1 · Seniors A</p></div></div></header><div class="esivo-club-content"><div class="esivo-club-head"><h3>Les 5 derniers matchs</h3><span>FORME RÉCENTE</span></div>';
+ const dateOrdreFR=val=>{const iso=String(val||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(iso)return Number(iso[1])*10000+Number(iso[2])*100+Number(iso[3]);const m=String(val||"").toLowerCase().match(/(\d{1,2})(?:er)?\s+([a-zéû]+)\s+(\d{4})/i);if(!m)return 0;const mois={janvier:1,fevrier:2,février:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,août:8,septembre:9,octobre:10,novembre:11,decembre:12,décembre:12};return Number(m[3])*10000+(mois[m[2]]||0)*100+Number(m[1]);};
+  Object.keys(cal).forEach(n=>(cal[n]||[]).forEach((m,index)=>{if(m.dom!==nomClub&&m.ext!==nomClub)return;const doc=docs.find(d=>d.id==="cal_sa_"+n+"_"+index);if(String(doc?.statutMatch||m.statutMatch||"").toLowerCase()==="reporte")return;if(doc&&!(doc.resultatEnregistre===true&&doc.scoreDom!=null&&doc.scoreExt!=null))return;const sd=doc?Number(doc.scoreDom):m.scoreDom,se=doc?Number(doc.scoreExt):m.scoreExt;if(sd==null||se==null)return;const dom=m.dom===nomClub,a=dom?sd:se,b=dom?se:sd;liste.push({j:Number(n),date:doc?.date||m.date,ordre:dateOrdreFR(doc?.date||m.date),heure:doc?.heure||m.heure||"",adv:dom?m.ext:m.dom,logo:dom?m.logoExt:m.logoDom,logoClub:dom?m.logoDom:m.logoExt,score:a+" – "+b,etat:a>b?"W":a===b?"D":"L",lib:a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom,competition:"DÉPARTEMENTAL 1 · SENIORS A",detail:"JOURNÉE "+n});}));
+  const matchsCoupe=[
+    {club:"LYSTRIENNE",dom:false,adv:"CÔTE DE NACRE",logo:"logos/cote-de-nacre.png",logoClub:"logos/lystrienne.png",sd:0,se:4,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
+    {club:"TROARN",dom:true,adv:"FALAISE",logo:"logos/falaise.png",logoClub:"logos/troarn.png",sd:2,se:2,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
+    {club:"ST VIGOR LE GRAND",dom:false,adv:"HÉROUVILLE C",logo:"logos/herouville-c.png",logoClub:"logos/st-vigor-le-grand.png",sd:2,se:1,competition:"COUPE CALVADOS",detail:"TOUR 2"},
+    {club:"ESIVO",dom:true,adv:"BRETTEVILLE/ODON",logo:"logos/bretteville-odon.png",logoClub:"logos/esivo.png",sd:0,se:4,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
+    {club:"BRETTEVILLE/ODON",dom:false,adv:"ESIVO",logo:"logos/esivo.png",logoClub:"logos/bretteville-odon.png",sd:0,se:4,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
+    {club:"INTER ODON",dom:false,adv:"AFTFC",logo:"logos/aftfc.png",logoClub:"logos/inter-odon.png",sd:1,se:4,competition:"COUPE CALVADOS",detail:"TOUR 2"},
+    {club:"LE TRONQUAY",dom:false,adv:"SOURDEVAL",logo:"logos/sourdeval.png",logoClub:"logos/le-tronquay.png",sd:6,se:0,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
+    {club:"MOUEN",dom:false,adv:"HONFLEUR B",logo:"logos/honfleur.png",logoClub:"logos/mouen.png",sd:0,se:2,competition:"COUPE CALVADOS",detail:"TOUR 2"}
+  ];
+  matchsCoupe.filter(m=>m.club===nomClub).forEach(m=>{const a=m.dom?m.sd:m.se,b=m.dom?m.se:m.sd;liste.push({j:0,date:"Dimanche 15 novembre 2026",ordre:20261115,heure:"14h30",adv:m.adv,logo:m.logo,logoClub:m.logoClub,score:a+" – "+b,etat:a>b?"W":a===b?"D":"L",lib:a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom:m.dom,competition:m.competition,detail:m.detail});});
+  liste.sort((a,b)=>b.ordre-a.ordre||b.heure.localeCompare(a.heure)||b.j-a.j);const cinq=liste.slice(0,5),logo=cinq[0]?.logoClub||"",bilan={W:0,D:0,L:0};cinq.forEach(m=>bilan[m.etat]++);
+  const modal=document.createElement("div");modal.className="esivo-club-modal";let h='<section class="esivo-club-dialog" role="dialog" aria-modal="true"><header class="esivo-club-cover"><button class="esivo-club-close" aria-label="Fermer">×</button><div class="esivo-club-identity"><img src="'+logo+'" alt=""><div><span class="esivo-club-kicker">FICHE CLUB · SAISON 2026–2027</span><h2>'+nomClub+'</h2><p>Départemental 1 · Seniors A</p></div></div></header><div class="esivo-club-content"><div class="esivo-club-head"><h3>Les 5 derniers matchs</h3><span>FORME RÉCENTE</span></div>';
  if(cinq.length)h+='<div class="esivo-club-form">'+cinq.slice().reverse().map(m=>'<span class="'+m.etat+'">'+m.etat+'</span>').join("")+'</div>';h+='<div class="esivo-club-list">';
- if(cinq.length)h+=cinq.map(m=>'<article class="esivo-club-match"><div class="esivo-club-competition">DÉPARTEMENTAL 1 · SENIORS A — JOURNÉE '+m.j+'</div><div class="esivo-club-date">'+m.date+'</div><div class="esivo-club-opponent"><img src="'+m.logo+'" alt=""><strong>'+(m.dom?nomClub+'<br>vs '+m.adv:m.adv+'<br>vs '+nomClub)+'</strong></div><div class="esivo-club-score">'+m.score+'<small class="'+m.etat+'">'+m.lib+'</small></div></article>').join("");else h+='<div class="esivo-club-empty">Aucun résultat enregistré pour le moment.</div>';
+ if(cinq.length)h+=cinq.map(m=>'<article class="esivo-club-match"><div class="esivo-club-competition">'+m.competition+' — '+m.detail+'</div><div class="esivo-club-date">'+m.date+(m.heure?' · '+m.heure:'')+'</div><div class="esivo-club-opponent"><img src="'+m.logo+'" alt=""><strong>'+(m.dom?nomClub+'<br>vs '+m.adv:m.adv+'<br>vs '+nomClub)+'</strong></div><div class="esivo-club-score">'+m.score+'<small class="'+m.etat+'">'+m.lib+'</small></div></article>').join("");else h+='<div class="esivo-club-empty">Aucun résultat enregistré pour le moment.</div>';
  h+='</div><p class="esivo-club-foot">'+cinq.length+' match(s) · '+bilan.W+' victoire(s), '+bilan.D+' nul(s), '+bilan.L+' défaite(s).</p></div></section>';modal.innerHTML=h;
  const close=()=>{modal.remove();document.removeEventListener("keydown",key);},key=e=>{if(e.key==="Escape")close();};modal.addEventListener("click",e=>{if(e.target===modal)close();});modal.querySelector("button").addEventListener("click",close);document.addEventListener("keydown",key);document.body.appendChild(modal);
 }
