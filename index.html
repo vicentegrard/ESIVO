@@ -6470,6 +6470,7 @@ const resultatsDemo = [
     butsESIVO: 0,
     butsAdversaire: 3,
     forfait: true,
+    forfaitEquipe: "esivo",
     competition: "Départemental 4",
     journee: "Journée 6",
     lieu: "Stade Gérard Lebassard",
@@ -8561,9 +8562,10 @@ const derniersPlateaux = ["U7", "U9", "U11", "U13"]
     let statut;
 
     if (resultat.forfait) {
-      const forfaitESIVO = resultat.forfaitEquipe
-        ? resultat.forfaitEquipe === "esivo"
-        : resultat.butsESIVO < resultat.butsAdversaire;
+      const equipeForfait = String(resultat.forfaitEquipe || "").trim().toLowerCase();
+      const forfaitESIVO = equipeForfait
+        ? equipeForfait === "esivo"
+        : Number(resultat.butsESIVO) < Number(resultat.butsAdversaire);
 
       statut = {
         classe: forfaitESIVO ? "match-loss" : "match-win",
@@ -8808,9 +8810,10 @@ const boutonFermer = overlay.querySelector(".mc-match-close");
 
     
 if (resultat.forfait) {
-  const forfaitESIVO = resultat.forfaitEquipe
-    ? resultat.forfaitEquipe === "esivo"
-    : resultat.butsESIVO < resultat.butsAdversaire;
+  const equipeForfait = String(resultat.forfaitEquipe || "").trim().toLowerCase();
+  const forfaitESIVO = equipeForfait
+    ? equipeForfait === "esivo"
+    : Number(resultat.butsESIVO) < Number(resultat.butsAdversaire);
 
   statut = forfaitESIVO ? "match-loss" : "match-win";
   libelle = "FORFAIT";
@@ -13641,7 +13644,7 @@ const resultats = [...resultatsParMatch.values()]
   
 const afficherStatut = resultat => {
   if (resultat.forfait) {
-    const forfaitESIVO = resultat.forfaitEquipe === "esivo";
+    const forfaitESIVO = String(resultat.forfaitEquipe || "").trim().toLowerCase() === "esivo";
 
     return {
       classe: forfaitESIVO ? "match-loss" : "match-win",
