@@ -2330,6 +2330,9 @@ body {
   font-size: 10px;
   font-weight: 800;
 }
+.mc-live-label small{display:block;margin-top:5px;font-size:9px;letter-spacing:1px}
+.mc-live-label small.match-win{color:#75dfa0}
+.mc-live-label small.match-loss{color:#ff8790}
 
 .mc-competition {
   margin-top: 28px;
@@ -13643,7 +13646,7 @@ const resultats = [...resultatsParMatch.values()]
 
   
 const afficherStatut = resultat => {
-  if (resultat.forfait) {
+  if (resultat.forfait === true || ["esivo","adversaire"].includes(String(resultat.forfaitEquipe || "").trim().toLowerCase())) {
     const forfaitESIVO = String(resultat.forfaitEquipe || "").trim().toLowerCase() === "esivo";
 
     return {
@@ -13962,7 +13965,7 @@ const boutonFermer = overlay.querySelector(".mc-match-close");
             <span class="mc-eyebrow">LE DERNIER RÉSULTAT</span>
             <h2>MATCH CENTER</h2>
           </div>
-          <span class="mc-live-label">TERMINÉ</span>
+          <span class="mc-live-label">TERMINÉ${dernier.forfait===true||["esivo","adversaire"].includes(String(dernier.forfaitEquipe||"").trim().toLowerCase())?`<small class="${statutDernier.classe}">FORFAIT</small>`:""}</span>
         </div>
 
         <div class="mc-competition">
@@ -17206,24 +17209,27 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
  const slug={"Seniors A":"sa","Seniors B":"sb","Seniors C":"sc"}[equipe];
  const division={"Seniors A":"DÉPARTEMENTAL 1 · SENIORS A","Seniors B":"DÉPARTEMENTAL 2 · SENIORS B","Seniors C":"DÉPARTEMENTAL 4 · SENIORS C"}[equipe];
  const niveau={"Seniors A":"Départemental 1 · Seniors A","Seniors B":"Départemental 2 · Seniors B","Seniors C":"Départemental 4 · Seniors C"}[equipe];
- const cal=(window.__ESIVO_CHAMPIONNAT_CALENDRIERS||{})[equipe]||{},liste=[];let docs=[];
- try{if(window.esivoDb){const snap=await window.esivoDb.collection("championnats_matchs").where("equipe","==",equipe).get();docs=snap.docs.map(d=>({id:d.id,...d.data()}));}}catch(err){console.warn("Scores officiels de la fiche club indisponibles :",err);}
+ const cal=(window.__ESIVO_CHAMPIONNAT_CALENDRIERS||{})[equipe]||{},liste=[];let docs=[],resultatsDocs=[];
+ try{if(window.esivoDb){const [snap,resultatsSnap]=await Promise.all([window.esivoDb.collection("championnats_matchs").where("equipe","==",equipe).get(),window.esivoDb.collection("matchs").where("equipe","==",equipe).where("type","==","match").where("resultatEnregistre","==",true).get()]);docs=snap.docs.map(d=>({id:d.id,...d.data()}));resultatsDocs=resultatsSnap.docs.map(d=>({id:d.id,...d.data()}));}}catch(err){console.warn("Scores officiels de la fiche club indisponibles :",err);}
  const dateOrdreFR=val=>{const iso=String(val||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(iso)return Number(iso[1])*10000+Number(iso[2])*100+Number(iso[3]);const m=String(val||"").toLowerCase().match(/(\d{1,2})(?:er)?\s+([a-zéû]+)\s+(\d{4})/i);if(!m)return 0;const mois={janvier:1,fevrier:2,février:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,août:8,septembre:9,octobre:10,novembre:11,decembre:12,décembre:12};return Number(m[3])*10000+(mois[m[2]]||0)*100+Number(m[1]);};
  Object.keys(cal).forEach(n=>(cal[n]||[]).forEach((m,index)=>{
   if(m.dom!==nomClub&&m.ext!==nomClub)return;
   const doc=docs.find(d=>d.id==="cal_"+slug+"_"+n+"_"+index);
+  const estClubEsivo=String(nomClub||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().includes("ESIVO");
+  const adversaireCalendrier=m.dom===nomClub?m.ext:m.dom;
+  const sourceResultat=resultatsDocs.find(d=>String(d.adversaire||"").trim().toUpperCase()===String(adversaireCalendrier||"").trim().toUpperCase()&&String(d.date||"").slice(0,10)===String(m.date||"").slice(0,10));
   if(String(doc?.statutMatch||m.statutMatch||"").toLowerCase()==="reporte")return;
-  if(doc&&!(doc.resultatEnregistre===true&&doc.scoreDom!=null&&doc.scoreExt!=null))return;
-  const sd=doc?Number(doc.scoreDom):m.scoreDom,se=doc?Number(doc.scoreExt):m.scoreExt;
+  if(doc&&!(doc.resultatEnregistre===true&&doc.scoreDom!=null&&doc.scoreExt!=null)&&!sourceResultat)return;
+  const sd=doc&&doc.scoreDom!=null?Number(doc.scoreDom):sourceResultat?(sourceResultat.domicile?Number(sourceResultat.butsESIVO):Number(sourceResultat.butsAdversaire)):m.scoreDom;
+  const se=doc&&doc.scoreExt!=null?Number(doc.scoreExt):sourceResultat?(sourceResultat.domicile?Number(sourceResultat.butsAdversaire):Number(sourceResultat.butsESIVO)):m.scoreExt;
   if(sd==null||se==null||!Number.isFinite(sd)||!Number.isFinite(se))return;
   const dom=m.dom===nomClub,a=dom?sd:se,b=dom?se:sd;
-  const estForfait=doc?.forfait===true||m.forfait===true||String(doc?.statutMatch||m.statutMatch||"").toLowerCase()==="forfait";
-  const forfaitEquipe=String(doc?.forfaitEquipe||m.forfaitEquipe||"").trim().toLowerCase();
+  const estForfait=doc?.forfait===true||sourceResultat?.forfait===true||m.forfait===true||String(doc?.statutMatch||m.statutMatch||"").toLowerCase()==="forfait";
+  const forfaitEquipe=String(sourceResultat?.forfaitEquipe||doc?.forfaitEquipe||m.forfaitEquipe||"").trim().toLowerCase();
   const equipeSanctionnee=String(doc?.equipeSanctionnee||m.equipeSanctionnee||"").trim().toLowerCase();
-  const clubEstEsivo=String(nomClub||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().includes("ESIVO");
-  const clubForfait=estForfait&&(equipeSanctionnee?equipeSanctionnee===(dom?"dom":"ext"):forfaitEquipe?((forfaitEquipe==="esivo")===clubEstEsivo):a<b);
+  const clubForfait=estForfait&&(equipeSanctionnee?equipeSanctionnee===(dom?"dom":"ext"):forfaitEquipe?((forfaitEquipe==="esivo")===estClubEsivo):a<b);
   const etat=estForfait?(clubForfait?"L":"W"):(a>b?"W":a===b?"D":"L");
-  liste.push({j:Number(n),date:doc?.date||m.date,ordre:dateOrdreFR(doc?.date||m.date),heure:doc?.heure||m.heure||"",adv:dom?m.ext:m.dom,logo:dom?m.logoExt:m.logoDom,logoClub:dom?m.logoDom:m.logoExt,score:a+" – "+b,etat,lib:estForfait?"FORFAIT":a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom,competition:division,detail:"JOURNÉE "+n});
+  liste.push({j:Number(n),date:doc?.date||sourceResultat?.date||m.date,ordre:dateOrdreFR(doc?.date||sourceResultat?.date||m.date),heure:doc?.heure||sourceResultat?.heure||m.heure||"",adv:dom?m.ext:m.dom,logo:dom?m.logoExt:m.logoDom,logoClub:dom?m.logoDom:m.logoExt,score:a+" – "+b,etat,lib:estForfait?"FORFAIT":a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom,competition:division,detail:"JOURNÉE "+n});
  }));
   const matchsCoupe=[
     {club:"LYSTRIENNE",dom:false,adv:"CÔTE DE NACRE",logo:"logos/cote-de-nacre.png",logoClub:"logos/lystrienne.png",sd:0,se:4,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
