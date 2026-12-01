@@ -17221,7 +17221,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
   const forfaitEquipe=String(doc?.forfaitEquipe||m.forfaitEquipe||"").trim().toLowerCase();
   const clubEstEsivo=String(nomClub||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().includes("ESIVO");
   const clubForfait=estForfait&&(forfaitEquipe?((forfaitEquipe==="esivo")===clubEstEsivo):a<b);
-  const etat=a>b?"W":a===b?"D":"L";
+  const etat=estForfait?(clubForfait?"L":"W"):(a>b?"W":a===b?"D":"L");
   liste.push({j:Number(n),date:doc?.date||m.date,ordre:dateOrdreFR(doc?.date||m.date),heure:doc?.heure||m.heure||"",adv:dom?m.ext:m.dom,logo:dom?m.logoExt:m.logoDom,logoClub:dom?m.logoDom:m.logoExt,score:a+" – "+b,etat,lib:estForfait?"FORFAIT":a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom,competition:division,detail:"JOURNÉE "+n});
  }));
   const matchsCoupe=[
