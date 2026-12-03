@@ -14292,7 +14292,7 @@ ${anciens
       .sa-score small{color:#63c38d}
       .sa-score small.sa-upcoming{color:#e56b73}
       .sa-score small.sa-finished{color:#63c38d}
-      .sa-score small.sa-penalty{color:#e5bd37;font-size:7px;margin-top:3px}
+      .sa-score small.sa-penalty{color:#e5bd37;font-size:7px;margin-top:3px}.sa-score small.sa-penalty-win{color:#63c38d}.sa-score small.sa-penalty-loss{color:#e56b73}
           @media(max-width:700px){
             .sa-champ{gap:14px}.sa-hero{padding:18px}.sa-hero img{width:54px;height:54px}.sa-panel{padding:14px}.sa-panel h3{font-size:19px}
             .sa-table-wrap{display:none}.sa-mobile-table{display:grid;gap:8px}
@@ -14585,7 +14585,7 @@ const resultatsJ7 = [
       .sa-score small{color:#63c38d}
       .sa-score small.sa-upcoming{color:#e56b73}
       .sa-score small.sa-finished{color:#63c38d}
-      .sa-score small.sa-penalty{color:#e5bd37;font-size:7px;margin-top:3px}
+      .sa-score small.sa-penalty{color:#e5bd37;font-size:7px;margin-top:3px}.sa-score small.sa-penalty-win{color:#63c38d}.sa-score small.sa-penalty-loss{color:#e56b73}
           @media(max-width:700px){
             .sa-champ{gap:14px}.sa-hero{padding:18px}.sa-hero img{width:54px;height:54px}.sa-panel{padding:14px}.sa-panel h3{font-size:19px}
             .sa-table-wrap{display:none}.sa-mobile-table{display:grid;gap:8px}
@@ -15455,7 +15455,7 @@ const resultatsJ7 = [
       .sa-score small{color:#63c38d}
       .sa-score small.sa-upcoming{color:#e56b73}
       .sa-score small.sa-finished{color:#63c38d}
-      .sa-score small.sa-penalty{color:#e5bd37;font-size:7px;margin-top:3px}
+      .sa-score small.sa-penalty{color:#e5bd37;font-size:7px;margin-top:3px}.sa-score small.sa-penalty-win{color:#63c38d}.sa-score small.sa-penalty-loss{color:#e56b73}
           @media(max-width:700px){
             .sa-champ{gap:14px}.sa-hero{padding:18px}.sa-hero img{width:54px;height:54px}.sa-panel{padding:14px}.sa-panel h3{font-size:19px}
             .sa-table-wrap{display:none}.sa-mobile-table{display:grid;gap:8px}
@@ -15885,7 +15885,7 @@ const resultatsJ7 = [
       .sa-score small{color:#63c38d}
       .sa-score small.sa-upcoming{color:#e56b73}
       .sa-score small.sa-finished{color:#63c38d}
-      .sa-score small.sa-penalty{color:#e5bd37;font-size:7px;margin-top:3px}
+      .sa-score small.sa-penalty{color:#e5bd37;font-size:7px;margin-top:3px}.sa-score small.sa-penalty-win{color:#63c38d}.sa-score small.sa-penalty-loss{color:#e56b73}
           @media(max-width:700px){
             .sa-champ{gap:14px}.sa-hero{padding:18px}.sa-hero img{width:54px;height:54px}.sa-panel{padding:14px}.sa-panel h3{font-size:19px}
             .sa-table-wrap{display:none}.sa-mobile-table{display:grid;gap:8px}
@@ -17251,7 +17251,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
   ];
  matchsCoupe.filter(m=>(m.equipe||"Seniors A")===equipe&&m.club===nomClub).forEach(m=>{const a=m.dom?m.sd:m.se,b=m.dom?m.se:m.sd;liste.push({j:0,date:m.date||"Dimanche 15 novembre 2026",ordre:m.ordre||20261115,heure:m.heure||"14h30",adv:m.adv,logo:m.logo,logoClub:m.logoClub,score:a+" – "+b,etat:a>b?"W":a===b?"D":"L",lib:a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom:m.dom,competition:m.competition,detail:m.detail,detailResultat:m.detailResultat});});
  liste.sort((a,b)=>b.ordre-a.ordre||b.heure.localeCompare(a.heure)||b.j-a.j);
- const cinq=liste.slice(0,5),logo=cinq[0]?.logoClub||"",bilan={W:0,D:0,L:0};cinq.forEach(m=>bilan[m.etat]++);
+ const cinq=liste.slice(0,5);if(!cinq.length)return;const logo=cinq[0]?.logoClub||"",bilan={W:0,D:0,L:0};cinq.forEach(m=>bilan[m.etat]++);
  const modal=document.createElement("div");modal.className="esivo-club-modal";
  let h='<section class="esivo-club-dialog" role="dialog" aria-modal="true"><header class="esivo-club-cover"><button class="esivo-club-close" aria-label="Fermer">×</button><div class="esivo-club-identity"><img src="'+logo+'" alt=""><div><span class="esivo-club-kicker">FICHE CLUB · SAISON 2026–2027</span><h2>'+nomClub+'</h2><p>'+niveau+'</p></div></div></header><div class="esivo-club-content"><div class="esivo-club-head"><h3>Les 5 derniers matchs</h3><span>FORME RÉCENTE</span></div>';
  if(cinq.length)h+='<div class="esivo-club-form">'+cinq.slice().reverse().map(m=>'<span class="'+m.etat+'">'+m.etat+'</span>').join("")+'</div>';
@@ -17312,7 +17312,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
             resultatEnregistre:documentOfficiel?.statutMatch==="reporte"||f.statutMatch==="reporte"?false:(!!sauvegarde||scoreHistorique),
             scoreDom:sauvegarde?Number(sauvegarde.scoreDom):scoreHistorique?Number(f.scoreDom):null,
             scoreExt:sauvegarde?Number(sauvegarde.scoreExt):scoreHistorique?Number(f.scoreExt):null,
-            forfait:sauvegarde?.forfait||f.forfait||false,penalite:sauvegarde?.penalite||f.penalite||false,statutMatch:documentOfficiel?.statutMatch||f.statutMatch||""
+            forfait:sauvegarde?.forfait===true||f.forfait===true,penalite:sauvegarde?.penalite===true||f.penalite===true,equipeSanctionnee:sauvegarde?.equipeSanctionnee||f.equipeSanctionnee||"",statutMatch:documentOfficiel?.statutMatch||f.statutMatch||""
           });
         });
       });
@@ -17342,7 +17342,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
       const titre=document.getElementById(titleId),compteur=document.getElementById(countId);
       if(titre)titre.textContent="Journée "+jour;
       if(compteur)compteur.textContent=matchs.length+" MATCH"+(matchs.length>1?"S":"");
-      games.innerHTML=rencontres.map(m=>'<article class="sa-game'+(/^ESIVO(?:\s|$)/i.test(String(m.dom||""))||/^ESIVO(?:\s|$)/i.test(String(m.ext||""))?" sa-game-esivo":"")+'"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||m.date||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team" role="button" tabindex="0">'+(m.logoDom?'<img src="'+m.logoDom+'" alt="">':"")+'<strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.statutMatch==="reporte"?"REPORTÉ":m.statutMatch==="reprogramme"?"REPROGRAMMÉ":m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+(m.forfait?'<small class="sa-penalty">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team" role="button" tabindex="0">'+(m.logoExt?'<img src="'+m.logoExt+'" alt="">':"")+'<strong>'+m.ext+'</strong></div></div></article>').join("");
+      games.innerHTML=rencontres.map(m=>'<article class="sa-game'+(/^ESIVO(?:\s|$)/i.test(String(m.dom||""))||/^ESIVO(?:\s|$)/i.test(String(m.ext||""))?" sa-game-esivo":"")+'"><div class="sa-game-meta"><span>'+((m.date||"").split("-").reverse().join("/")||m.date||"Date à définir")+'</span><span>'+(m.heure||"")+'</span></div><div class="sa-game-teams"><div class="sa-team" role="button" tabindex="0">'+(m.logoDom?'<img src="'+m.logoDom+'" alt="">':"")+'<strong>'+m.dom+'</strong></div><div class="sa-score">'+(m.resultatEnregistre?m.scoreDom+" – "+m.scoreExt:"–")+'<small class="'+(m.resultatEnregistre?"sa-finished":"sa-upcoming")+'">'+(m.statutMatch==="reporte"?"REPORTÉ":m.statutMatch==="reprogramme"?"REPROGRAMMÉ":m.resultatEnregistre?"TERMINÉ":"À VENIR")+'</small>'+((m.forfait||m.statutMatch==="forfait")?'<small class="sa-penalty '+((()=>{const sanction=String(m.equipeSanctionnee||"").trim().toLowerCase();const esivoDom=/^ESIVO(?:\\s|$)/i.test(String(m.dom||""));const esivoExt=/^ESIVO(?:\\s|$)/i.test(String(m.ext||""));const esivoSanctionne=sanction==="dom"?esivoDom:sanction==="ext"?esivoExt:false;return esivoSanctionne?"sa-penalty-loss":"sa-penalty-win";})())+'">FORFAIT</small>':m.penalite?'<small class="sa-penalty">PÉNALITÉ</small>':"")+'</div><div class="sa-team" role="button" tabindex="0">'+(m.logoExt?'<img src="'+m.logoExt+'" alt="">':"")+'<strong>'+m.ext+'</strong></div></div></article>').join("");
     };
     select.onchange=afficher;
     select.dispatchEvent(new Event("change"));
