@@ -17297,7 +17297,37 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
  const close=()=>{modal.remove();document.removeEventListener("keydown",key);},key=e=>{if(e.key==="Escape")close();};
  modal.addEventListener("click",e=>{e.stopPropagation();if(e.target===modal)close();});modal.querySelector(".esivo-club-close").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();close();});modal.querySelector(".esivo-club-dialog").addEventListener("click",e=>e.stopPropagation());document.addEventListener("keydown",key);document.body.appendChild(modal);
 }
-function activerClicsFichesClubs(conteneur,equipe="Seniors A"){const codes={"Seniors A":"SA","Seniors B":"SB","Seniors C":"SC","Seniors Vétérans":"SV","Seniors Féminines à 8":"SF"};const code=codes[equipe];if(!conteneur||!code||conteneur.dataset["fichesClubsReady"+code]==="1")return;conteneur.dataset["fichesClubsReady"+code]="1";const cible=e=>e.target.closest(".sa-club.sa-clickable,.sa-mobile-top.sa-clickable,.sa-team");const retirer=e=>{conteneur.querySelectorAll(".sa-clickable.sa-pressed").forEach(el=>el.classList.remove("sa-pressed"));};conteneur.addEventListener("pointerdown",e=>{const el=cible(e);if(el&&conteneur.contains(el)&&e.pointerType!=="mouse")el.classList.add("sa-pressed");});["pointerup","pointercancel","pointerleave"].forEach(type=>conteneur.addEventListener(type,retirer));const ouvrir=e=>{if(e.target.closest(".esivo-club-modal"))return;const el=e.target.closest(".sa-club,.sa-mobile-top,.sa-team");if(!el||!conteneur.contains(el))return;const nom=el.querySelector("strong")?.textContent?.trim();if(nom){e.preventDefault();ouvrirFicheClubChampionnat(nom,equipe);}};conteneur.addEventListener("click",ouvrir);conteneur.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")ouvrir(e);});}
+function activerClicsFichesClubs(conteneur,equipe="Seniors A"){
+ const equipesAutorisees=["Seniors A","Seniors B","Seniors C","Seniors Vétérans","Seniors Féminines à 8"];
+ if(!conteneur||!equipesAutorisees.includes(equipe))return;
+ // Le même conteneur est réutilisé lors du changement de catégorie :
+ // on mémorise la catégorie active au lieu d'empiler un gestionnaire par catégorie.
+ conteneur.dataset.fichesClubsEquipe=equipe;
+ if(conteneur.dataset.fichesClubsDelegationReady==="1")return;
+ conteneur.dataset.fichesClubsDelegationReady="1";
+ const cible=e=>e.target.closest(".sa-club.sa-clickable,.sa-mobile-top.sa-clickable,.sa-team");
+ const retirer=()=>conteneur.querySelectorAll(".sa-clickable.sa-pressed").forEach(el=>el.classList.remove("sa-pressed"));
+ conteneur.addEventListener("pointerdown",e=>{
+  const el=cible(e);
+  if(el&&conteneur.contains(el)&&e.pointerType!=="mouse")el.classList.add("sa-pressed");
+ });
+ ["pointerup","pointercancel","pointerleave"].forEach(type=>conteneur.addEventListener(type,retirer));
+ const ouvrir=e=>{
+  if(e.target.closest(".esivo-club-modal"))return;
+  const el=e.target.closest(".sa-club,.sa-mobile-top,.sa-team");
+  if(!el||!conteneur.contains(el))return;
+  const nom=el.querySelector("strong")?.textContent?.trim();
+  const equipeActive=conteneur.dataset.fichesClubsEquipe;
+  if(nom&&equipesAutorisees.includes(equipeActive)){
+   e.preventDefault();
+   ouvrirFicheClubChampionnat(nom,equipeActive);
+  }
+ };
+ conteneur.addEventListener("click",ouvrir);
+ conteneur.addEventListener("keydown",e=>{
+  if(e.key==="Enter"||e.key===" ")ouvrir(e);
+ });
+}
 
 async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration={}) {
   if(!window.esivoDb||!contenu)return;
