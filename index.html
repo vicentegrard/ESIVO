@@ -6082,13 +6082,13 @@ function esivoAfficherHeure(valeur) {
 }
 function esivoAfficherVille(valeur) {
   const texte = String(valeur ?? "").toLocaleLowerCase("fr-FR");
-  return texte.replace(/(^|[\\s\\-’'])([\\p{L}])/gu, (correspondance, separateur, lettre) =>
+  return texte.replace(/(^|[\s\-’'])([\p{L}])/gu, (correspondance, separateur, lettre) =>
     separateur + lettre.toLocaleUpperCase("fr-FR")
   );
 }
 function esivoLireScoreTAB(resultat) {
   if (typeof resultat?.tirsAuBut === "string") {
-    const valeurs = resultat.tirsAuBut.trim().split(/\\s*[-–]\\s*/).map(Number);
+    const valeurs = resultat.tirsAuBut.trim().split(/\s*[-–]\s*/).map(Number);
     if (valeurs.length === 2 && valeurs.every(Number.isFinite)) {
       return { esivo: valeurs[0], adversaire: valeurs[1] };
     }
@@ -6109,7 +6109,7 @@ function esivoAfficherScoreTAB(resultat, domicile = resultat?.domicile) {
     : `${scores.adversaire}–${scores.esivo}`;
 }
 function esivoAfficherJournee(valeur) {
-  return String(valeur ?? "").replace(/\\b(\\d+)(?:er|ème|e)\\s+tour\\b/gi, (_, numero) => `Tour ${numero}`);
+  return String(valeur ?? "").replace(/\b(\d+)(?:er|ème|e)\s+tour\b/gi, (_, numero) => `Tour ${numero}`);
 }
 const firebaseConfig = {
   apiKey: "AIzaSyC5XbNrOru_qK6H877QJs1AoKlF2Qtnpuw",
@@ -8960,9 +8960,7 @@ if (resultat.forfait) {
   if (!scoresTAB) {
     statut = "match-draw";
     libelle = "RÉSULTAT DES TIRS AU BUT INDISPONIBLE";
-  }
-
-  if (tabESIVO > tabAdversaire) {
+  } else if (tabESIVO > tabAdversaire) {
     statut = "match-win";
     libelle = "QUALIFICATION AUX TIRS AU BUT";
   } else {
@@ -9011,7 +9009,7 @@ if (resultat.forfait) {
           <strong>${afficherDate(resultat.date)} · ${esivoAfficherHeure(resultat.heure)}</strong>
           <span>${resultat.competition} · ${esivoAfficherJournee(resultat.journee)}</span>
           <span>📍 ${resultat.lieu} · ${esivoAfficherVille(resultat.ville)}</span>
-          ${resultat.tirsAuBut
+          ${scoreTirsAuBut
             ? `<span>⚽ Tirs au but : ${scoreTirsAuBut}</span>`
             : ""}
         </div>
