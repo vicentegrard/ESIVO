@@ -5979,6 +5979,17 @@ button[onclick="enregistrerNotificationAdmin()"]:hover {
   <script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore-compat.js"></script>
 
 <script>
+function esivoAfficherHeure(valeur) {
+  const texte = String(valeur ?? "").trim();
+  const normalise = texte.match(/^(\\d{1,2})h(\\d{2})?$/i);
+  if (normalise) return String(normalise[1]).padStart(2, "0") + ":" + (normalise[2] || "00");
+  const standard = texte.match(/^(\\d{1,2}):(\\d{2})$/);
+  return standard ? String(standard[1]).padStart(2, "0") + ":" + standard[2] : texte;
+}
+function esivoAfficherVille(valeur) {
+  return String(valeur ?? "").toLocaleLowerCase("fr-FR");
+}
+
 const firebaseConfig = {
   apiKey: "AIzaSyC5XbNrOru_qK6H877QJs1AoKlF2Qtnpuw",
   authDomain: "esivo-club.firebaseapp.com",
