@@ -4460,11 +4460,11 @@ button[onclick="enregistrerNotificationAdmin()"]:hover {
 #app .mc-calendar-u13-premium .mc-list-heading{margin:8px 2px 0;padding:0 2px 15px;border-bottom:1px solid rgba(255,255,255,.1)}
 #app .mc-calendar-u13-premium .mc-list-heading h3{font-size:clamp(21px,3vw,27px);letter-spacing:-.5px}
 #app .mc-calendar-u13-premium .mc-count{background:rgba(170,26,36,.17);border:1px solid rgba(215,91,100,.25);color:#f08b93}
-
+#app .mc-calendar-u13-premium 
 #app .mc-calendar-u13-premium .u13-match-clickable{position:relative;grid-template-columns:68px minmax(0,1fr) 180px;gap:15px;padding:17px 19px;border:1px solid rgba(255,255,255,.075);border-radius:17px;background:linear-gradient(115deg,#22242c,#1a1c23 75%);box-shadow:0 7px 18px rgba(0,0,0,.11);transition:transform .18s ease,border-color .18s ease,background .18s ease}
 #app .mc-calendar-u13-premium .u13-match-clickable{cursor:pointer}
-#app .mc-calendar-u13-premium .u13-match-clickable:hover{transform:translateY(-2px);border-color:rgba(213,65,78,.55);background:linear-gradient(115deg,#2b2229,#1c1d25)}
-#app .mc-calendar-u13-premium .u13-match-clickable:focus-visible{outline:2px solid #e45b65;outline-offset:3px}
+#app .mc-calendar-u13-premium .mc-fixture-clickable:hover{transform:translateY(-2px);border-color:rgba(213,65,78,.55);background:linear-gradient(115deg,#2b2229,#1c1d25)}
+#app .mc-calendar-u13-premium .mc-fixture-clickable:focus-visible{outline:2px solid #e45b65;outline-offset:3px}
 #app .mc-calendar-u13-premium .mc-date{align-items:center;justify-content:center;min-height:56px;padding-right:12px;border-right:1px solid rgba(255,255,255,.1);text-align:center}
 #app .mc-calendar-u13-premium .mc-date strong{font-size:13px;color:#fff;letter-spacing:.5px}
 #app .mc-calendar-u13-premium .mc-date span{font-size:11px;color:#ef9299;font-weight:800}
@@ -4509,82 +4509,6 @@ button[onclick="enregistrerNotificationAdmin()"]:hover {
  #app .mc-calendar-u13-premium .fixture-venue{grid-column:2;font-size:9px;overflow-wrap:anywhere}
 }
 
-/* ESIVO — CALENDRIER U13 : MATCHS CLASSIQUES UNIQUEMENT */
-#app .mc-calendar-u13-premium{gap:26px;max-width:1180px;margin:0 auto}
-#app .mc-calendar-u13-premium .mc-hero{
-  isolation:isolate;position:relative;overflow:hidden;padding:clamp(22px,4vw,42px);
-  border:1px solid rgba(226,65,78,.42);border-radius:26px;
-  background:radial-gradient(ellipse at 50% 62%,rgba(177,25,39,.28),transparent 42%),radial-gradient(circle at 100% 0%,rgba(177,25,39,.25),transparent 34%),linear-gradient(135deg,#17191f 0%,#24232b 52%,#32171d 100%);
-  box-shadow:0 22px 55px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.07);
-}
-#app .mc-calendar-u13-premium .mc-hero:before{content:"";position:absolute;z-index:-1;inset:0;opacity:.13;background:repeating-linear-gradient(135deg,transparent 0 22px,rgba(255,255,255,.16) 23px,transparent 24px 46px);mask-image:linear-gradient(110deg,transparent 5%,#000 100%)}
-#app .mc-calendar-u13-premium .mc-top{font-size:10px;letter-spacing:2px;color:#c7c5cc}
-#app .mc-calendar-u13-premium .mc-top span:first-child{color:#fff}
-#app .mc-calendar-u13-premium .mc-heading{margin-top:34px;align-items:flex-end}
-#app .mc-calendar-u13-premium .mc-eyebrow{color:#f07882;letter-spacing:2px}
-#app .mc-calendar-u13-premium .mc-heading h2{font-size:clamp(32px,5vw,52px);letter-spacing:-1.8px;line-height:1}
-#app .mc-calendar-u13-premium .mc-live-label{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.13);color:#f3f0f1;letter-spacing:1px}
-#app .mc-calendar-u13-premium .mc-competition{display:flex;align-items:center;justify-content:center;gap:12px;margin:32px auto 0;color:#e8c5c8;font-size:11px;letter-spacing:1.6px}
-#app .mc-calendar-u13-premium .mc-competition:before,#app .mc-calendar-u13-premium .mc-competition:after{content:"";height:1px;width:min(12vw,80px);background:linear-gradient(90deg,transparent,#a83a45)}
-#app .mc-calendar-u13-premium .mc-competition:after{transform:rotate(180deg)}
-#app .mc-calendar-u13-premium .mc-main-teams{max-width:790px;margin:30px auto 26px;gap:clamp(12px,4vw,48px)}
-#app .mc-calendar-u13-premium .mc-team{gap:13px;min-width:0}
-#app .mc-calendar-u13-premium .mc-team img{width:clamp(76px,10vw,112px);height:clamp(76px,10vw,112px);padding:10px;border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);filter:drop-shadow(0 8px 14px rgba(0,0,0,.25))}
-#app .mc-calendar-u13-premium .mc-team strong{font-size:clamp(12px,1.4vw,16px);font-weight:900;letter-spacing:.3px;overflow-wrap:anywhere}
-#app .mc-calendar-u13-premium .mc-vs{color:#f07882;font-weight:900;letter-spacing:2px}
-#app .mc-calendar-u13-premium .mc-main-details{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;margin-top:24px}
-#app .mc-calendar-u13-premium .mc-main-details span{padding:8px 12px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(0,0,0,.2);color:#eee;font-size:11px}
-#app .mc-calendar-u13-premium .mc-list-heading{margin:8px 2px 0;padding:0 2px 15px;border-bottom:1px solid rgba(255,255,255,.1)}
-#app .mc-calendar-u13-premium .mc-list-heading h3{font-size:clamp(21px,3vw,27px);letter-spacing:-.5px}
-#app .mc-calendar-u13-premium .mc-count{background:rgba(170,26,36,.17);border:1px solid rgba(215,91,100,.25);color:#f08b93}
-#app .mc-calendar-u13-premium .u13-match-clickables{gap:11px}
-#app .mc-calendar-u13-premium .u13-match-clickable{position:relative;grid-template-columns:68px minmax(0,1fr) 180px;gap:15px;padding:17px 19px;border:1px solid rgba(255,255,255,.075);border-radius:17px;background:linear-gradient(115deg,#22242c,#1a1c23 75%);box-shadow:0 7px 18px rgba(0,0,0,.11);transition:transform .18s ease,border-color .18s ease,background .18s ease}
-#app .mc-calendar-u13-premium .u13-match-clickable-clickable{cursor:pointer}
-#app .mc-calendar-u13-premium .u13-match-clickable-clickable:hover{transform:translateY(-2px);border-color:rgba(213,65,78,.55);background:linear-gradient(115deg,#2b2229,#1c1d25)}
-#app .mc-calendar-u13-premium .u13-match-clickable-clickable:focus-visible{outline:2px solid #e45b65;outline-offset:3px}
-#app .mc-calendar-u13-premium .mc-date{align-items:center;justify-content:center;min-height:56px;padding-right:12px;border-right:1px solid rgba(255,255,255,.1);text-align:center}
-#app .mc-calendar-u13-premium .mc-date strong{font-size:13px;color:#fff;letter-spacing:.5px}
-#app .mc-calendar-u13-premium .mc-date span{font-size:11px;color:#ef9299;font-weight:800}
-#app .mc-calendar-u13-premium .u13-match-clickable-teams{gap:12px}
-#app .mc-calendar-u13-premium .u13-match-clickable-team{gap:9px}
-#app .mc-calendar-u13-premium .u13-match-clickable-team img{width:36px;height:36px;padding:3px;border-radius:9px;background:rgba(255,255,255,.06)}
-#app .mc-calendar-u13-premium .u13-match-clickable-team strong{font-size:12px;line-height:1.3}
-#app .mc-calendar-u13-premium .u13-match-clickable-vs{color:#ef9299;font-weight:900}
-#app .mc-calendar-u13-premium .u13-match-clickable-meta{gap:7px;align-items:flex-end;font-size:10px}
-#app .mc-calendar-u13-premium .u13-match-clickable-meta>span{padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.055)}
-#app .mc-calendar-u13-premium .u13-match-clickable-meta .mc-location{color:#f08b93}
-#app .mc-calendar-u13-premium .fixture-venue{grid-column:2/-1;margin:0;color:#b9bac3;font-size:11px}
-@media(max-width:700px){
- #app .mc-calendar-u13-premium{gap:20px}
- #app .mc-calendar-u13-premium .mc-hero{padding:20px 14px;border-radius:20px}
- #app .mc-calendar-u13-premium .mc-top{font-size:8px;letter-spacing:1px}
- #app .mc-calendar-u13-premium .mc-heading{margin-top:25px;align-items:center}
- #app .mc-calendar-u13-premium .mc-heading h2{font-size:clamp(27px,8vw,36px)}
- #app .mc-calendar-u13-premium .mc-live-label{padding:7px 9px;font-size:8px}
- #app .mc-calendar-u13-premium .mc-competition{margin-top:24px;font-size:9px;letter-spacing:1px;gap:7px}
- #app .mc-calendar-u13-premium .mc-main-teams{gap:5px;margin:25px 0 20px}
- #app .mc-calendar-u13-premium .mc-team{gap:9px}
- #app .mc-calendar-u13-premium .mc-team img{width:clamp(48px,15vw,66px);height:clamp(48px,15vw,66px);padding:6px;border-radius:14px}
- #app .mc-calendar-u13-premium .mc-team strong{font-size:clamp(8px,2.7vw,11px);line-height:1.2}
- #app .mc-calendar-u13-premium .mc-vs{font-size:10px}
- #app .mc-calendar-u13-premium .mc-main-details{justify-content:flex-start;gap:7px;margin-top:18px}
- #app .mc-calendar-u13-premium .mc-main-details span{padding:6px 7px;border-radius:7px;font-size:9px}
- #app .mc-calendar-u13-premium .mc-list-heading{margin-top:0;padding-bottom:12px}
- #app .mc-calendar-u13-premium .mc-list-heading h3{font-size:20px}
- #app .mc-calendar-u13-premium .mc-count{padding:6px 8px;font-size:9px}
- #app .mc-calendar-u13-premium .u13-match-clickable{grid-template-columns:47px minmax(0,1fr);gap:8px;padding:12px 9px;border-radius:13px}
- #app .mc-calendar-u13-premium .mc-date{min-height:48px;padding-right:7px}
- #app .mc-calendar-u13-premium .mc-date strong{font-size:10px}
- #app .mc-calendar-u13-premium .mc-date span{font-size:9px}
- #app .mc-calendar-u13-premium .u13-match-clickable-teams{gap:5px}
- #app .mc-calendar-u13-premium .u13-match-clickable-team{gap:4px}
- #app .mc-calendar-u13-premium .u13-match-clickable-team img{width:23px;height:23px;padding:2px;border-radius:6px}
- #app .mc-calendar-u13-premium .u13-match-clickable-team strong{font-size:clamp(7px,2.25vw,9px);white-space:normal;overflow-wrap:anywhere}
- #app .mc-calendar-u13-premium .u13-match-clickable-vs{font-size:8px}
- #app .mc-calendar-u13-premium .u13-match-clickable-meta{grid-column:2;align-items:flex-start;flex-direction:row;flex-wrap:wrap;gap:5px;margin-top:2px;font-size:8px}
- #app .mc-calendar-u13-premium .u13-match-clickable-meta>span{padding:4px 5px}
- #app .mc-calendar-u13-premium .fixture-venue{grid-column:2;font-size:9px;overflow-wrap:anywhere}
-}
 
 
 </style>
