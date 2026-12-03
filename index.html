@@ -11751,7 +11751,7 @@ function showPage(page) {
           <div class="admin-layout">
             <aside class="admin-sidebar"><span class="admin-sidebar-title">NAVIGATION</span>
               <a href="#admin-calendriers">📅 Calendriers</a><a href="#admin-resultats">⚽ Résultats</a>
-              <a href="#admin-classements">🏆 Classements</a><a href="#admin-commentaires">🛡️ Modération</a><a href="#" onclick="showPage('Pronostics');return false;">🎯 Pronostics et côtes</a>
+              <a href="#admin-classements">🏆 Classements</a><a href="#admin-commentaires">🛡️ Modération</a><a href="#admin-membres">👥 Gestion des membres</a><a href="#" onclick="showPage('Pronostics');return false;">🎯 Pronostics et côtes</a>
               <a href="#admin-notifications">🔔 Notifications</a>
             </aside>
             <div class="admin-main">
@@ -11940,6 +11940,16 @@ function showPage(page) {
   <p id="adminCommentairesMessage"></p>
 </div>
 
+
+<div class="content-card" id="admin-membres" style="margin-top:20px;">
+  <h3>👥 Gestion des membres</h3>
+  <p>Examine les demandes de statut « Licencié au club ESIVO » et valide-les manuellement.</p>
+  <button type="button" class="btn-primary" onclick="chargerDemandesStatutAdmin()">Actualiser les demandes</button>
+  <div id="adminDemandesStatutListe" style="margin-top:20px;">
+    <p>Clique sur « Actualiser les demandes » pour consulter les demandes en attente.</p>
+  </div>
+  <p id="adminDemandesStatutMessage" role="status"></p>
+</div>
 
 <div class="content-card" id="admin-notifications" style="margin-top:20px;">
   <h3>🔔 Gestion des notifications</h3>
@@ -12282,9 +12292,11 @@ if (badge) {
       <label for="profilStatut">Mon statut</label>
       <select id="profilStatut" onchange="gererDateArriveeProfil()">
         <option value="supporter">Supporter ESIVO</option>
-        <option value="licencie-esivo">Licencié au club ESIVO</option>
+        <option value="demande-licencie-esivo">Demander le statut « Licencié au club ESIVO »</option>
+        <option value="licencie-esivo" disabled>Licencié au club ESIVO (statut déjà attribué)</option>
         <option value="licencie-autre">Licencié d'un autre club</option>
       </select>
+      <small id="profilStatutAide" style="display:block;margin-top:8px;opacity:.8;">Le statut licencié ESIVO est attribué après validation par un dirigeant.</small>
     </div>
 
     <div
@@ -18450,6 +18462,127 @@ async function recupererClassementInitialAdmin(equipe) {
 
 
   
+async function chargerDemandesStatutAdmin() {
+  const liste = document.getElementById("adminDemandesStatutListe");
+  const message = document.getElementById("adminDemandesStatutMessage");
+  if (!liste) return;
+  if (!window.esivoAuth.currentUser || window.esivoAuth.currentUser.uid !== ADMIN_UID) {
+    if (message) message.textContent = "Accès réservé à l'administration.";
+    return;
+  }
+  liste.innerHTML = "<p>Chargement des demandes…</p>";
+  if (message) message.textContent = "";
+  try {
+    const demandes = await window.esivoDb.collection("demandes_statut_membres")
+      .where("statutDemande", "==", "en_attente").get();
+    if (demandes.empty) {
+      liste.innerHTML = "<p>Aucune demande en attente.</p>";
+      return;
+    }
+    const elements = await Promise.all(demandes.docs.map(async demandeDoc => {
+      const demande = demandeDoc.data();
+      const membreDoc = await window.esivoDb.collection("membres").doc(demandeDoc.id).get();
+      const membre = membreDoc.exists ? membreDoc.data() : {};
+      const pseudo = echapperHTMLAnnuaire(membre.pseudo || demande.pseudo || "Membre");
+      const uid = echapperHTMLAnnuaire(demandeDoc.id);
+      const nom = membre.afficherNomPrenom === true
+        ? [membre.prenom, membre.nom].filter(Boolean).map(echapperHTMLAnnuaire).join(" ")
+        : "";
+      return '<article class="content-card" style="margin:12px 0;padding:16px;">'
+        + '<strong>' + pseudo + '</strong>'
+        + (nom ? '<div>' + nom + '</div>' : '')
+        + '<small style="display:block;opacity:.7;margin:6px 0;">Demande de statut licencié ESIVO</small>'
+        + '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">'
+        + '<button type="button" class="btn-primary" onclick="traiterDemandeStatutAdmin(\'' + uid + '\',\'accepter\')">Valider</button>'
+        + '<button type="button" class="btn-primary" onclick="traiterDemandeStatutAdmin(\'' + uid + '\',\'refuser\')">Refuser</button>'
+        + '</div></article>';
+    }));
+    liste.innerHTML = elements.join("");
+  } catch (erreur) {
+    console.error("Erreur de chargement des demandes de statut :", erreur);
+    liste.innerHTML = "<p>Impossible de charger les demandes.</p>";
+    if (message) message.textContent = "Vérifie les règles Firestore et réessaie.";
+  }
+}
+
+async function traiterDemandeStatutAdmin(uid, decision) {
+  const message = document.getElementById("adminDemandesStatutMessage");
+  if (!window.esivoAuth.currentUser || window.esivoAuth.currentUser.uid !== ADMIN_UID) {
+    if (message) message.textContent = "Accès réservé à l'administration.";
+    return;
+  }
+  if (!["accepter", "refuser"].includes(decision)) return;
+  if (decision === "refuser" && !confirm("Refuser cette demande de statut licencié ESIVO ?")) return;
+  if (decision === "accepter" && !confirm("Confirmer que ce membre est bien licencié au club ESIVO ?")) return;
+
+  try {
+    const db = window.esivoDb;
+    const demandeRef = db.collection("demandes_statut_membres").doc(uid);
+    const membreRef = db.collection("membres").doc(uid);
+    const profilRef = db.collection("profils_publics").doc(uid);
+    const annuaireRef = db.collection("annuaire_public").doc(uid);
+    const docs = await Promise.all([demandeRef.get(), membreRef.get(), profilRef.get(), annuaireRef.get()]);
+    const demandeDoc = docs[0], membreDoc = docs[1], profilDoc = docs[2], annuaireDoc = docs[3];
+
+    if (!demandeDoc.exists || demandeDoc.data().statutDemande !== "en_attente") {
+      throw new Error("Cette demande n'est plus en attente.");
+    }
+    if (!membreDoc.exists) throw new Error("La fiche membre est introuvable.");
+
+    if (decision === "accepter") {
+      if (profilDoc.exists && !profilDoc.data().dateInscription) {
+        throw new Error("Le profil public doit être migré avant la validation.");
+      }
+      if (annuaireDoc.exists && !annuaireDoc.data().dateInscription) {
+        throw new Error("La fiche d'annuaire doit être migrée avant la validation.");
+      }
+      const membre = membreDoc.data();
+      const afficherNom = membre.afficherNomPrenom === true;
+      const profil = {
+        pseudo: membre.pseudo || "Supporter ESIVO",
+        statut: "licencie-esivo",
+        description: membre.description || "",
+        afficherNomPrenom: afficherNom,
+        prenom: afficherNom ? (membre.prenom || "") : "",
+        nom: afficherNom ? (membre.nom || "") : "",
+        photoDataUrl: membre.photoDataUrl || "",
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        dateInscription: profilDoc.exists ? profilDoc.data().dateInscription : firebase.firestore.FieldValue.serverTimestamp()
+      };
+      const annuaire = {
+        pseudo: membre.pseudo || "Supporter ESIVO",
+        statut: "licencie-esivo",
+        afficherNomPrenom: afficherNom,
+        prenom: afficherNom ? (membre.prenom || "") : "",
+        nom: afficherNom ? (membre.nom || "") : "",
+        photoDataUrl: membre.photoDataUrl || "",
+        dateInscription: annuaireDoc.exists ? annuaireDoc.data().dateInscription : firebase.firestore.FieldValue.serverTimestamp()
+      };
+      const batch = db.batch();
+      batch.update(membreRef, { statut: "licencie-esivo", updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+      batch.set(profilRef, profil);
+      batch.set(annuaireRef, annuaire);
+      batch.update(demandeRef, {
+        statutDemande: "acceptee",
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      await batch.commit();
+    } else {
+      await demandeRef.update({
+        statutDemande: "refusee",
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+    }
+    if (message) message.textContent = decision === "accepter"
+      ? "Le statut licencié ESIVO a été validé et les profils ont été synchronisés."
+      : "La demande a été refusée.";
+    await chargerDemandesStatutAdmin();
+  } catch (erreur) {
+    console.error("Erreur de traitement d'une demande de statut :", erreur);
+    if (message) message.textContent = "Impossible de traiter cette demande. Vérifie les règles Firestore et les données du membre.";
+  }
+}
+
   async function connecterAdmin() {
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
@@ -18512,12 +18645,26 @@ async function deconnecterAdmin() {
 }
 
   
+let statutMembreAvantEdition = "supporter";
+let demandeStatutDejaEnAttente = false;
+
 function gererDateArriveeProfil() {
   const statut = document.getElementById("profilStatut")?.value;
   const champDate = document.getElementById("champDateArrivee");
+  const aide = document.getElementById("profilStatutAide");
 
-  if (champDate) {
-    champDate.hidden = statut !== "licencie-esivo";
+  if (champDate) champDate.hidden = statut !== "licencie-esivo";
+
+  if (aide) {
+    if (statut === "demande-licencie-esivo") {
+      aide.textContent = demandeStatutDejaEnAttente
+        ? "Ta demande est déjà en attente de validation par un dirigeant."
+        : "Une demande sera envoyée à l'administration. Ton statut actuel ne changera qu'après validation.";
+    } else if (statut === "licencie-esivo") {
+      aide.textContent = "Ce statut est déjà attribué à ton compte. Il est conservé.";
+    } else {
+      aide.textContent = "Le statut licencié ESIVO nécessite une validation manuelle par un dirigeant.";
+    }
   }
 }
 
@@ -18557,8 +18704,20 @@ async function ouvrirEditeurProfil() {
     document.getElementById("profilEmail").value =
       utilisateur.email || "";
 
+    statutMembreAvantEdition = donnees.statut || "supporter";
+    const demandeStatutDoc = await window.esivoDb
+      .collection("demandes_statut_membres")
+      .doc(utilisateur.uid)
+      .get();
+    demandeStatutDejaEnAttente = demandeStatutDoc.exists
+      && demandeStatutDoc.data().statutDemande === "en_attente";
+
     document.getElementById("profilStatut").value =
-      donnees.statut || "supporter";
+      statutMembreAvantEdition === "licencie-esivo"
+        ? "licencie-esivo"
+        : (demandeStatutDejaEnAttente
+          ? "demande-licencie-esivo"
+          : statutMembreAvantEdition);
 
     document.getElementById("profilDateArrivee").value =
       donnees.dateArrivee || "";
@@ -18681,26 +18840,21 @@ async function assurerProfilPublicUtilisateur(utilisateur) {
 async function enregistrerInformationsProfil() {
   const utilisateur = window.esivoAuth.currentUser;
   const message = document.getElementById("profilMessage");
-
   if (!utilisateur) return;
 
   const pseudo = document.getElementById("pseudoCompte").value.trim();
-
   if (pseudo.length < 2 || pseudo.length > 20) {
-    message.textContent =
-      "Ton pseudonyme doit contenir entre 2 et 20 caractères.";
+    message.textContent = "Ton pseudonyme doit contenir entre 2 et 20 caractères.";
     return;
   }
 
-  const statut = document.getElementById("profilStatut").value;
+  const statutSelectionne = document.getElementById("profilStatut").value;
+  const demandeLicenceESIVO = statutSelectionne === "demande-licencie-esivo";
+  const statut = demandeLicenceESIVO ? statutMembreAvantEdition : statutSelectionne;
+  const statutsAutorises = ["supporter", "licencie-esivo", "licencie-autre"];
 
-  const statutsAutorises = [
-    "supporter",
-    "licencie-esivo",
-    "licencie-autre"
-  ];
-
-  if (!statutsAutorises.includes(statut)) {
+  if (!statutsAutorises.includes(statut)
+      || (statut === "licencie-esivo" && statutMembreAvantEdition !== "licencie-esivo")) {
     message.textContent = "Le statut sélectionné n'est pas valide.";
     return;
   }
@@ -18708,47 +18862,59 @@ async function enregistrerInformationsProfil() {
   const informations = {
     prenom: document.getElementById("profilPrenom").value.trim(),
     nom: document.getElementById("profilNom").value.trim(),
-afficherNomPrenom: document.getElementById("afficherNomPrenom").checked,
-pseudo: pseudo,
+    afficherNomPrenom: document.getElementById("afficherNomPrenom").checked,
+    pseudo: pseudo,
     dateNaissance: document.getElementById("profilNaissance").value,
     ville: document.getElementById("profilVille").value.trim(),
     telephone: document.getElementById("profilTelephone").value.trim(),
     statut: statut,
-    dateArrivee:
-      statut === "licencie-esivo"
-        ? document.getElementById("profilDateArrivee").value
-        : "",
+    dateArrivee: statut === "licencie-esivo"
+      ? document.getElementById("profilDateArrivee").value
+      : "",
     description: document.getElementById("profilDescription").value.trim(),
     updatedAt: firebase.firestore.FieldValue.serverTimestamp()
   };
 
   try {
     message.textContent = "Enregistrement en cours...";
-
-    await window.esivoDb
-      .collection("membres")
-      .doc(utilisateur.uid)
+    await window.esivoDb.collection("membres").doc(utilisateur.uid)
       .set(informations, { merge: true });
 
-    await utilisateur.updateProfile({
-  displayName: pseudo
-});
+    if (demandeLicenceESIVO && statut !== "licencie-esivo") {
+      const demandeRef = window.esivoDb.collection("demandes_statut_membres").doc(utilisateur.uid);
+      const demandeDoc = await demandeRef.get();
+      const existante = demandeDoc.exists ? demandeDoc.data() : null;
 
-await synchroniserProfilPublic(utilisateur.uid);
+      if (!existante || existante.statutDemande !== "en_attente") {
+        const nouvelleDemande = {
+          uid: utilisateur.uid,
+          pseudo: pseudo,
+          statutDemande: "en_attente",
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        if (existante) {
+          nouvelleDemande.createdAt = existante.createdAt;
+          await demandeRef.update(nouvelleDemande);
+        } else {
+          nouvelleDemande.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+          await demandeRef.set(nouvelleDemande);
+        }
+      }
+    }
 
-    message.textContent = "Tes informations ont bien été enregistrées !";
+    await utilisateur.updateProfile({ displayName: pseudo });
+    await synchroniserProfilPublic(utilisateur.uid);
+
+    message.textContent = demandeLicenceESIVO
+      ? (demandeStatutDejaEnAttente
+        ? "Tes informations ont été enregistrées. Ta demande est toujours en attente."
+        : "Tes informations ont été enregistrées et ta demande a été envoyée à l'administration.")
+      : "Tes informations ont bien été enregistrées !";
     message.style.color = "#4CAF50";
-
-    setTimeout(() => {
-      showPage("Mon compte");
-    }, 1000);
-
+    setTimeout(() => showPage("Mon compte"), 1400);
   } catch (erreur) {
     console.error("Erreur d'enregistrement du profil :", erreur);
-
-    message.textContent =
-      "Une erreur est survenue. Tes informations n'ont pas pu être enregistrées.";
-
+    message.textContent = "Une erreur est survenue. Tes informations n'ont pas pu être enregistrées.";
     message.style.color = "#E57373";
   }
 }
