@@ -6082,8 +6082,8 @@ function esivoAfficherHeure(valeur) {
 }
 function esivoAfficherVille(valeur) {
   const texte = String(valeur ?? "").toLocaleLowerCase("fr-FR");
-  return texte.replace(/(^|[\s\-’'])([\p{L}])/gu, (correspondance, separateur, lettre) =>
-    separateur + lettre.toLocaleUpperCase("fr-FR")
+  return texte.replace(/^(\s*\d{5}\s+)?([\p{L}])/u, (correspondance, codePostal = "", premiereLettre) =>
+    codePostal + premiereLettre.toLocaleUpperCase("fr-FR")
   );
 }
 function esivoLireScoreTAB(resultat) {
