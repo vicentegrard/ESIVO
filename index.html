@@ -6081,7 +6081,35 @@ function esivoAfficherHeure(valeur) {
   return standard ? String(standard[1]).padStart(2, "0") + ":" + standard[2] : texte;
 }
 function esivoAfficherVille(valeur) {
-  return String(valeur ?? "").toLocaleLowerCase("fr-FR");
+  const texte = String(valeur ?? "").toLocaleLowerCase("fr-FR");
+  return texte.replace(/(^|[\\s\\-’'])([\\p{L}])/gu, (correspondance, separateur, lettre) =>
+    separateur + lettre.toLocaleUpperCase("fr-FR")
+  );
+}
+function esivoLireScoreTAB(resultat) {
+  if (typeof resultat?.tirsAuBut === "string") {
+    const valeurs = resultat.tirsAuBut.trim().split(/\\s*[-–]\\s*/).map(Number);
+    if (valeurs.length === 2 && valeurs.every(Number.isFinite)) {
+      return { esivo: valeurs[0], adversaire: valeurs[1] };
+    }
+  }
+  const esivo = Number(resultat?.scoreTABESIVO);
+  const adversaire = Number(resultat?.scoreTABAdversaire);
+  return Number.isFinite(esivo) && Number.isFinite(adversaire)
+    && resultat?.scoreTABESIVO !== null && resultat?.scoreTABESIVO !== undefined
+    && resultat?.scoreTABAdversaire !== null && resultat?.scoreTABAdversaire !== undefined
+    ? { esivo, adversaire }
+    : null;
+}
+function esivoAfficherScoreTAB(resultat, domicile = resultat?.domicile) {
+  const scores = esivoLireScoreTAB(resultat);
+  if (!scores) return "";
+  return domicile
+    ? `${scores.esivo}–${scores.adversaire}`
+    : `${scores.adversaire}–${scores.esivo}`;
+}
+function esivoAfficherJournee(valeur) {
+  return String(valeur ?? "").replace(/\\b(\\d+)(?:er|ème|e)\\s+tour\\b/gi, (_, numero) => `Tour ${numero}`);
 }
 const firebaseConfig = {
   apiKey: "AIzaSyC5XbNrOru_qK6H877QJs1AoKlF2Qtnpuw",
@@ -8070,7 +8098,7 @@ async function ouvrirFicheMatchAccueil(match, nomEquipe, donneesFraiches = false
         <h2 id="mc-match-title">FICHE DU MATCH</h2>
 
         <div class="mc-sheet-competition">
-          ${competition} · ${journee}
+          ${competition} · ${esivoAfficherJournee(journee)}
         </div>
 
         <div class="mc-sheet-teams">
@@ -8118,7 +8146,7 @@ async function ouvrirFicheMatchAccueil(match, nomEquipe, donneesFraiches = false
             <span class="mc-sheet-info-icon">⚽</span>
             <div>
               <span>JOURNÉE / TOUR</span>
-              <strong>${journee}</strong>
+              <strong>${esivoAfficherJournee(journee)}</strong>
             </div>
           </div>
         </div>
@@ -8235,7 +8263,7 @@ const logoExterieur = logoExterieurBrut.startsWith("http")
 
         <div class="home-match-info">
           <strong>${dateFr} · ${esivoAfficherHeure(heure)}</strong>
-          <span>${competition} · ${journee}</span>
+          <span>${competition} · ${esivoAfficherJournee(journee)}</span>
           <span>📍 ${lieu} · ${esivoAfficherVille(ville)}</span>
           <span>${domicile ? "🏠 À domicile" : "🚌 À l'extérieur"}</span>
         </div>
@@ -8711,11 +8739,7 @@ const derniersPlateaux = ["U7", "U9", "U11", "U13"]
     let detailsTAB = "";
 
     if (resultat.tirsAuBut) {
-      detailsTAB = typeof resultat.tirsAuBut === "string"
-        ? resultat.tirsAuBut
-        : domicile
-          ? `${resultat.scoreTABESIVO} - ${resultat.scoreTABAdversaire}`
-          : `${resultat.scoreTABAdversaire} - ${resultat.scoreTABESIVO}`;
+      detailsTAB = esivoAfficherScoreTAB(resultat, domicile);
     }
 
     const rechercheLieu = encodeURIComponent(
@@ -8791,7 +8815,7 @@ const derniersPlateaux = ["U7", "U9", "U11", "U13"]
           <h2 id="mc-match-title">FICHE DU MATCH</h2>
 
           <div class="mc-sheet-competition">
-            ${resultat.competition} · ${resultat.journee}
+            ${resultat.competition} · ${esivoAfficherJournee(resultat.journee)}
           </div>
 
           <div class="mc-sheet-teams">
@@ -8832,7 +8856,7 @@ const derniersPlateaux = ["U7", "U9", "U11", "U13"]
 
             <div class="mc-sheet-info-card">
               <span class="mc-sheet-info-icon">⚽</span>
-              <div><span>JOURNÉE / TOUR</span><strong>${resultat.journee}</strong></div>
+              <div><span>JOURNÉE / TOUR</span><strong>${esivoAfficherJournee(resultat.journee)}</strong></div>
             </div>
           </div>
 
@@ -8929,16 +8953,13 @@ if (resultat.forfait) {
   let tabESIVO;
   let tabAdversaire;
 
-  if (typeof resultat.tirsAuBut === "string") {
-    const [butsAdversaireTAB, butsESIVOTAB] =
-      resultat.tirsAuBut.split("-").map(Number);
+  const scoresTAB = esivoLireScoreTAB(resultat);
+  tabESIVO = scoresTAB?.esivo;
+  tabAdversaire = scoresTAB?.adversaire;
 
-    tabESIVO = butsESIVOTAB;
-    tabAdversaire = butsAdversaireTAB;
-
-  } else {
-    tabESIVO = Number(resultat.scoreTABESIVO);
-    tabAdversaire = Number(resultat.scoreTABAdversaire);
+  if (!scoresTAB) {
+    statut = "match-draw";
+    libelle = "RÉSULTAT DES TIRS AU BUT INDISPONIBLE";
   }
 
   if (tabESIVO > tabAdversaire) {
@@ -8949,9 +8970,7 @@ if (resultat.forfait) {
     libelle = "ÉLIMINATION AUX TIRS AU BUT";
   }
 
-  scoreTirsAuBut = domicile
-    ? `${tabESIVO}-${tabAdversaire}`
-    : `${tabAdversaire}-${tabESIVO}`;
+  scoreTirsAuBut = esivoAfficherScoreTAB(resultat, domicile);
 
 } else if (resultat.butsESIVO > resultat.butsAdversaire) {
   statut = "match-win";
@@ -8990,7 +9009,7 @@ if (resultat.forfait) {
 
         <div class="home-match-info">
           <strong>${afficherDate(resultat.date)} · ${esivoAfficherHeure(resultat.heure)}</strong>
-          <span>${resultat.competition} · ${resultat.journee}</span>
+          <span>${resultat.competition} · ${esivoAfficherJournee(resultat.journee)}</span>
           <span>📍 ${resultat.lieu} · ${esivoAfficherVille(resultat.ville)}</span>
           ${resultat.tirsAuBut
             ? `<span>⚽ Tirs au but : ${scoreTirsAuBut}</span>`
@@ -13025,7 +13044,7 @@ if (equipe === "U13") {
               </div>
               <span class="mc-live-label">PROCHAIN MATCH</span>
             </div>
-            <div class="mc-competition">${competition} · ${journee}</div>
+            <div class="mc-competition">${competition} · ${esivoAfficherJournee(journee)}</div>
             <div class="mc-main-teams">
               <div class="mc-team">
                 <img src="${cheminLogo(logoDomicile)}" alt="${nomDomicile}">
@@ -13179,7 +13198,7 @@ if (equipe === "U13") {
 
               <div class="mc-fixture-meta">
                 <span>${competition}</span>
-                <span>${journee}</span>
+                <span>${esivoAfficherJournee(journee)}</span>
                 <span class="mc-location">${domicile ? "DOMICILE" : "EXTÉRIEUR"}</span>
                 ${m[9] === "reporte" ? '<strong class="fixture-postponed">MATCH REPORTÉ</strong>' : ""}
               </div>
@@ -13246,7 +13265,7 @@ if (equipe === "U13") {
             ${equipeHTML(matchAway, logoAway)}
           </div>
           <div class="fixture-info">
-            <span>${competition} · ${journee}</span>
+            <span>${competition} · ${esivoAfficherJournee(journee)}</span>
             <span>${domicile ? "DOMICILE" : "EXTÉRIEUR"}</span>
             ${m[9] === "reporte" ? '<strong class="fixture-postponed">MATCH REPORTÉ</strong>' : ""}
           </div>
@@ -13355,7 +13374,7 @@ ${afficherEquipe(domicilePremier ? premier[5] : nomEquipe, domicilePremier ? pre
 
             <div class="mc-fixture-meta">
               <span>${competition}</span>
-              <span>${journee}</span>
+              <span>${esivoAfficherJournee(journee)}</span>
               <span class="mc-location">${domicile ? "DOMICILE" : "EXTÉRIEUR"}</span>
               ${m[9] === "reporte" ? '<strong class="fixture-postponed">MATCH REPORTÉ</strong>' : ""}
             </div>
@@ -13434,7 +13453,7 @@ ${afficherEquipe(domicilePremier ? premier[5] : nomEquipe, domicilePremier ? pre
           <h2 id="mc-match-title">FICHE DU MATCH</h2>
 
           <div class="mc-sheet-competition">
-            ${competition} · ${journee}
+            ${competition} · ${esivoAfficherJournee(journee)}
           </div>
 
           <div class="mc-sheet-teams">
@@ -13484,7 +13503,7 @@ ${afficherEquipe(domicilePremier ? premier[5] : nomEquipe, domicilePremier ? pre
     <span class="mc-sheet-info-icon">⚽</span>
     <div>
       <span>JOURNÉE / TOUR</span>
-      <strong>${journee}</strong>
+      <strong>${esivoAfficherJournee(journee)}</strong>
     </div>
   </div>
 
@@ -13906,11 +13925,7 @@ const ouvrirFicheResultat = async resultat => {
   let detailsTAB = "";
 
   if (resultat.tirsAuBut) {
-    detailsTAB = typeof resultat.tirsAuBut === "string"
-      ? resultat.tirsAuBut
-      : domicile
-        ? `${resultat.scoreTABESIVO} - ${resultat.scoreTABAdversaire}`
-        : `${resultat.scoreTABAdversaire} - ${resultat.scoreTABESIVO}`;
+    detailsTAB = esivoAfficherScoreTAB(resultat, domicile);
   }
 
   const ancienneFiche = contenu.querySelector(".mc-match-overlay");
@@ -13930,7 +13945,7 @@ const ouvrirFicheResultat = async resultat => {
         <h2 id="mc-match-title">FICHE DU MATCH</h2>
 
         <div class="mc-sheet-competition">
-          ${resultat.competition} · ${resultat.journee}
+          ${resultat.competition} · ${esivoAfficherJournee(resultat.journee)}
         </div>
 
         <div class="mc-sheet-teams">
@@ -13984,7 +13999,7 @@ const ouvrirFicheResultat = async resultat => {
             <span class="mc-sheet-info-icon">⚽</span>
             <div>
               <span>JOURNÉE / TOUR</span>
-              <strong>${resultat.journee}</strong>
+              <strong>${esivoAfficherJournee(resultat.journee)}</strong>
             </div>
           </div>
         </div>
@@ -14287,10 +14302,10 @@ ${anciens
 
                 <div class="mc-result-meta">
           <span>${resultat.competition}</span>
-          <span>${resultat.journee}</span>
+          <span>${esivoAfficherJournee(resultat.journee)}</span>
           <span class="${statut.classe}">${statut.libelle}</span>
-          ${resultat.tirsAuBut
-            ? `<span>TAB : ${resultat.domicile ? resultat.scoreTABESIVO : resultat.scoreTABAdversaire}–${resultat.domicile ? resultat.scoreTABAdversaire : resultat.scoreTABESIVO}</span>`
+          ${resultat.tirsAuBut && esivoAfficherScoreTAB(resultat)
+            ? `<span>TAB : ${esivoAfficherScoreTAB(resultat)}</span>`
             : ""}
         </div>
 
