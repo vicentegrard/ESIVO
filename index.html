@@ -15486,13 +15486,13 @@ const resultatsJ7 = [
               <tbody>${classementFeminines.map(club => `
                 <tr class="${club.equipe === "ESIVO" ? "sa-highlight" : ""}">
                   <td><span class="sa-rank">${club.position}</span></td>
-                  <td><div class="sa-club"><img src="${club.logo}" alt=""><strong>${club.equipe}</strong></div></td>
+                  <td><div class="sa-club sa-clickable"><img src="${club.logo}" alt=""><strong>${club.equipe}</strong></div></td>
                   <td><strong>${club.points}</strong></td><td>${club.joues}</td><td>${club.victoires}</td><td>${club.nuls}</td><td>${club.defaites}</td><td>${club.forfait}</td><td>${club.butsPour}</td><td>${club.butsContre}</td><td>${club.difference}</td>
                 </tr>`).join("")}</tbody>
             </table></div>
             <div class="sa-mobile-table">${classementFeminines.map(club => `
               <article class="sa-mobile-row ${club.equipe === "ESIVO" ? "sa-highlight" : ""}">
-                <div class="sa-mobile-top"><span class="sa-rank">${club.position}</span><img src="${club.logo}" alt=""><strong>${club.equipe}</strong><b>${club.points} pts</b></div>
+                <div class="sa-mobile-top sa-clickable"><span class="sa-rank">${club.position}</span><img src="${club.logo}" alt=""><strong>${club.equipe}</strong><b>${club.points} pts</b></div>
                 <div class="sa-mobile-stats">${[["joues","J"],["victoires","V"],["nuls","N"],["defaites","D"],["forfait","F"],["butsPour","BP"],["butsContre","BC"],["difference","Diff."]].map(([key,label]) => `<span><b>${club[key] ?? 0}</b><small>${label}</small></span>`).join("")}</div>
               </article>`).join("")}</div>
             <p class="sa-note">Pts : points · J : joués · V : victoires · N : nuls · D : défaites · BP/BC : buts pour/contre · Diff. : différence de buts.</p>
@@ -15527,6 +15527,11 @@ const resultatsJ7 = [
         ).join("");
       };
       await afficherJourneesChampionnatPubliques(equipe,contenu,{selectId:"sf-round-select",gamesId:"sf-games",countId:"sf-round-count",titleId:"sf-round-title"});
+      return;
+    }
+
+    
+    -round-title"});
       return;
     }
 
@@ -17228,10 +17233,10 @@ async function enregistrerJourneeParDefautAdmin() {
   catch(e){msg.textContent="Erreur : "+e.message;}
 }
 async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
- if(!["Seniors A","Seniors B","Seniors C","Seniors Vétérans"].includes(equipe))return;
- const slug={"Seniors A":"sa","Seniors B":"sb","Seniors C":"sc","Seniors Vétérans":"sv"}[equipe];
- const division={"Seniors A":"DÉPARTEMENTAL 1 · SENIORS A","Seniors B":"DÉPARTEMENTAL 2 · SENIORS B","Seniors C":"DÉPARTEMENTAL 4 · SENIORS C","Seniors Vétérans":"DÉPARTEMENTAL VÉTÉRANS · GROUPE F"}[equipe];
- const niveau={"Seniors A":"Départemental 1 · Seniors A","Seniors B":"Départemental 2 · Seniors B","Seniors C":"Départemental 4 · Seniors C","Seniors Vétérans":"Départemental Vétérans · Groupe F"}[equipe];
+ if(!["Seniors A","Seniors B","Seniors C","Seniors Vétérans","Seniors Féminines à 8"].includes(equipe))return;
+ const slug={"Seniors A":"sa","Seniors B":"sb","Seniors C":"sc","Seniors Vétérans":"sv","Seniors Féminines à 8":"sf"}[equipe];
+ const division={"Seniors A":"DÉPARTEMENTAL 1 · SENIORS A","Seniors B":"DÉPARTEMENTAL 2 · SENIORS B","Seniors C":"DÉPARTEMENTAL 4 · SENIORS C","Seniors Vétérans":"DÉPARTEMENTAL VÉTÉRANS · GROUPE F","Seniors Féminines à 8":"DÉPARTEMENTAL 1 FÉMININ À 8 · GROUPE UNIQUE"}[equipe];
+ const niveau={"Seniors A":"Départemental 1 · Seniors A","Seniors B":"Départemental 2 · Seniors B","Seniors C":"Départemental 4 · Seniors C","Seniors Vétérans":"Départemental Vétérans · Groupe F","Seniors Féminines à 8":"Départemental 1 Féminin à 8 · Groupe unique"}[equipe];
  const cal=(window.__ESIVO_CHAMPIONNAT_CALENDRIERS||{})[equipe]||{},liste=[];let docs=[],resultatsDocs=[];
  try{if(window.esivoDb){const [snap,resultatsSnap]=await Promise.all([window.esivoDb.collection("championnats_matchs").where("equipe","==",equipe).get(),window.esivoDb.collection("matchs").where("equipe","==",equipe).where("type","==","match").where("resultatEnregistre","==",true).get()]);docs=snap.docs.map(d=>({id:d.id,...d.data()}));resultatsDocs=resultatsSnap.docs.map(d=>({id:d.id,...d.data()}));}}catch(err){console.warn("Scores officiels de la fiche club indisponibles :",err);}
  const dateOrdreFR=val=>{const iso=String(val||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(iso)return Number(iso[1])*10000+Number(iso[2])*100+Number(iso[3]);const m=String(val||"").toLowerCase().match(/(\d{1,2})(?:er)?\s+([a-zéû]+)\s+(\d{4})/i);if(!m)return 0;const mois={janvier:1,fevrier:2,février:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,août:8,septembre:9,octobre:10,novembre:11,decembre:12,décembre:12};return Number(m[3])*10000+(mois[m[2]]||0)*100+Number(m[1]);};
@@ -17298,7 +17303,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
  const close=()=>{modal.remove();document.removeEventListener("keydown",key);},key=e=>{if(e.key==="Escape")close();};
  modal.addEventListener("click",e=>{e.stopPropagation();if(e.target===modal)close();});modal.querySelector(".esivo-club-close").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();close();});modal.querySelector(".esivo-club-dialog").addEventListener("click",e=>e.stopPropagation());document.addEventListener("keydown",key);document.body.appendChild(modal);
 }
-function activerClicsFichesClubs(conteneur,equipe="Seniors A"){const codes={"Seniors A":"SA","Seniors B":"SB","Seniors C":"SC","Seniors Vétérans":"SV"};const code=codes[equipe];if(!conteneur||!code||conteneur.dataset["fichesClubsReady"+code]==="1")return;conteneur.dataset["fichesClubsReady"+code]="1";const cible=e=>e.target.closest(".sa-club.sa-clickable,.sa-mobile-top.sa-clickable,.sa-team");const retirer=e=>{conteneur.querySelectorAll(".sa-clickable.sa-pressed").forEach(el=>el.classList.remove("sa-pressed"));};conteneur.addEventListener("pointerdown",e=>{const el=cible(e);if(el&&conteneur.contains(el)&&e.pointerType!=="mouse")el.classList.add("sa-pressed");});["pointerup","pointercancel","pointerleave"].forEach(type=>conteneur.addEventListener(type,retirer));const ouvrir=e=>{if(e.target.closest(".esivo-club-modal"))return;const el=e.target.closest(".sa-club,.sa-mobile-top,.sa-team");if(!el||!conteneur.contains(el))return;const nom=el.querySelector("strong")?.textContent?.trim();if(nom){e.preventDefault();ouvrirFicheClubChampionnat(nom,equipe);}};conteneur.addEventListener("click",ouvrir);conteneur.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")ouvrir(e);});}
+function activerClicsFichesClubs(conteneur,equipe="Seniors A"){const codes={"Seniors A":"SA","Seniors B":"SB","Seniors C":"SC","Seniors Vétérans":"SV","Seniors Féminines à 8":"SF"};const code=codes[equipe];if(!conteneur||!code||conteneur.dataset["fichesClubsReady"+code]==="1")return;conteneur.dataset["fichesClubsReady"+code]="1";const cible=e=>e.target.closest(".sa-club.sa-clickable,.sa-mobile-top.sa-clickable,.sa-team");const retirer=e=>{conteneur.querySelectorAll(".sa-clickable.sa-pressed").forEach(el=>el.classList.remove("sa-pressed"));};conteneur.addEventListener("pointerdown",e=>{const el=cible(e);if(el&&conteneur.contains(el)&&e.pointerType!=="mouse")el.classList.add("sa-pressed");});["pointerup","pointercancel","pointerleave"].forEach(type=>conteneur.addEventListener(type,retirer));const ouvrir=e=>{if(e.target.closest(".esivo-club-modal"))return;const el=e.target.closest(".sa-club,.sa-mobile-top,.sa-team");if(!el||!conteneur.contains(el))return;const nom=el.querySelector("strong")?.textContent?.trim();if(nom){e.preventDefault();ouvrirFicheClubChampionnat(nom,equipe);}};conteneur.addEventListener("click",ouvrir);conteneur.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")ouvrir(e);});}
 
 async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration={}) {
   if(!window.esivoDb||!contenu)return;
