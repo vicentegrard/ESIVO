@@ -5981,9 +5981,9 @@ button[onclick="enregistrerNotificationAdmin()"]:hover {
 <script>
 function esivoAfficherHeure(valeur) {
   const texte = String(valeur ?? "").trim();
-  const normalise = texte.match(/^(d{1,2})h(d{2})?$/i);
+  const normalise = texte.match(/^(\d{1,2})h(\d{2})?$/i);
   if (normalise) return String(normalise[1]).padStart(2, "0") + ":" + (normalise[2] || "00");
-  const standard = texte.match(/^(d{1,2}):(d{2})$/);
+  const standard = texte.match(/^(\d{1,2}):(\d{2})$/);
   return standard ? String(standard[1]).padStart(2, "0") + ":" + standard[2] : texte;
 }
 function esivoAfficherVille(valeur) {
