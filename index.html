@@ -14337,6 +14337,7 @@ ${anciens
           </section>
         </div>
       `;
+      activerClicsFichesClubs(contenu,equipe);
       await afficherJourneesChampionnatPubliques(equipe,contenu);
       return;
     }
@@ -17230,10 +17231,10 @@ async function enregistrerJourneeParDefautAdmin() {
   catch(e){msg.textContent="Erreur : "+e.message;}
 }
 async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
- if(!["Seniors A","Seniors B","Seniors C","Seniors Vétérans","Seniors Féminines à 8"].includes(equipe))return;
- const slug={"Seniors A":"sa","Seniors B":"sb","Seniors C":"sc","Seniors Vétérans":"sv","Seniors Féminines à 8":"sf"}[equipe];
- const division={"Seniors A":"DÉPARTEMENTAL 1 · SENIORS A","Seniors B":"DÉPARTEMENTAL 2 · SENIORS B","Seniors C":"DÉPARTEMENTAL 4 · SENIORS C","Seniors Vétérans":"DÉPARTEMENTAL VÉTÉRANS · GROUPE F","Seniors Féminines à 8":"DÉPARTEMENTAL 1 FÉMININ À 8 · GROUPE UNIQUE"}[equipe];
- const niveau={"Seniors A":"Départemental 1 · Seniors A","Seniors B":"Départemental 2 · Seniors B","Seniors C":"Départemental 4 · Seniors C","Seniors Vétérans":"Départemental Vétérans · Groupe F","Seniors Féminines à 8":"Départemental 1 Féminin à 8 · Groupe unique"}[equipe];
+ if(!["U18","Seniors A","Seniors B","Seniors C","Seniors Vétérans","Seniors Féminines à 8"].includes(equipe))return;
+ const slug={"U18":"u18","Seniors A":"sa","Seniors B":"sb","Seniors C":"sc","Seniors Vétérans":"sv","Seniors Féminines à 8":"sf"}[equipe];
+ const division={"U18":"DÉPARTEMENTAL 3 U18 · GROUPE B","Seniors A":"DÉPARTEMENTAL 1 · SENIORS A","Seniors B":"DÉPARTEMENTAL 2 · SENIORS B","Seniors C":"DÉPARTEMENTAL 4 · SENIORS C","Seniors Vétérans":"DÉPARTEMENTAL VÉTÉRANS · GROUPE F","Seniors Féminines à 8":"DÉPARTEMENTAL 1 FÉMININ À 8 · GROUPE UNIQUE"}[equipe];
+ const niveau={"U18":"Départemental 3 U18 Win Sport School · Groupe B","Seniors A":"Départemental 1 · Seniors A","Seniors B":"Départemental 2 · Seniors B","Seniors C":"Départemental 4 · Seniors C","Seniors Vétérans":"Départemental Vétérans · Groupe F","Seniors Féminines à 8":"Départemental 1 Féminin à 8 · Groupe unique"}[equipe];
  const cal=(window.__ESIVO_CHAMPIONNAT_CALENDRIERS||{})[equipe]||{},liste=[];let docs=[],resultatsDocs=[];
  try{if(window.esivoDb){const [snap,resultatsSnap]=await Promise.all([window.esivoDb.collection("championnats_matchs").where("equipe","==",equipe).get(),window.esivoDb.collection("matchs").where("equipe","==",equipe).where("type","==","match").where("resultatEnregistre","==",true).get()]);docs=snap.docs.map(d=>({id:d.id,...d.data()}));resultatsDocs=resultatsSnap.docs.map(d=>({id:d.id,...d.data()}));}}catch(err){console.warn("Scores officiels de la fiche club indisponibles :",err);}
  const dateOrdreFR=val=>{const iso=String(val||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(iso)return Number(iso[1])*10000+Number(iso[2])*100+Number(iso[3]);const m=String(val||"").toLowerCase().match(/(\d{1,2})(?:er)?\s+([a-zéû]+)\s+(\d{4})/i);if(!m)return 0;const mois={janvier:1,fevrier:2,février:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,août:8,septembre:9,octobre:10,novembre:11,decembre:12,décembre:12};return Number(m[3])*10000+(mois[m[2]]||0)*100+Number(m[1]);};
@@ -17307,7 +17308,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
  modal.addEventListener("click",e=>{e.stopPropagation();if(e.target===modal)close();});modal.querySelector(".esivo-club-close").addEventListener("click",e=>{e.preventDefault();e.stopPropagation();close();});modal.querySelector(".esivo-club-dialog").addEventListener("click",e=>e.stopPropagation());document.addEventListener("keydown",key);document.body.appendChild(modal);
 }
 function activerClicsFichesClubs(conteneur,equipe="Seniors A"){
- const equipesAutorisees=["Seniors A","Seniors B","Seniors C","Seniors Vétérans","Seniors Féminines à 8"];
+ const equipesAutorisees=["U18","Seniors A","Seniors B","Seniors C","Seniors Vétérans","Seniors Féminines à 8"];
  if(!conteneur||!equipesAutorisees.includes(equipe))return;
  // Le même conteneur est réutilisé lors du changement de catégorie :
  // on mémorise la catégorie active au lieu d'empiler un gestionnaire par catégorie.
