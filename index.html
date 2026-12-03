@@ -14690,7 +14690,6 @@ const resultatsJ7 = [
         }
       });
       afficherJournee();
-      activerClicsFichesClubs(contenu,equipe);
       await afficherJourneesChampionnatPubliques(equipe,contenu,{selectId:"sa-round-select",gamesId:"sa-games",countId:"sa-round-count",titleId:"sa-round-title"});
       return;
     }
@@ -15526,6 +15525,7 @@ const resultatsJ7 = [
           '</article>'
         ).join("");
       };
+      activerClicsFichesClubs(contenu,equipe);
       await afficherJourneesChampionnatPubliques(equipe,contenu,{selectId:"sf-round-select",gamesId:"sf-games",countId:"sf-round-count",titleId:"sf-round-title"});
       return;
     }
