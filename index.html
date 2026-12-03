@@ -17170,6 +17170,18 @@ async function recalculerClassementChampionnatAdmin(equipe) {
       matchsUniques.set(cle,{id:d.id,...m});
     }
   });
+  if(equipe==="Seniors C"){
+    const correctionsJ6=[
+      {dom:"CONDÉ EN NORMANDIE B",ext:"LA GRAVERIE B",scoreDom:1,scoreExt:2,forfait:false,equipeSanctionnee:null},
+      {dom:"J.S DU BOCAGE B",ext:"ESIVO C",scoreDom:3,scoreExt:0,forfait:true,equipeSanctionnee:"ext"},
+      {dom:"INTER ODON B",ext:"CAMPEAUX",scoreDom:1,scoreExt:1,forfait:false,equipeSanctionnee:null},
+      {dom:"LE TOURNEUR",ext:"SAINT GERMAIN B",scoreDom:4,scoreExt:2,forfait:false,equipeSanctionnee:null}
+    ];
+    correctionsJ6.forEach(c=>{
+      const cle=[6,normaliserNomClubClassement(c.dom),normaliserNomClubClassement(c.ext)].join("|");
+      matchsUniques.set(cle,{...(matchsUniques.get(cle)||{}),...c,equipe,journee:6,resultatEnregistre:true});
+    });
+  }
   const matchs=[...matchsUniques.values()];
   await window.esivoDb.runTransaction(async tx=>{
     const doc=await tx.get(ref);if(!doc.exists)throw new Error("Le document de classement "+equipe+" est introuvable.");
