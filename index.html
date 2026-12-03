@@ -17214,7 +17214,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A"){
  const dateOrdreFR=val=>{const iso=String(val||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(iso)return Number(iso[1])*10000+Number(iso[2])*100+Number(iso[3]);const m=String(val||"").toLowerCase().match(/(\d{1,2})(?:er)?\s+([a-zéû]+)\s+(\d{4})/i);if(!m)return 0;const mois={janvier:1,fevrier:2,février:2,mars:3,avril:4,mai:5,juin:6,juillet:7,aout:8,août:8,septembre:9,octobre:10,novembre:11,decembre:12,décembre:12};return Number(m[3])*10000+(mois[m[2]]||0)*100+Number(m[1]);};
  Object.keys(cal).forEach(n=>(cal[n]||[]).forEach((m,index)=>{
   if(m.dom!==nomClub&&m.ext!==nomClub)return;
-  const doc=docs.find(d=>d.id==="cal_"+slug+"_"+n+"_"+index);
+  const doc=docs.find(d=>d.id==="cal_"+slug+"_"+n+"_"+index)||docs.find(d=>Number(d.journee)===Number(n)&&String(d.dom||"").trim().toUpperCase()===String(m.dom||"").trim().toUpperCase()&&String(d.ext||"").trim().toUpperCase()===String(m.ext||"").trim().toUpperCase());
   const estClubEsivo=String(nomClub||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().includes("ESIVO");
   const nomEquipeESIVO=equipe==="Seniors C"?"ESIVO C":equipe==="Seniors B"?"ESIVO B":"ESIVO";
   const adversaireCalendrier=m.dom===nomEquipeESIVO?m.ext:m.dom;
@@ -17293,7 +17293,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
           // Seul le document officiel de cette rencontre peut fournir un score.
           // Les anciens documents libres/doublons ne doivent pas contaminer d'autres matchs.
           const idOfficiel="cal_"+slug+"_"+numero+"_"+index;
-          const documentOfficiel=documents.find(d=>d.id===idOfficiel);
+          const documentOfficiel=documents.find(d=>d.id===idOfficiel)||documents.find(d=>Number(d.journee)===Number(numero)&&cleMatch(d)===cleMatch(f));
           const sauvegarde=documentOfficiel?.resultatEnregistre===true
             &&documentOfficiel.scoreDom!==null&&documentOfficiel.scoreExt!==null
             &&Number.isInteger(Number(documentOfficiel.scoreDom))&&Number.isInteger(Number(documentOfficiel.scoreExt))
