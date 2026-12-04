@@ -9,7 +9,7 @@ Cette liste sert de suivi des corrections. Une tâche est cochée uniquement apr
 - [x] Corriger la double boucle de mise à jour des badges de notification dans `index.html`.
 - [x] Corriger la lecture des horaires dans les pronostics : accepter `HH:MM`, `HHhMM` et les espaces autour du séparateur, avec validation des heures/minutes.
 - [x] Renforcer la validation des résultats de type plateau.
-- [ ] Nettoyer les déclarations de fonctions redondantes.
+- [x] Nettoyer les déclarations de fonctions redondantes : suppression de l'ancienne déclaration `enregistrerNotificationAdmin()` dans `index.html`.
 
 ## 2. Améliorer les performances
 
