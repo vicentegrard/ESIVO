@@ -13,7 +13,7 @@ Cette liste sert de suivi des corrections. Une tâche est cochée uniquement apr
 
 ## 2. Améliorer les performances
 
-- [ ] Ajouter une pagination réelle aux commentaires.
+- [ ] Ajouter une pagination réelle aux commentaires : chargement par lots de 10 avec curseur Firestore et bouton « Charger plus » (validation en conditions réelles à effectuer).
 - [ ] Optimiser le chargement de l'annuaire.
 - [ ] Éviter de charger inutilement toutes les rencontres et tous les pronostics à l'ouverture d'un profil public.
 - [ ] Optimiser le chargement du calendrier.
