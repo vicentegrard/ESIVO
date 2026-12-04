@@ -430,7 +430,10 @@
         if(!metaSnap.exists) continue;
         const meta=metaSnap.data();
         const participantsSnap=await metaRef.collection("participants").get();
-        const batch=db().batch();
+        // Firestore limite chaque WriteBatch à 500 écritures.
+        // On plafonne à 400 écritures (200 participants) par lot pour garder
+        // une marge et on valide les lots séquentiellement.
+        let batch=db().batch();
         let operations=0;
         for(const participantDoc of participantsSnap.docs) {
           const pick=participantDoc.data();
@@ -453,6 +456,14 @@
           batch.set(rankingRef,{uid,pseudo,total,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
           operations+=2;
           participations++;
+
+          // Une fois 200 participants ajoutés, on valide ce lot avant
+          // de continuer avec les suivants.
+          if(operations>=400) {
+            await batch.commit();
+            batch=db().batch();
+            operations=0;
+          }
         }
         if(operations) await batch.commit();
         await metaRef.set({
