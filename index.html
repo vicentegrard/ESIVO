@@ -11198,11 +11198,18 @@ if (type === "match") {
       return;
     }
 
+    const bilan = [victoires, nuls, defaites].map(Number);
+
+    if (!bilan.every(valeur => Number.isInteger(valeur) && valeur >= 0)) {
+      message.textContent = "Les victoires, matchs nuls et défaites doivent être des nombres entiers positifs ou égaux à zéro.";
+      return;
+    }
+
     donnees = {
       bilanESIVO: {
-        victoires: Number(victoires),
-        nuls: Number(nuls),
-        defaites: Number(defaites)
+        victoires: bilan[0],
+        nuls: bilan[1],
+        defaites: bilan[2]
       },
       resultatEnregistre: true
     };
