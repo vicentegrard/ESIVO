@@ -12657,6 +12657,7 @@ return donnees;
 let annuaireMembresDonnees = [];
 let annuaireMembresAffiches = 0;
 let annuaireMembresChargement = false;
+let annuaireRechargementDemande = false;
 let annuaireDernierDocument = null;
 let annuairePeutChargerPlus = true;
 let annuaireRechercheComplete = false;
@@ -12815,7 +12816,11 @@ function afficherPageAnnuaireMembres() {
 
 async function chargerAnnuaireMembres(reinitialiser = false) {
   const liste = document.getElementById("communauteMembres");
-  if (!liste || annuaireMembresChargement) return;
+  if (!liste) return;
+  if (annuaireMembresChargement) {
+    if (reinitialiser) annuaireRechargementDemande = true;
+    return;
+  }
 
   const bouton = document.getElementById("communauteChargerPlus");
   if (reinitialiser) {
@@ -12840,11 +12845,13 @@ async function chargerAnnuaireMembres(reinitialiser = false) {
   if (bouton) bouton.disabled = true;
 
   try {
-    const dernierMembreSnap = await window.esivoDb.collection("profils_publics")
-      .orderBy("dateInscription", "desc").limit(1).get();
-    annuaireDernierMembre = dernierMembreSnap.empty
-      ? null
-      : { uid: dernierMembreSnap.docs[0].id, ...dernierMembreSnap.docs[0].data() };
+    if (reinitialiser) {
+      const dernierMembreSnap = await window.esivoDb.collection("profils_publics")
+        .orderBy("dateInscription", "desc").limit(1).get();
+      annuaireDernierMembre = dernierMembreSnap.empty
+        ? null
+        : { uid: dernierMembreSnap.docs[0].id, ...dernierMembreSnap.docs[0].data() };
+    }
 
     if (annuaireRechercheComplete) {
       // La recherche conserve son comportement actuel : correspondance partielle
@@ -12895,6 +12902,10 @@ async function chargerAnnuaireMembres(reinitialiser = false) {
   } finally {
     annuaireMembresChargement = false;
     if (bouton) bouton.disabled = false;
+    if (annuaireRechargementDemande) {
+      annuaireRechargementDemande = false;
+      chargerAnnuaireMembres(true);
+    }
   }
 }
 
