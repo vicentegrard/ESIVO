@@ -1,6 +1,6 @@
 # Feuille de route — Améliorations du site ESIVO
 
-Branche de travail : `ameliorations-site-progressives`
+Suivi des modifications : branche principale `main` après validation.
 
 Cette liste sert de suivi des corrections. Une tâche est cochée uniquement après modification et vérification. Les changements restent sur la branche de travail tant qu'ils ne sont pas explicitement validés pour publication.
 
@@ -8,7 +8,7 @@ Cette liste sert de suivi des corrections. Une tâche est cochée uniquement apr
 
 - [x] Corriger la double boucle de mise à jour des badges de notification dans `index.html`.
 - [x] Corriger la lecture des horaires dans les pronostics : accepter `HH:MM`, `HHhMM` et les espaces autour du séparateur, avec validation des heures/minutes.
-- [ ] Renforcer la validation des résultats de type plateau.
+- [x] Renforcer la validation des résultats de type plateau.
 - [ ] Nettoyer les déclarations de fonctions redondantes.
 
 ## 2. Améliorer les performances
