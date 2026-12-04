@@ -19295,18 +19295,31 @@ function estMatchReporte(match) {
 
 async function chargerCalendriersFirebase() {
   try {
-    const snapshot = await window.esivoDb
-      .collection("matchs")
-      .get();
+    // Le calendrier et l'accueil n'ont besoin que des rencontres à venir
+    // et des événements dont le résultat a déjà été enregistré.
+    const maintenant = new Date();
+    const dateDuJour = [
+      maintenant.getFullYear(),
+      String(maintenant.getMonth() + 1).padStart(2, "0"),
+      String(maintenant.getDate()).padStart(2, "0")
+    ].join("-");
 
-    if (snapshot.empty) {
-      throw new Error("Aucune donnée trouvée dans Firebase.");
+    const collectionMatchs = window.esivoDb.collection("matchs");
+    const [aVenirSnapshot, resultatsSnapshot] = await Promise.all([
+      collectionMatchs.where("date", ">=", dateDuJour).get(),
+      collectionMatchs.where("resultatEnregistre", "==", true).get()
+    ]);
+
+    // Une rencontre peut apparaître dans les deux requêtes : son ID évite
+    // de la traiter deux fois.
+    const documentsParId = new Map();
+    for (const doc of [...aVenirSnapshot.docs, ...resultatsSnapshot.docs]) {
+      documentsParId.set(doc.id, {
+        ...doc.data(),
+        id: doc.id
+      });
     }
-
-    const documents = snapshot.docs.map(doc => ({
-  ...doc.data(),
-  id: doc.id
-}));
+    const documents = Array.from(documentsParId.values());
 
     window.calendriersFirebase = documents;
     
