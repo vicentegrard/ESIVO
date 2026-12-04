@@ -12657,6 +12657,11 @@ return donnees;
 let annuaireMembresDonnees = [];
 let annuaireMembresAffiches = 0;
 let annuaireMembresChargement = false;
+let annuaireRechargementDemande = false;
+let annuaireDernierDocument = null;
+let annuairePeutChargerPlus = true;
+let annuaireRechercheComplete = false;
+let annuaireDernierMembre = null;
 const TAILLE_PAGE_ANNUAIRE = 24;
 
 function echapperHTMLAnnuaire(valeur) {
@@ -12757,28 +12762,12 @@ function obtenirMembresFiltres() {
 }
 
 function filtrerAnnuaireMembres() {
-  annuaireMembresAffiches = 0;
-  const liste = document.getElementById("communauteMembres");
-  if (liste) liste.innerHTML = "";
-  afficherPageAnnuaireMembres();
+  chargerAnnuaireMembres(true);
 }
 
 function afficherPageAnnuaireMembres() {
   const liste = document.getElementById("communauteMembres");
   if (!liste) return;
-
-  const total = document.getElementById("communauteTotal");
-  if (total) total.textContent = String(annuaireMembresDonnees.length);
-
-  const dernier = annuaireMembresDonnees[annuaireMembresDonnees.length - 1];
-  const dernierPseudo = document.getElementById("communauteDernierPseudo");
-  const dernierePhoto = document.getElementById("communauteDernierPhoto");
-
-  if (dernierPseudo) dernierPseudo.textContent = dernier?.pseudo || "Aucun membre";
-  if (dernierePhoto) {
-    dernierePhoto.src = dernier?.photoDataUrl ||
-      "https://ui-avatars.com/api/?name=ESIVO&background=292930&color=fff&size=128";
-  }
 
   const membresFiltres = obtenirMembresFiltres();
   const page = membresFiltres.slice(
@@ -12787,14 +12776,9 @@ function afficherPageAnnuaireMembres() {
   );
 
   if (page.length) {
-    liste.insertAdjacentHTML(
-      "beforeend",
-      page.map(afficherCarteMembre).join("")
-    );
-  } else {
-    const rechercheActive = Boolean(
-      document.getElementById("communauteRecherche")?.value.trim()
-    );
+    liste.insertAdjacentHTML("beforeend", page.map(afficherCarteMembre).join(""));
+  } else if (!annuaireMembresChargement && !annuairePeutChargerPlus) {
+    const rechercheActive = Boolean(document.getElementById("communauteRecherche")?.value.trim());
     const filtreActif = (document.getElementById("communauteFiltreStatut")?.value || "tous") !== "tous";
     liste.innerHTML = `<div class="communaute-state">${rechercheActive || filtreActif
       ? "Aucun membre ne correspond à ta recherche."
@@ -12803,28 +12787,57 @@ function afficherPageAnnuaireMembres() {
 
   annuaireMembresAffiches += page.length;
 
+  const total = document.getElementById("communauteTotal");
+  if (total) {
+    total.textContent = annuairePeutChargerPlus
+      ? String(annuaireMembresDonnees.length) + "+"
+      : String(membresFiltres.length);
+  }
+
+  const dernier = annuaireDernierMembre ||
+    annuaireMembresDonnees[annuaireMembresDonnees.length - 1];
+  const dernierPseudo = document.getElementById("communauteDernierPseudo");
+  const dernierePhoto = document.getElementById("communauteDernierPhoto");
+  if (dernierPseudo) dernierPseudo.textContent = dernier?.pseudo || "Aucun membre";
+  if (dernierePhoto) {
+    dernierePhoto.src = dernier?.photoDataUrl ||
+      "https://ui-avatars.com/api/?name=ESIVO&background=292930&color=fff&size=128";
+  }
+
   const bouton = document.getElementById("communauteChargerPlus");
   if (bouton) {
     bouton.style.display =
-      annuaireMembresAffiches < membresFiltres.length ? "block" : "none";
+      annuaireMembresAffiches < membresFiltres.length || annuairePeutChargerPlus
+        ? "block"
+        : "none";
     bouton.disabled = false;
   }
 }
 
 async function chargerAnnuaireMembres(reinitialiser = false) {
   const liste = document.getElementById("communauteMembres");
-  if (!liste || annuaireMembresChargement) return;
+  if (!liste) return;
+  if (annuaireMembresChargement) {
+    if (reinitialiser) annuaireRechargementDemande = true;
+    return;
+  }
 
   const bouton = document.getElementById("communauteChargerPlus");
-
   if (reinitialiser) {
     annuaireMembresDonnees = [];
     annuaireMembresAffiches = 0;
+    annuaireDernierDocument = null;
+    annuairePeutChargerPlus = true;
+    annuaireRechercheComplete = Boolean(
+      document.getElementById("communauteRecherche")?.value.trim()
+    );
+    annuaireDernierMembre = null;
     liste.innerHTML = '<div class="communaute-state">Chargement des membres...</div>';
-  } else if (annuaireMembresAffiches < annuaireMembresDonnees.length) {
+    if (bouton) bouton.style.display = "none";
+  } else if (annuaireMembresAffiches < obtenirMembresFiltres().length) {
     afficherPageAnnuaireMembres();
     return;
-  } else {
+  } else if (!annuairePeutChargerPlus) {
     return;
   }
 
@@ -12832,28 +12845,54 @@ async function chargerAnnuaireMembres(reinitialiser = false) {
   if (bouton) bouton.disabled = true;
 
   try {
-    const snapshot = await window.esivoDb
-      .collection("profils_publics")
-      .get();
+    if (reinitialiser) {
+      const dernierMembreSnap = await window.esivoDb.collection("profils_publics")
+        .orderBy("dateInscription", "desc").limit(1).get();
+      annuaireDernierMembre = dernierMembreSnap.empty
+        ? null
+        : { uid: dernierMembreSnap.docs[0].id, ...dernierMembreSnap.docs[0].data() };
+    }
 
-    annuaireMembresDonnees = snapshot.docs.map(document => ({
-      uid: document.id,
-      ...document.data()
-    }));
+    if (annuaireRechercheComplete) {
+      // La recherche conserve son comportement actuel : correspondance partielle
+      // sur l'ensemble des pseudos et des noms, pas uniquement sur les préfixes.
+      const snapshot = await window.esivoDb.collection("profils_publics")
+        .orderBy("dateInscription", "asc").get();
+      annuaireMembresDonnees = snapshot.docs.map(document => ({
+        uid: document.id,
+        ...document.data()
+      }));
+      annuairePeutChargerPlus = false;
+      annuaireDernierDocument = snapshot.docs[snapshot.docs.length - 1] || null;
+    } else {
+      // Les filtres de statut sont appliqués côté client sur chaque lot pour
+      // éviter d'imposer un index composite supplémentaire à Firestore.
+      let snapshot;
+      do {
+        let requete = window.esivoDb.collection("profils_publics")
+          .orderBy("dateInscription", "asc")
+          .limit(TAILLE_PAGE_ANNUAIRE);
+        if (annuaireDernierDocument) requete = requete.startAfter(annuaireDernierDocument);
+        snapshot = await requete.get();
 
-    annuaireMembresDonnees.sort((a, b) => {
-      const dateA = a.dateInscription?.toMillis
-        ? a.dateInscription.toMillis()
-        : (a.dateInscription ? new Date(a.dateInscription).getTime() : 0);
-      const dateB = b.dateInscription?.toMillis
-        ? b.dateInscription.toMillis()
-        : (b.dateInscription ? new Date(b.dateInscription).getTime() : 0);
-      return dateA - dateB;
-    });
+        if (!snapshot.empty) {
+          annuaireDernierDocument = snapshot.docs[snapshot.docs.length - 1];
+          const statut = document.getElementById("communauteFiltreStatut")?.value || "tous";
+          const nouveauxMembres = snapshot.docs.map(document => ({
+            uid: document.id,
+            ...document.data()
+          })).filter(membre => statut === "tous" || membre.statut === statut);
+          annuaireMembresDonnees.push(...nouveauxMembres);
+        }
+        annuairePeutChargerPlus = snapshot.docs.length === TAILLE_PAGE_ANNUAIRE;
+      } while (
+        annuairePeutChargerPlus &&
+        obtenirMembresFiltres().length < annuaireMembresAffiches + TAILLE_PAGE_ANNUAIRE
+      );
+    }
 
-    if (liste) liste.innerHTML = "";
+    if (liste && reinitialiser) liste.innerHTML = "";
     afficherPageAnnuaireMembres();
-
   } catch (erreur) {
     console.error("Erreur de chargement de l'annuaire ESIVO :", erreur);
     if (liste) {
@@ -12863,11 +12902,15 @@ async function chargerAnnuaireMembres(reinitialiser = false) {
   } finally {
     annuaireMembresChargement = false;
     if (bouton) bouton.disabled = false;
+    if (annuaireRechargementDemande) {
+      annuaireRechargementDemande = false;
+      chargerAnnuaireMembres(true);
+    }
   }
 }
 
-function chargerPlusMembres() {
-  afficherPageAnnuaireMembres();
+async function chargerPlusMembres() {
+  await chargerAnnuaireMembres(false);
 }
 
 async function selectTeam(equipe) {
