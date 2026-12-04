@@ -6,8 +6,15 @@
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[c]);
   const dateHeure = match => {
-    const heure = /^\d{1,2}:\d{2}$/.test(match.heure || "") ? match.heure : "12:00";
-    return new Date((match.date || "") + "T" + heure + ":00");
+    const valeurHeure = String(match?.heure || "").trim();
+    const resultat = valeurHeure.match(/^(\d{1,2})\s*(?:h|:)\s*(\d{2})$/i);
+    const heures = resultat ? Number(resultat[1]) : NaN;
+    const minutes = resultat ? Number(resultat[2]) : NaN;
+    const heureValide = resultat && heures >= 0 && heures <= 23 && minutes >= 0 && minutes <= 59;
+    const heure = heureValide
+      ? `${String(heures).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
+      : "12:00";
+    return new Date(`${match?.date || ""}T${heure}:00`);
   };
   const dateFR = value => value?.toLocaleDateString("fr-FR", {
     weekday:"long",day:"numeric",month:"long",year:"numeric"
