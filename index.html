@@ -12682,40 +12682,61 @@ function badgeMembreAnnuaire(membre) {
     };
   }
 
-  if (membre.statut === "licencie-esivo") {
-    return { texte: "LICENCIÉ ESIVO", fond: "#268A52", couleur: "#FFFFFF" };
-  }
-  if (membre.statut === "licencie-autre") {
-    return { texte: "LICENCIÉ AUTRE CLUB", fond: "#356B9A", couleur: "#FFFFFF" };
-  }
-  return { texte: "SUPPORTER ESIVO", fond: "#AA1A24", couleur: "#FFFFFF" };
+  const badges = {
+    supporter: {
+      texte: "SUPPORTER ESIVO",
+      fond: "#E5BD37",
+      couleur: "#19191D"
+    },
+    "licencie-esivo": {
+      texte: "LICENCIÉ AU CLUB ESIVO",
+      fond: "#AA1A24",
+      couleur: "#FFFFFF"
+    },
+    "licencie-autre": {
+      texte: "LICENCIÉ D'UN AUTRE CLUB",
+      fond: "#268B57",
+      couleur: "#FFFFFF"
+    }
+  };
+
+  return badges[membre.statut] || badges.supporter;
 }
 
 function afficherCarteMembre(membre) {
-  const pseudo = membre.pseudo || "Membre ESIVO";
+  const pseudo = echapperHTMLAnnuaire(membre.pseudo || "Membre ESIVO");
   const nom = membre.afficherNomPrenom
     ? [membre.prenom, membre.nom].filter(Boolean).join(" ")
     : "";
-  const photo = membre.photoDataUrl ||
-    "https://ui-avatars.com/api/?name=ESIVO&background=292930&color=fff&size=128";
-  const dateInscription = membre.dateInscription?.toDate
+  const nomHTML = nom
+    ? `<span class="communaute-member-nom">${echapperHTMLAnnuaire(nom)}</span>`
+    : "";
+  const photo = echapperHTMLAnnuaire(
+    membre.photoDataUrl ||
+    "https://ui-avatars.com/api/?name=ESIVO&background=292930&color=fff&size=128"
+  );
+  const badge = badgeMembreAnnuaire(membre);
+  const dateObjet = membre.dateInscription?.toDate
     ? membre.dateInscription.toDate()
     : (membre.dateInscription ? new Date(membre.dateInscription) : null);
-  const date = dateInscription && !Number.isNaN(dateInscription.getTime())
-    ? dateInscription.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
+  const date = dateObjet && !Number.isNaN(dateObjet.getTime())
+    ? dateObjet.toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      })
     : "Date indisponible";
-  const badge = badgeMembreAnnuaire(membre);
-  const nomHTML = nom
-    ? `<span class="communaute-member-name">${echapperHTMLAnnuaire(nom)}</span>`
-    : "";
 
   return `
-    <article class="communaute-member-card" data-profil-uid="${echapperHTMLAnnuaire(membre.uid)}" tabindex="0" role="button" aria-label="Voir le profil de ${echapperHTMLAnnuaire(pseudo)}">
-      <img class="communaute-member-avatar" src="${echapperHTMLAnnuaire(photo)}" alt="">
+    <article class="communaute-member" data-profil-uid="${echapperHTMLAnnuaire(membre.uid)}" role="button" tabindex="0" aria-label="Voir le profil de ${pseudo}">
+      <img class="communaute-member-photo" src="${photo}" alt="" loading="lazy">
       <div class="communaute-member-info">
-        <strong class="communaute-member-pseudo">${echapperHTMLAnnuaire(pseudo)}</strong>
+        <strong class="communaute-member-pseudo">${pseudo}</strong>
         ${nomHTML}
-        <span class="communaute-member-badge" style="background:${echapperHTMLAnnuaire(badge.fond)};color:${echapperHTMLAnnuaire(badge.couleur)}">${echapperHTMLAnnuaire(badge.texte)}</span>
+        <span class="communaute-member-badge"
+          style="background:${echapperHTMLAnnuaire(badge.fond)};color:${echapperHTMLAnnuaire(badge.couleur)}">
+          ${echapperHTMLAnnuaire(badge.texte)}
+        </span>
         <time class="communaute-member-date">Inscrit le ${date}</time>
         <span class="communaute-member-date">Voir le profil →</span>
       </div>
@@ -12819,6 +12840,12 @@ async function chargerAnnuaireMembres(reinitialiser = false) {
   if (bouton) bouton.disabled = true;
 
   try {
+    const dernierMembreSnap = await window.esivoDb.collection("profils_publics")
+      .orderBy("dateInscription", "desc").limit(1).get();
+    annuaireDernierMembre = dernierMembreSnap.empty
+      ? null
+      : { uid: dernierMembreSnap.docs[0].id, ...dernierMembreSnap.docs[0].data() };
+
     if (annuaireRechercheComplete) {
       // La recherche conserve son comportement actuel : correspondance partielle
       // sur l'ensemble des pseudos et des noms, pas uniquement sur les préfixes.
