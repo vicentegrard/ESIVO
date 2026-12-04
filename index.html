@@ -19428,11 +19428,9 @@ function afficherNotifications() {
     !lues.includes(notification.id)
   );
 
-    badges.forEach(badge => {
-    badges.forEach(badge => {
-  badge.textContent = nonLues.length;
-  badge.style.display = nonLues.length > 0 ? "flex" : "none";
-});
+  badges.forEach(badge => {
+    badge.textContent = nonLues.length;
+    badge.style.display = nonLues.length > 0 ? "flex" : "none";
   });
 
   liste.innerHTML = "";
