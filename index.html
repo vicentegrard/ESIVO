@@ -8308,7 +8308,7 @@ async function initialiserCommentaires(type, eventId, conteneur) {
         liste.appendChild(messageErreur);
       }
 
-      boutonChargerPlus.hidden = true;
+      boutonChargerPlus.hidden = reinitialiser || !dernierCommentaireCharge;
     }
   }
 
