@@ -5458,6 +5458,30 @@ button[onclick="enregistrerNotificationAdmin()"]:hover {
   gap: 15px;
 }
 
+.esivo-commentaires-plus {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 18px;
+  border: 1px solid #AA1A24;
+  border-radius: 9px;
+  background: #25252D;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+}
+
+.esivo-commentaires-plus:hover:not(:disabled) {
+  background: #AA1A24;
+}
+
+.esivo-commentaires-plus:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .esivo-commentaires-chargement,
 .esivo-commentaires-vide,
 .esivo-commentaires-erreur,
@@ -7987,6 +8011,10 @@ async function initialiserCommentaires(type, eventId, conteneur) {
         </p>
       </div>
 
+      <button type="button" class="esivo-commentaires-plus" hidden>
+        CHARGER PLUS DE COMMENTAIRES
+      </button>
+
       <div class="esivo-commentaires-formulaire"></div>
     </section>
   `;
@@ -8069,33 +8097,64 @@ async function initialiserCommentaires(type, eventId, conteneur) {
     });
   }
 
-  async function chargerListeCommentaires() {
+  const boutonChargerPlus = conteneur.querySelector(
+    ".esivo-commentaires-plus"
+  );
+  const taillePageCommentaires = 10;
+  let dernierCommentaireCharge = null;
+  let commentairesRestants = true;
+
+  async function chargerListeCommentaires(reinitialiser = true) {
     try {
-      const resultat = await window.esivoDb
+      if (reinitialiser) {
+        dernierCommentaireCharge = null;
+        commentairesRestants = true;
+        liste.innerHTML = `
+          <p class="esivo-commentaires-chargement">
+            Chargement des commentaires...
+          </p>
+        `;
+        boutonChargerPlus.hidden = true;
+      }
+
+      if (!commentairesRestants) return;
+
+      let requete = window.esivoDb
         .collection("commentaires")
         .where("eventId", "==", eventId)
         .where("type", "==", type)
-        .get();
+        .orderBy("createdAt", "desc")
+        .limit(taillePageCommentaires);
 
-      const commentaires = resultat.docs.map(doc => ({
+      if (dernierCommentaireCharge) {
+        requete = requete.startAfter(dernierCommentaireCharge);
+      }
+
+      const resultat = await requete.get();
+      const documents = resultat.docs;
+
+      if (documents.length === 0) {
+        commentairesRestants = false;
+
+        if (reinitialiser) {
+          liste.innerHTML = `
+            <p class="esivo-commentaires-vide">
+              Aucun commentaire pour le moment. Sois le premier à réagir !
+            </p>
+          `;
+        }
+
+        boutonChargerPlus.hidden = true;
+        return;
+      }
+
+      dernierCommentaireCharge = documents[documents.length - 1];
+      commentairesRestants = documents.length === taillePageCommentaires;
+
+      const commentaires = documents.map(doc => ({
         id: doc.id,
         ...doc.data()
       }));
-
-      commentaires.sort((a, b) => {
-        const dateA = a.createdAt?.toDate?.() || new Date(0);
-        const dateB = b.createdAt?.toDate?.() || new Date(0);
-        return dateA - dateB;
-      });
-
-      if (commentaires.length === 0) {
-        liste.innerHTML = `
-          <p class="esivo-commentaires-vide">
-            Aucun commentaire pour le moment. Sois le premier à réagir !
-          </p>
-        `;
-        return;
-      }
 
       const profils = {};
 
@@ -8134,7 +8193,7 @@ async function initialiserCommentaires(type, eventId, conteneur) {
         }
       };
 
-      liste.innerHTML = commentaires.map(commentaire => {
+      const htmlCommentaires = commentaires.map(commentaire => {
         const profil = profils[commentaire.uid] || {};
         const pseudo = profil.pseudo || "Membre ESIVO";
 
@@ -8203,7 +8262,7 @@ async function initialiserCommentaires(type, eventId, conteneur) {
                 ${dateTexte}
               </time>
 
-                            <div
+              <div
                 class="esivo-commentaire-reactions"
                 data-commentaire-id="${commentaire.id}"
               ></div>
@@ -8212,28 +8271,54 @@ async function initialiserCommentaires(type, eventId, conteneur) {
         `;
       }).join("");
 
-            // Initialisation des réactions de chaque commentaire
+      if (reinitialiser) {
+        liste.innerHTML = htmlCommentaires;
+      } else {
+        liste.insertAdjacentHTML("beforeend", htmlCommentaires);
+      }
+
+      // Initialise uniquement les réactions des commentaires qui viennent d'être ajoutés.
       const emplacementsReactions = liste.querySelectorAll(
-        ".esivo-commentaire-reactions"
+        ".esivo-commentaire-reactions:not([data-initialise])"
       );
 
       for (const emplacement of emplacementsReactions) {
+        emplacement.dataset.initialise = "true";
         await initialiserReactionsCommentaire(
           emplacement.dataset.commentaireId,
           emplacement
         );
       }
 
+      boutonChargerPlus.hidden = !commentairesRestants;
+
     } catch (erreur) {
       console.error("Erreur de chargement des commentaires :", erreur);
-      liste.innerHTML = `
-        <p class="esivo-commentaires-erreur">
-          Impossible de charger les commentaires.
-        </p>
-      `;
+
+      if (reinitialiser || liste.children.length === 0) {
+        liste.innerHTML = `
+          <p class="esivo-commentaires-erreur">
+            Impossible de charger les commentaires.
+          </p>
+        `;
+      } else {
+        const messageErreur = document.createElement("p");
+        messageErreur.className = "esivo-commentaires-erreur";
+        messageErreur.textContent = "Impossible de charger davantage de commentaires.";
+        liste.appendChild(messageErreur);
+      }
+
+      boutonChargerPlus.hidden = true;
     }
   }
 
+  boutonChargerPlus.addEventListener("click", async () => {
+    boutonChargerPlus.disabled = true;
+    boutonChargerPlus.textContent = "CHARGEMENT...";
+    await chargerListeCommentaires(false);
+    boutonChargerPlus.disabled = false;
+    boutonChargerPlus.textContent = "CHARGER PLUS DE COMMENTAIRES";
+  });
   await chargerListeCommentaires();
 
   const formulaireCommentaire = formulaire.querySelector("form");
