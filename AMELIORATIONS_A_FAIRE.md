@@ -16,8 +16,8 @@ Cette liste sert de suivi des corrections. Une tâche est cochée uniquement apr
 - [x] Ajouter une pagination réelle aux commentaires : chargement par lots de 10 avec curseur Firestore et bouton « Charger plus ».
 - [x] Optimiser le chargement de l'annuaire.
 - [x] Éviter de charger inutilement toutes les rencontres et tous les pronostics à l'ouverture d'un profil public.
-- [ ] Optimiser le chargement du calendrier.
-- [ ] Prévoir le dépassement de la limite des lots d'écritures Firestore pour les pronostics.
+- [x] Optimiser le chargement du calendrier.
+- [x] Prévoir le dépassement de la limite des lots d'écritures Firestore pour les pronostics.
 
 ## 3. Améliorer la structure technique
 
