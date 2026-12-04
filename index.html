@@ -20418,11 +20418,10 @@ async function ouvrirProfilMembre(uid) {
   modal.querySelector("[data-fermer-profil]").focus();
 
   try {
-    const [profilDoc, commentairesSnap, classementDoc, matchsSnap, classementGlobalSnap] = await Promise.all([
+    const [profilDoc, commentairesSnap, pointsDoc, classementGlobalSnap] = await Promise.all([
       window.esivoDb.collection("profils_publics").doc(uid).get(),
       window.esivoDb.collection("commentaires").where("uid", "==", uid).get(),
-      window.esivoDb.collection("pronostics_classement").doc(uid).get(),
-      window.esivoDb.collection("matchs").get(),
+      window.esivoDb.collection("pronostics_points").doc(uid).get(),
       window.esivoDb.collection("pronostics_classement").orderBy("total", "desc").get()
     ]);
 
@@ -20449,35 +20448,20 @@ async function ouvrirProfilMembre(uid) {
       ? dateInscription.toLocaleDateString("fr-FR", { day:"numeric", month:"long", year:"numeric" })
       : "Date indisponible";
 
-    const matchsTermines = matchsSnap.docs
-      .map(doc => ({ id: doc.id, ...doc.data() }))
-      .filter(match => match.type === "match" && match.resultatEnregistre === true
-        && Number.isInteger(match.butsESIVO) && Number.isInteger(match.butsAdversaire)
-        && (match.formatCompetition !== "coupe" || !!match.qualifieEquipe));
-
-    let pronosticsJoues = 0;
-    let issuesTrouvees = 0;
-    await Promise.all(matchsTermines.map(async match => {
-      try {
-        const meta = await window.esivoDb.collection("pronostics").doc(match.id).get();
-        if (!meta.exists) return;
-        const participant = await window.esivoDb.collection("pronostics")
-          .doc(match.id).collection("participants").doc(uid).get();
-        if (!participant.exists) return;
-        const pick = participant.data();
-        if (!Number.isInteger(pick.scoreESIVO) || !Number.isInteger(pick.scoreAdversaire)) return;
-        pronosticsJoues++;
-        if (Math.sign(pick.scoreESIVO - pick.scoreAdversaire) ===
-            Math.sign(match.butsESIVO - match.butsAdversaire)) {
-          issuesTrouvees++;
-        }
-      } catch (erreur) {
-        console.warn("Statistiques de pronostics indisponibles pour un match :", erreur);
-      }
-    }));
+    // Les statistiques de pronostics sont déjà consolidées par membre.
+    // On évite ainsi de relire toutes les rencontres et chaque sous-document participant.
+    const detailsPronostics = pointsDoc.exists && pointsDoc.data().details
+      && typeof pointsDoc.data().details === "object"
+      ? pointsDoc.data().details
+      : {};
+    const valeursPronostics = Object.values(detailsPronostics)
+      .map(valeur => Number(valeur))
+      .filter(Number.isFinite);
+    const pronosticsJoues = valeursPronostics.length;
+    const issuesTrouvees = valeursPronostics.filter(points => points > 0).length;
 
     const nombreCommentaires = commentairesSnap.size;
-    const totalPoints = classementDoc.exists ? Number(classementDoc.data().total || 0) : 0;
+    const totalPoints = pointsDoc.exists ? Number(pointsDoc.data().total || 0) : 0;
     const tauxReussite = pronosticsJoues
       ? Math.round((issuesTrouvees / pronosticsJoues) * 100)
       : 0;
