@@ -12657,6 +12657,10 @@ return donnees;
 let annuaireMembresDonnees = [];
 let annuaireMembresAffiches = 0;
 let annuaireMembresChargement = false;
+let annuaireDernierDocument = null;
+let annuairePeutChargerPlus = true;
+let annuaireRechercheComplete = false;
+let annuaireDernierMembre = null;
 const TAILLE_PAGE_ANNUAIRE = 24;
 
 function echapperHTMLAnnuaire(valeur) {
@@ -12678,61 +12682,40 @@ function badgeMembreAnnuaire(membre) {
     };
   }
 
-  const badges = {
-    supporter: {
-      texte: "SUPPORTER ESIVO",
-      fond: "#E5BD37",
-      couleur: "#19191D"
-    },
-    "licencie-esivo": {
-      texte: "LICENCIÉ AU CLUB ESIVO",
-      fond: "#AA1A24",
-      couleur: "#FFFFFF"
-    },
-    "licencie-autre": {
-      texte: "LICENCIÉ D'UN AUTRE CLUB",
-      fond: "#268B57",
-      couleur: "#FFFFFF"
-    }
-  };
-
-  return badges[membre.statut] || badges.supporter;
+  if (membre.statut === "licencie-esivo") {
+    return { texte: "LICENCIÉ ESIVO", fond: "#268A52", couleur: "#FFFFFF" };
+  }
+  if (membre.statut === "licencie-autre") {
+    return { texte: "LICENCIÉ AUTRE CLUB", fond: "#356B9A", couleur: "#FFFFFF" };
+  }
+  return { texte: "SUPPORTER ESIVO", fond: "#AA1A24", couleur: "#FFFFFF" };
 }
 
 function afficherCarteMembre(membre) {
-  const pseudo = echapperHTMLAnnuaire(membre.pseudo || "Membre ESIVO");
+  const pseudo = membre.pseudo || "Membre ESIVO";
   const nom = membre.afficherNomPrenom
     ? [membre.prenom, membre.nom].filter(Boolean).join(" ")
     : "";
-  const nomHTML = nom
-    ? `<span class="communaute-member-nom">${echapperHTMLAnnuaire(nom)}</span>`
-    : "";
-  const photo = echapperHTMLAnnuaire(
-    membre.photoDataUrl ||
-    "https://ui-avatars.com/api/?name=ESIVO&background=292930&color=fff&size=128"
-  );
-  const badge = badgeMembreAnnuaire(membre);
-  const dateObjet = membre.dateInscription?.toDate
+  const photo = membre.photoDataUrl ||
+    "https://ui-avatars.com/api/?name=ESIVO&background=292930&color=fff&size=128";
+  const dateInscription = membre.dateInscription?.toDate
     ? membre.dateInscription.toDate()
     : (membre.dateInscription ? new Date(membre.dateInscription) : null);
-  const date = dateObjet && !Number.isNaN(dateObjet.getTime())
-    ? dateObjet.toLocaleDateString("fr-FR", {
-        day: "numeric",
-        month: "long",
-        year: "numeric"
-      })
+  const date = dateInscription && !Number.isNaN(dateInscription.getTime())
+    ? dateInscription.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })
     : "Date indisponible";
+  const badge = badgeMembreAnnuaire(membre);
+  const nomHTML = nom
+    ? `<span class="communaute-member-name">${echapperHTMLAnnuaire(nom)}</span>`
+    : "";
 
   return `
-    <article class="communaute-member" data-profil-uid="${echapperHTMLAnnuaire(membre.uid)}" role="button" tabindex="0" aria-label="Voir le profil de ${pseudo}">
-      <img class="communaute-member-photo" src="${photo}" alt="" loading="lazy">
+    <article class="communaute-member-card" data-profil-uid="${echapperHTMLAnnuaire(membre.uid)}" tabindex="0" role="button" aria-label="Voir le profil de ${echapperHTMLAnnuaire(pseudo)}">
+      <img class="communaute-member-avatar" src="${echapperHTMLAnnuaire(photo)}" alt="">
       <div class="communaute-member-info">
-        <strong class="communaute-member-pseudo">${pseudo}</strong>
+        <strong class="communaute-member-pseudo">${echapperHTMLAnnuaire(pseudo)}</strong>
         ${nomHTML}
-        <span class="communaute-member-badge"
-          style="background:${echapperHTMLAnnuaire(badge.fond)};color:${echapperHTMLAnnuaire(badge.couleur)}">
-          ${echapperHTMLAnnuaire(badge.texte)}
-        </span>
+        <span class="communaute-member-badge" style="background:${echapperHTMLAnnuaire(badge.fond)};color:${echapperHTMLAnnuaire(badge.couleur)}">${echapperHTMLAnnuaire(badge.texte)}</span>
         <time class="communaute-member-date">Inscrit le ${date}</time>
         <span class="communaute-member-date">Voir le profil →</span>
       </div>
@@ -12757,28 +12740,12 @@ function obtenirMembresFiltres() {
 }
 
 function filtrerAnnuaireMembres() {
-  annuaireMembresAffiches = 0;
-  const liste = document.getElementById("communauteMembres");
-  if (liste) liste.innerHTML = "";
-  afficherPageAnnuaireMembres();
+  chargerAnnuaireMembres(true);
 }
 
 function afficherPageAnnuaireMembres() {
   const liste = document.getElementById("communauteMembres");
   if (!liste) return;
-
-  const total = document.getElementById("communauteTotal");
-  if (total) total.textContent = String(annuaireMembresDonnees.length);
-
-  const dernier = annuaireMembresDonnees[annuaireMembresDonnees.length - 1];
-  const dernierPseudo = document.getElementById("communauteDernierPseudo");
-  const dernierePhoto = document.getElementById("communauteDernierPhoto");
-
-  if (dernierPseudo) dernierPseudo.textContent = dernier?.pseudo || "Aucun membre";
-  if (dernierePhoto) {
-    dernierePhoto.src = dernier?.photoDataUrl ||
-      "https://ui-avatars.com/api/?name=ESIVO&background=292930&color=fff&size=128";
-  }
 
   const membresFiltres = obtenirMembresFiltres();
   const page = membresFiltres.slice(
@@ -12787,14 +12754,9 @@ function afficherPageAnnuaireMembres() {
   );
 
   if (page.length) {
-    liste.insertAdjacentHTML(
-      "beforeend",
-      page.map(afficherCarteMembre).join("")
-    );
-  } else {
-    const rechercheActive = Boolean(
-      document.getElementById("communauteRecherche")?.value.trim()
-    );
+    liste.insertAdjacentHTML("beforeend", page.map(afficherCarteMembre).join(""));
+  } else if (!annuaireMembresChargement && !annuairePeutChargerPlus) {
+    const rechercheActive = Boolean(document.getElementById("communauteRecherche")?.value.trim());
     const filtreActif = (document.getElementById("communauteFiltreStatut")?.value || "tous") !== "tous";
     liste.innerHTML = `<div class="communaute-state">${rechercheActive || filtreActif
       ? "Aucun membre ne correspond à ta recherche."
@@ -12803,10 +12765,29 @@ function afficherPageAnnuaireMembres() {
 
   annuaireMembresAffiches += page.length;
 
+  const total = document.getElementById("communauteTotal");
+  if (total) {
+    total.textContent = annuairePeutChargerPlus
+      ? String(annuaireMembresDonnees.length) + "+"
+      : String(membresFiltres.length);
+  }
+
+  const dernier = annuaireDernierMembre ||
+    annuaireMembresDonnees[annuaireMembresDonnees.length - 1];
+  const dernierPseudo = document.getElementById("communauteDernierPseudo");
+  const dernierePhoto = document.getElementById("communauteDernierPhoto");
+  if (dernierPseudo) dernierPseudo.textContent = dernier?.pseudo || "Aucun membre";
+  if (dernierePhoto) {
+    dernierePhoto.src = dernier?.photoDataUrl ||
+      "https://ui-avatars.com/api/?name=ESIVO&background=292930&color=fff&size=128";
+  }
+
   const bouton = document.getElementById("communauteChargerPlus");
   if (bouton) {
     bouton.style.display =
-      annuaireMembresAffiches < membresFiltres.length ? "block" : "none";
+      annuaireMembresAffiches < membresFiltres.length || annuairePeutChargerPlus
+        ? "block"
+        : "none";
     bouton.disabled = false;
   }
 }
@@ -12816,15 +12797,21 @@ async function chargerAnnuaireMembres(reinitialiser = false) {
   if (!liste || annuaireMembresChargement) return;
 
   const bouton = document.getElementById("communauteChargerPlus");
-
   if (reinitialiser) {
     annuaireMembresDonnees = [];
     annuaireMembresAffiches = 0;
+    annuaireDernierDocument = null;
+    annuairePeutChargerPlus = true;
+    annuaireRechercheComplete = Boolean(
+      document.getElementById("communauteRecherche")?.value.trim()
+    );
+    annuaireDernierMembre = null;
     liste.innerHTML = '<div class="communaute-state">Chargement des membres...</div>';
-  } else if (annuaireMembresAffiches < annuaireMembresDonnees.length) {
+    if (bouton) bouton.style.display = "none";
+  } else if (annuaireMembresAffiches < obtenirMembresFiltres().length) {
     afficherPageAnnuaireMembres();
     return;
-  } else {
+  } else if (!annuairePeutChargerPlus) {
     return;
   }
 
@@ -12832,28 +12819,46 @@ async function chargerAnnuaireMembres(reinitialiser = false) {
   if (bouton) bouton.disabled = true;
 
   try {
-    const snapshot = await window.esivoDb
-      .collection("profils_publics")
-      .get();
+    if (annuaireRechercheComplete) {
+      // La recherche conserve son comportement actuel : correspondance partielle
+      // sur l'ensemble des pseudos et des noms, pas uniquement sur les préfixes.
+      const snapshot = await window.esivoDb.collection("profils_publics")
+        .orderBy("dateInscription", "asc").get();
+      annuaireMembresDonnees = snapshot.docs.map(document => ({
+        uid: document.id,
+        ...document.data()
+      }));
+      annuairePeutChargerPlus = false;
+      annuaireDernierDocument = snapshot.docs[snapshot.docs.length - 1] || null;
+    } else {
+      // Les filtres de statut sont appliqués côté client sur chaque lot pour
+      // éviter d'imposer un index composite supplémentaire à Firestore.
+      let snapshot;
+      do {
+        let requete = window.esivoDb.collection("profils_publics")
+          .orderBy("dateInscription", "asc")
+          .limit(TAILLE_PAGE_ANNUAIRE);
+        if (annuaireDernierDocument) requete = requete.startAfter(annuaireDernierDocument);
+        snapshot = await requete.get();
 
-    annuaireMembresDonnees = snapshot.docs.map(document => ({
-      uid: document.id,
-      ...document.data()
-    }));
+        if (!snapshot.empty) {
+          annuaireDernierDocument = snapshot.docs[snapshot.docs.length - 1];
+          const statut = document.getElementById("communauteFiltreStatut")?.value || "tous";
+          const nouveauxMembres = snapshot.docs.map(document => ({
+            uid: document.id,
+            ...document.data()
+          })).filter(membre => statut === "tous" || membre.statut === statut);
+          annuaireMembresDonnees.push(...nouveauxMembres);
+        }
+        annuairePeutChargerPlus = snapshot.docs.length === TAILLE_PAGE_ANNUAIRE;
+      } while (
+        annuairePeutChargerPlus &&
+        obtenirMembresFiltres().length < annuaireMembresAffiches + TAILLE_PAGE_ANNUAIRE
+      );
+    }
 
-    annuaireMembresDonnees.sort((a, b) => {
-      const dateA = a.dateInscription?.toMillis
-        ? a.dateInscription.toMillis()
-        : (a.dateInscription ? new Date(a.dateInscription).getTime() : 0);
-      const dateB = b.dateInscription?.toMillis
-        ? b.dateInscription.toMillis()
-        : (b.dateInscription ? new Date(b.dateInscription).getTime() : 0);
-      return dateA - dateB;
-    });
-
-    if (liste) liste.innerHTML = "";
+    if (liste && reinitialiser) liste.innerHTML = "";
     afficherPageAnnuaireMembres();
-
   } catch (erreur) {
     console.error("Erreur de chargement de l'annuaire ESIVO :", erreur);
     if (liste) {
@@ -12866,8 +12871,8 @@ async function chargerAnnuaireMembres(reinitialiser = false) {
   }
 }
 
-function chargerPlusMembres() {
-  afficherPageAnnuaireMembres();
+async function chargerPlusMembres() {
+  await chargerAnnuaireMembres(false);
 }
 
 async function selectTeam(equipe) {
