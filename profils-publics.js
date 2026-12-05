@@ -27,7 +27,7 @@ async function ouvrirProfilMembre(uid) {
   modal.className = "esivo-profil-overlay";
   modal.setAttribute("role", "presentation");
   modal.innerHTML =
-    '<section class="esivo-profil-dialog" role="dialog" aria-modal="true" aria-labelledby="esivoProfilTitre">' +
+    '<section class="esivo-profil-dialog" role="dialog" aria-modal="true" aria-label="Profil public ESIVO" tabindex="-1">' +
       '<button type="button" class="esivo-profil-close" data-fermer-profil aria-label="Fermer le profil">×</button>' +
       '<div class="esivo-profil-loading" role="status">Chargement du profil…</div>' +
     '</section>';
@@ -177,10 +177,41 @@ function initialiserInteractionsProfils() {
   });
 
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && document.getElementById("esivoProfilModal")) {
+    const modal = document.getElementById("esivoProfilModal");
+    const dialogue = modal?.querySelector(".esivo-profil-dialog");
+
+    if (event.key === "Escape" && modal) {
       fermerProfilMembre();
       return;
     }
+
+    if (event.key === "Tab" && modal && dialogue) {
+      const elements = [...dialogue.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )].filter(element => element.getClientRects().length > 0);
+
+      if (!elements.length) {
+        event.preventDefault();
+        dialogue.focus();
+        return;
+      }
+
+      const premier = elements[0];
+      const dernier = elements[elements.length - 1];
+
+      if (!dialogue.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? dernier : premier).focus();
+      } else if (event.shiftKey && document.activeElement === premier) {
+        event.preventDefault();
+        dernier.focus();
+      } else if (!event.shiftKey && document.activeElement === dernier) {
+        event.preventDefault();
+        premier.focus();
+      }
+      return;
+    }
+
     if ((event.key === "Enter" || event.key === " ") &&
         event.target.matches("[data-profil-uid]") &&
         event.target.tagName !== "BUTTON") {
