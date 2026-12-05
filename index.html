@@ -19517,37 +19517,71 @@ let notificationsESIVO = [];
 
 
 const NOTIFICATIONS_LUES_KEY = "esivo_notifications_lues";
+let notificationsLuesMemoire = [];
 
 function recupererNotificationsLues() {
   try {
-    return JSON.parse(localStorage.getItem(NOTIFICATIONS_LUES_KEY)) || [];
-  } catch {
-    return [];
+    const valeurStockee = localStorage.getItem(NOTIFICATIONS_LUES_KEY);
+    if (!valeurStockee) return notificationsLuesMemoire;
+
+    const ids = JSON.parse(valeurStockee);
+    if (!Array.isArray(ids)) return notificationsLuesMemoire;
+
+    notificationsLuesMemoire = [...new Set(
+      ids.filter(id => typeof id === "string" && id.length > 0)
+    )];
+    return notificationsLuesMemoire;
+  } catch (erreur) {
+    console.warn("Stockage local des notifications indisponible :", erreur);
+    return notificationsLuesMemoire;
   }
 }
 
 function enregistrerNotificationsLues(ids) {
-  localStorage.setItem(NOTIFICATIONS_LUES_KEY, JSON.stringify(ids));
+  notificationsLuesMemoire = [...new Set(
+    (Array.isArray(ids) ? ids : [])
+      .filter(id => typeof id === "string" && id.length > 0)
+  )];
+
+  try {
+    localStorage.setItem(
+      NOTIFICATIONS_LUES_KEY,
+      JSON.stringify(notificationsLuesMemoire)
+    );
+    return true;
+  } catch (erreur) {
+    console.warn("Impossible de sauvegarder les notifications lues :", erreur);
+    return false;
+  }
 }
 
 function chargerNotifications() {
+  if (!window.esivoDb) {
+    console.error("Firestore indisponible : les notifications ne peuvent pas être chargées.");
+    const liste = document.getElementById("notificationList");
+    if (liste) {
+      liste.textContent = "Les notifications sont temporairement indisponibles.";
+    }
+    return;
+  }
+
   window.esivoDb.collection("notifications").onSnapshot(snapshot => {
     notificationsESIVO = snapshot.docs.map(doc => {
-  const donnees = doc.data();
+      const donnees = doc.data();
 
-  const estNotificationResultat =
-    donnees.typeAutomatique === "resultat" ||
-    donnees.typeAutomatique === "resultat_plateau";
+      const estNotificationResultat =
+        donnees.typeAutomatique === "resultat" ||
+        donnees.typeAutomatique === "resultat_plateau";
 
-  const versionResultat = donnees.dateModification?.toMillis?.() || 0;
+      const versionResultat = donnees.dateModification?.toMillis?.() || 0;
 
-  return {
-    ...donnees,
-    id: estNotificationResultat
-      ? `${doc.id}_${versionResultat}`
-      : doc.id
-  };
-});
+      return {
+        ...donnees,
+        id: estNotificationResultat
+          ? `${doc.id}_${versionResultat}`
+          : doc.id
+      };
+    });
 
     notificationsESIVO.sort((a, b) => {
       const dateA = a.dateCreation?.toMillis?.() || 0;
@@ -19558,6 +19592,10 @@ function chargerNotifications() {
     afficherNotifications();
   }, erreur => {
     console.error("Erreur de chargement des notifications :", erreur);
+    const liste = document.getElementById("notificationList");
+    if (liste) {
+      liste.textContent = "Impossible de charger les notifications pour le moment.";
+    }
   });
 }
 
