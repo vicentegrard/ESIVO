@@ -19717,8 +19717,18 @@ function afficherNotifications() {
       `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}-${String(new Date().getDate()).padStart(2, "0")}`
   )
 ).sort((a, b) => {
-  const dateA = a.dateCreation?.toMillis?.() || Number(a.dateCreation) || 0;
-  const dateB = b.dateCreation?.toMillis?.() || Number(b.dateCreation) || 0;
+  const dateA =
+    a.dateModification?.toMillis?.() ||
+    Number(a.dateModification) ||
+    a.dateCreation?.toMillis?.() ||
+    Number(a.dateCreation) ||
+    0;
+  const dateB =
+    b.dateModification?.toMillis?.() ||
+    Number(b.dateModification) ||
+    b.dateCreation?.toMillis?.() ||
+    Number(b.dateCreation) ||
+    0;
   return dateB - dateA;
 });
 
