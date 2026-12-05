@@ -175,11 +175,27 @@
       kickoffAt:firebase.firestore.Timestamp.fromDate(kickoff),
       updatedAt:firebase.firestore.FieldValue.serverTimestamp()
     };
+    // Un changement administratif de date ne doit pas rouvrir un match
+    // dont l'ancien coup d'envoi est déjà passé. Seule la procédure explicite
+    // de report/reprogrammation peut autoriser cette réouverture.
+    const donneesExistantes=existant.data();
+    const ancienKickoff=donneesExistantes.kickoffAt?.toDate
+      ? donneesExistantes.kickoffAt.toDate()
+      : dateHeure(donneesExistantes);
+    const ancienMatchDejaCommence=ancienKickoff instanceof Date
+      && Number.isFinite(ancienKickoff.getTime())
+      && ancienKickoff<=new Date();
+    const reouvertureAutorisee=match.autoriserReouverturePronostics===true;
+
     // Ne jamais recalculer les cotes d'un match commencé ou dont le résultat
     // est déjà enregistré : elles servent aussi au calcul des points.
-    if(match.resultatEnregistre===true || kickoff<=new Date()) {
-      await ref.set(donneesCalendrier,{merge:true});
-      return existant.data().oddsSnapshot||null;
+    if(match.resultatEnregistre===true || kickoff<=new Date()
+      || (ancienMatchDejaCommence && !reouvertureAutorisee)) {
+      await ref.set({
+        ...donneesCalendrier,
+        statut:"ferme"
+      },{merge:true});
+      return donneesExistantes.oddsSnapshot||null;
     }
     const odds=await cotesDepuisClassement(match);
     const statut=match.statutMatch==="reporte"?"suspendu":"ouvert";
