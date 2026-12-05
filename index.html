@@ -10606,11 +10606,24 @@ const equipes = Array.from(lignes)
     const verificationPlateau = await referencePlateau.get();
     if (!verificationPlateau.exists) throw new Error("Le plateau est introuvable après l'enregistrement.");
     const plateauEnregistre = verificationPlateau.data();
-    const champsPlateau = ["date","heure","organisateur","lieu","ville"];
+    const champsPlateau = ["equipe","competition","date","heure","organisateur","lieu","ville"];
     const champPlateauIncoherent = champsPlateau.find(c =>
       String(plateauEnregistre[c] ?? "") !== String(plateau[c] ?? "")
     );
     if (champPlateauIncoherent) throw new Error("Le champ « " + champPlateauIncoherent + " » n'a pas été confirmé par Firestore.");
+
+    const equipesEnregistrees = Array.isArray(plateauEnregistre.equipes)
+      ? plateauEnregistre.equipes
+      : [];
+    const equipesPlateauIncoherentes =
+      equipesEnregistrees.length !== equipes.length ||
+      equipes.some((equipeAttendue, index) =>
+        String(equipesEnregistrees[index]?.nom ?? "") !== equipeAttendue.nom ||
+        String(equipesEnregistrees[index]?.logo ?? "") !== equipeAttendue.logo
+      );
+    if (equipesPlateauIncoherentes) {
+      throw new Error("La liste des équipes participantes n'a pas été confirmée par Firestore.");
+    }
 
     message.textContent = "Modification du plateau enregistrée et vérifiée.";
 
