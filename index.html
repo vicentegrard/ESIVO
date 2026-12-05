@@ -6400,6 +6400,22 @@ firebase.initializeApp(firebaseConfig);
 window.esivoAuth = firebase.auth();
   window.esivoDb = firebase.firestore();
 
+  // Remplace les photos de profil qui ne peuvent pas être chargées par un avatar local.
+  const AVATAR_SECOURS_ESIVO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='64' fill='%23292930'/%3E%3Ccircle cx='64' cy='46' r='23' fill='%23fff'/%3E%3Cpath d='M20 120c4-26 21-40 44-40s40 14 44 40' fill='%23fff'/%3E%3C/svg%3E";
+
+  document.addEventListener("error", (event) => {
+    const image = event.target;
+
+    if (!(image instanceof HTMLImageElement)) return;
+    if (!image.matches(
+      "#photoProfilHeader, #photoProfilMobile, #photoProfilAffichee, " +
+      "#communauteDernierPhoto, .communaute-member-photo, .esivo-profil-avatar"
+    )) return;
+
+    image.onerror = null;
+    image.src = AVATAR_SECOURS_ESIVO;
+  }, true);
+
   async function actualiserAvatarCompte() {
   const images = [
     document.getElementById("photoProfilHeader"),
