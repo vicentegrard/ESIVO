@@ -12918,6 +12918,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
         <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
         <div class="esivo-profil-loading">Ce profil n'est pas disponible.</div>
       `;
+      dialogue.querySelector(".esivo-profil-close")?.focus();
       return;
     }
 
@@ -12966,6 +12967,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
       <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
       <div class="esivo-profil-loading">Impossible de charger ce profil pour le moment.</div>
     `;
+    dialogue.querySelector(".esivo-profil-close")?.focus();
   }
 }
 
