@@ -17680,7 +17680,10 @@ async function enregistrerMatchChampionnatAdmin() {
   if(!equipe||!CHAMPIONNATS_JOURNEES.includes(equipe)||!dom||!ext||normaliserNomClubClassement(dom)===normaliserNomClubClassement(ext)){msg.textContent="Sélectionne un championnat et deux équipes différentes.";return;}
   if(forfait&&penalite){msg.textContent="Choisis soit Forfait, soit Pénalité.";return;}
   if(forfait||penalite){scoreDom=equipeSanctionnee==="dom"?"0":"3";scoreExt=equipeSanctionnee==="dom"?"3":"0";}
-  const resultatEnregistre=scoreDom!==""||scoreExt!=="";
+  const scoreDomRenseigne=scoreDom!=="";
+  const scoreExtRenseigne=scoreExt!=="";
+  if(scoreDomRenseigne!==scoreExtRenseigne){msg.textContent="Renseigne les deux scores ou laisse les deux champs vides.";return;}
+  const resultatEnregistre=scoreDomRenseigne&&scoreExtRenseigne;
   if(resultatEnregistre&&(!Number.isInteger(Number(scoreDom))||!Number.isInteger(Number(scoreExt))||Number(scoreDom)<0||Number(scoreExt)<0)){msg.textContent="Renseigne deux scores entiers positifs.";return;}
   if(resultatEnregistre&&(!date)){msg.textContent="Renseigne la date du match.";return;}
   const donnees={equipe,journee,date,heure,dom,ext,resultatEnregistre,scoreDom:resultatEnregistre?Number(scoreDom):null,scoreExt:resultatEnregistre?Number(scoreExt):null,forfait,penalite,equipeSanctionnee:(forfait||penalite)?equipeSanctionnee:null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
