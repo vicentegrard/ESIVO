@@ -12868,10 +12868,11 @@ function assurerFenetreProfilPublic() {
   overlay.setAttribute("aria-hidden", "true");
   overlay.innerHTML = `
     <section class="esivo-profil-dialog" role="dialog" aria-modal="true" aria-label="Profil public ESIVO" tabindex="-1">
-      <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
-      <div class="esivo-profil-loading" aria-live="polite">Chargement du profil...</div>
+        <div class="esivo-profil-content">
+        <div class="esivo-profil-loading">Chargement du profil...</div>
+      </div>
+      <div class="esivo-profil-annonce" role="status" aria-live="polite" aria-atomic="true"></div>
     </section>
-    <div class="esivo-profil-annonce" role="status" aria-live="polite" aria-atomic="true"></div>
   `;
 
   overlay.addEventListener("click", event => {
@@ -12911,6 +12912,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
   if (declencheur) profilPublicDeclencheur = declencheur;
   const overlay = assurerFenetreProfilPublic();
   const dialogue = overlay.querySelector(".esivo-profil-dialog");
+  const contenu = dialogue.querySelector(".esivo-profil-content");
   if (overlay.style.display === "none") {
     profilPublicOverflowBodyPrecedent = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -12918,8 +12920,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
   overlay.style.display = "flex";
   overlay.setAttribute("aria-hidden", "false");
   annoncerProfilPublic("Chargement du profil...");
-  dialogue.innerHTML = `
-    <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
+  contenu.innerHTML = `
     <div class="esivo-profil-loading" aria-live="polite">Chargement du profil...</div>
   `;
   dialogue.querySelector(".esivo-profil-close").focus();
@@ -12934,8 +12935,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
     if (requeteId !== profilPublicRequeteId) return;
 
     if (!documentProfil.exists) {
-      dialogue.innerHTML = `
-        <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
+      contenu.innerHTML = `
         <div class="esivo-profil-loading">Ce profil n'est pas disponible.</div>
       `;
       dialogue.querySelector(".esivo-profil-close")?.focus();
@@ -12962,9 +12962,8 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
         })
       : "Date indisponible";
 
-    dialogue.innerHTML = `
-      <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
-      <header class="esivo-profil-header">
+    contenu.innerHTML = `
+        <header class="esivo-profil-header">
         <img class="esivo-profil-avatar" src="${echapperHTMLAnnuaire(photo)}" alt="">
         <div class="esivo-profil-heading">
           <span class="esivo-profil-kicker">PROFIL PUBLIC ESIVO</span>
@@ -12985,9 +12984,8 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
   } catch (erreur) {
     if (requeteId !== profilPublicRequeteId) return;
     console.error("Erreur d'ouverture du profil public :", erreur);
-    dialogue.innerHTML = `
-      <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
-      <div class="esivo-profil-loading">Impossible de charger ce profil pour le moment.</div>
+    contenu.innerHTML = `
+        <div class="esivo-profil-loading">Impossible de charger ce profil pour le moment.</div>
     `;
     dialogue.querySelector(".esivo-profil-close")?.focus();
     annoncerProfilPublic("Impossible de charger ce profil pour le moment.");
