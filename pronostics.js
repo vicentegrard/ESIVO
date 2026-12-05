@@ -622,6 +622,8 @@
   window.supprimerPointsPronosticMatch = async function(matchId) {
     if (!matchId) throw new Error("Identifiant de rencontre manquant.");
     const metaRef=db().collection("pronostics").doc(matchId);
+    const metaSnap=await metaRef.get();
+    if(!metaSnap.exists) return;
     const participantsSnap=await metaRef.collection("participants").get();
     let batch=db().batch();
     let operations=0;
