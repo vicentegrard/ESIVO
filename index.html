@@ -11600,49 +11600,55 @@ async function reprendreNettoyageResultatAdmin(id, type, actualiser = true) {
   const matchDoc = await matchRef.get();
   if (!matchDoc.exists) throw new Error("La rencontre n'existe plus.");
 
-  const message = document.getElementById("adminResultatsMessage");
   try {
-  const evenement = matchDoc.data();
-  const typeEvenement = evenement.type === "plateau" ? "plateau" : "match";
-  if (type && type !== typeEvenement) throw new Error("Le type de rencontre ne correspond pas.");
+    const evenement = matchDoc.data();
+    const typeEvenement = evenement.type === "plateau" ? "plateau" : "match";
+    if (type && type !== typeEvenement) throw new Error("Le type de rencontre ne correspond pas.");
 
-  if (typeEvenement === "match") {
-    if (typeof window.supprimerPointsPronosticMatch !== "function") {
-      throw new Error("Le module de nettoyage des points de pronostics n'est pas disponible.");
+    if (typeEvenement === "match") {
+      if (typeof window.supprimerPointsPronosticMatch !== "function") {
+        throw new Error("Le module de nettoyage des points de pronostics n'est pas disponible.");
+      }
+      // Le nettoyage peut être relancé après un échec partiel : il ne retire
+      // que les entrées encore présentes dans les détails de points.
+      await window.supprimerPointsPronosticMatch(id);
     }
-    // Le nettoyage peut être relancé après un échec partiel : il ne retire
-    // que les entrées encore présentes dans les détails de points.
-    await window.supprimerPointsPronosticMatch(id);
-  }
 
-  const notificationRef = window.esivoDb.collection("notifications").doc("resultat_" + id);
-  const notificationDoc = await notificationRef.get();
-  if (notificationDoc.exists) {
-    const notification = notificationDoc.data();
-    if (
-      (notification.typeAutomatique === "resultat" ||
-        notification.typeAutomatique === "resultat_plateau") &&
-      notification.matchId === id
-    ) {
-      await notificationRef.delete();
+    const notificationRef = window.esivoDb.collection("notifications").doc("resultat_" + id);
+    const notificationDoc = await notificationRef.get();
+    if (notificationDoc.exists) {
+      const notification = notificationDoc.data();
+      if (
+        (notification.typeAutomatique === "resultat" ||
+          notification.typeAutomatique === "resultat_plateau") &&
+        notification.matchId === id
+      ) {
+        await notificationRef.delete();
+      }
     }
-  }
 
-  await matchRef.update({
-    nettoyageResultatEnAttente: firebase.firestore.FieldValue.delete()
-  });
-
-  if (actualiser) {
-    const equipe = document.getElementById("adminResultatsEquipe")?.value;
-    await chargerCalendriersFirebase();
-    await chargerEvenementsResultatsAdmin(equipe);
-    if (message) message.textContent = "Le nettoyage du résultat est terminé.";
-  }
+    await matchRef.update({
+      nettoyageResultatEnAttente: firebase.firestore.FieldValue.delete()
+    });
   } catch (erreur) {
+    const message = document.getElementById("adminResultatsMessage");
     if (actualiser && message) {
       message.textContent = "Le nettoyage n'a pas pu être terminé. Le marqueur de reprise est conservé : " + (erreur.message || "erreur inconnue");
     }
     throw erreur;
+  }
+
+  if (actualiser) {
+    const message = document.getElementById("adminResultatsMessage");
+    const equipe = document.getElementById("adminResultatsEquipe")?.value;
+    try {
+      await chargerCalendriersFirebase();
+      await chargerEvenementsResultatsAdmin(equipe);
+      if (message) message.textContent = "Le nettoyage du résultat est terminé.";
+    } catch (erreurActualisation) {
+      console.error("Actualisation après nettoyage du résultat :", erreurActualisation);
+      if (message) message.textContent = "Le nettoyage est terminé, mais l'affichage n'a pas pu être actualisé automatiquement.";
+    }
   }
 }
 
@@ -11654,8 +11660,8 @@ async function reprendreSynchronisationNotificationResultatAdmin(id) {
     return;
   }
 
+  const matchRef = window.esivoDb.collection("matchs").doc(id);
   try {
-    const matchRef = window.esivoDb.collection("matchs").doc(id);
     const matchDoc = await matchRef.get();
     if (!matchDoc.exists) throw new Error("La rencontre n'existe plus.");
     if (matchDoc.data().resultatEnregistre !== true) {
@@ -11665,13 +11671,20 @@ async function reprendreSynchronisationNotificationResultatAdmin(id) {
     await matchRef.update({
       notificationResultatEnAttente: firebase.firestore.FieldValue.delete()
     });
-    const equipe = document.getElementById("adminResultatsEquipe")?.value;
-    await chargerCalendriersFirebase();
-    await chargerEvenementsResultatsAdmin(equipe);
-    if (message) message.textContent = "La notification du résultat a bien été actualisée.";
   } catch (erreur) {
     console.error("Reprise de la notification du résultat :", erreur);
     if (message) message.textContent = "La notification n'a pas pu être actualisée. Tu peux réessayer : " + (erreur.message || "erreur inconnue");
+    return;
+  }
+
+  const equipe = document.getElementById("adminResultatsEquipe")?.value;
+  try {
+    await chargerCalendriersFirebase();
+    await chargerEvenementsResultatsAdmin(equipe);
+    if (message) message.textContent = "La notification du résultat a bien été actualisée.";
+  } catch (erreurActualisation) {
+    console.error("Actualisation après synchronisation de la notification :", erreurActualisation);
+    if (message) message.textContent = "La notification est actualisée, mais l'affichage n'a pas pu être actualisé automatiquement.";
   }
 }
 
