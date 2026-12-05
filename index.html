@@ -8203,24 +8203,6 @@ async function initialiserCommentaires(type, eventId, conteneur) {
         }
       }
 
-      const statuts = {
-        "supporter": {
-          texte: "SUPPORTER ESIVO",
-          fond: "#E5BD37",
-          couleur: "#19191D"
-        },
-        "licencie-esivo": {
-          texte: "LICENCIÉ AU CLUB ESIVO",
-          fond: "#AA1A24",
-          couleur: "#FFFFFF"
-        },
-        "licencie-autre": {
-          texte: "LICENCIÉ D'UN AUTRE CLUB",
-          fond: "#269B59",
-          couleur: "#FFFFFF"
-        }
-      };
-
       const htmlCommentaires = commentaires.map(commentaire => {
         const profil = profils[commentaire.uid] || {};
         const pseudo = profil.pseudo || "Membre ESIVO";
@@ -8230,16 +8212,10 @@ async function initialiserCommentaires(type, eventId, conteneur) {
             ? [profil.prenom, profil.nom].filter(Boolean).join(" ")
             : "";
 
-        const estFondateur =
-          commentaire.uid === "89slmmfD1FQdOmwbdPna1lqXIVH2";
-
-        const badge = estFondateur
-          ? {
-              texte: "FONDATEUR DU SITE ESIVO",
-              fond: "#2687E8",
-              couleur: "#FFFFFF"
-            }
-          : statuts[profil.statut] || statuts.supporter;
+        const badge = badgeMembreAnnuaire({
+          ...profil,
+          uid: commentaire.uid
+        });
 
         const date = commentaire.createdAt?.toDate?.();
 
