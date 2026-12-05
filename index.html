@@ -12864,6 +12864,8 @@ function afficherCarteMembre(membre) {
 }
 
 
+let profilPublicRequeteId = 0;
+
 function assurerFenetreProfilPublic() {
   let overlay = document.getElementById("esivoProfilPublicOverlay");
   if (overlay) return overlay;
@@ -12891,6 +12893,7 @@ function assurerFenetreProfilPublic() {
 }
 
 function fermerProfilPublic() {
+  profilPublicRequeteId++;
   const overlay = document.getElementById("esivoProfilPublicOverlay");
   if (!overlay) return;
   overlay.style.display = "none";
@@ -12900,6 +12903,7 @@ function fermerProfilPublic() {
 async function ouvrirProfilPublic(uid) {
   if (!uid || !window.esivoDb) return;
 
+  const requeteId = ++profilPublicRequeteId;
   const overlay = assurerFenetreProfilPublic();
   const dialogue = overlay.querySelector(".esivo-profil-dialog");
   overlay.style.display = "flex";
@@ -12915,6 +12919,9 @@ async function ouvrirProfilPublic(uid) {
       .collection("profils_publics")
       .doc(uid)
       .get();
+
+    // Ignore une réponse devenue obsolète si un autre profil a été ouvert ou la fenêtre fermée.
+    if (requeteId !== profilPublicRequeteId) return;
 
     if (!documentProfil.exists) {
       dialogue.innerHTML = `
@@ -12963,6 +12970,7 @@ async function ouvrirProfilPublic(uid) {
     `;
     dialogue.querySelector(".esivo-profil-close").focus();
   } catch (erreur) {
+    if (requeteId !== profilPublicRequeteId) return;
     console.error("Erreur d'ouverture du profil public :", erreur);
     dialogue.innerHTML = `
       <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
