@@ -10501,7 +10501,7 @@ async function enregistrerModificationMatchAdmin(id, equipe) {
     const verification = await referenceMatch.get();
     if (!verification.exists) throw new Error("La rencontre est introuvable après l'enregistrement.");
     const donneesEnregistrees = verification.data();
-    const champsAControler = ["date","heure","competition","adversaire","lieu","ville","logo"];
+    const champsAControler = ["equipe","date","heure","competition","formatCompetition","journee","adversaire","lieu","ville","logo","domicile"];
     const champIncoherent = champsAControler.find(c =>
       String(donneesEnregistrees[c] ?? "") !== String(match[c] ?? "")
     );
