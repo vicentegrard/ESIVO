@@ -616,6 +616,61 @@
       if(message) message.textContent="Enregistrement impossible : "+(err.code||err.message)+". Vérifie les règles Firestore.";
     }
   }
+  // Retire les points d'une rencontre dont le résultat vient d'être supprimé.
+  // Les pronostics individuels restent en place : le match pourra être recalculé
+  // si un nouveau résultat est ensuite enregistré.
+  window.supprimerPointsPronosticMatch = async function(matchId) {
+    if (!matchId) throw new Error("Identifiant de rencontre manquant.");
+    const metaRef=db().collection("pronostics").doc(matchId);
+    const metaSnap=await metaRef.get();
+    if(!metaSnap.exists) return;
+    const participantsSnap=await metaRef.collection("participants").get();
+    let batch=db().batch();
+    let operations=0;
+
+    for (const participantDoc of participantsSnap.docs) {
+      const uid=participantDoc.id;
+      const pointsRef=db().collection("pronostics_points").doc(uid);
+      const classementRef=db().collection("pronostics_classement").doc(uid);
+      const pointsSnap=await pointsRef.get();
+      if (!pointsSnap.exists) continue;
+
+      const donneesPoints=pointsSnap.data();
+      const details={...(donneesPoints.details||{})};
+      if (!Object.prototype.hasOwnProperty.call(details,matchId)) continue;
+
+      delete details[matchId];
+      const total=Object.values(details).reduce((somme,valeur)=>{
+        const points=Number(valeur);
+        return somme+(Number.isFinite(points)?points:0);
+      },0);
+      const updatedAt=firebase.firestore.FieldValue.serverTimestamp();
+
+      if(operations+2>400) {
+        await batch.commit();
+        batch=db().batch();
+        operations=0;
+      }
+      batch.set(pointsRef,{details,total,updatedAt},{merge:true});
+      batch.set(classementRef,{
+        uid,
+        pseudo:donneesPoints.pseudo||participantDoc.data().pseudo||"Membre",
+        total,
+        updatedAt
+      },{merge:true});
+      operations+=2;
+    }
+
+    if(operations) await batch.commit();
+
+    // Le marqueur de comptabilisation ne doit pas survivre à la suppression du résultat.
+    await metaRef.set({
+      resultatComptabilise:firebase.firestore.FieldValue.delete(),
+      resultatComptabiliseAt:firebase.firestore.FieldValue.delete(),
+      scoreOfficiel:firebase.firestore.FieldValue.delete()
+    },{merge:true});
+  };
+
 })();
 
 ;

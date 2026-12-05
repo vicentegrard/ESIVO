@@ -11513,6 +11513,12 @@ async function supprimerResultatAdmin(id, type) {
       .doc(id)
       .update(donnees);
 
+    // Le résultat n'existant plus, retirer les points précédemment attribués.
+    // Les pronostics des membres sont conservés pour un éventuel nouveau résultat.
+    if (type === "match" && typeof window.supprimerPointsPronosticMatch === "function") {
+      await window.supprimerPointsPronosticMatch(id);
+    }
+
     // Supprimer uniquement la notification automatique liée à ce résultat.
     const notificationRef = window.esivoDb
       .collection("notifications")
