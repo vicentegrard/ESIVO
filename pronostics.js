@@ -208,8 +208,9 @@
         db().collection("pronostics_points").doc(user.uid).get(),
         db().collection("pronostics_classement").orderBy("total","desc").get()
       ]);
-      const joueursClassement=rankingSnap.docs.map(doc=>({id:doc.id,...doc.data()}))
-        .sort((a,b)=>(Number(b.total)||0)-(Number(a.total)||0));
+      const joueursClassement=calculerClassementPronostics(
+        rankingSnap.docs.map(doc=>({id:doc.id,...doc.data()}))
+      );
       const profilsTop=await Promise.all(joueursClassement.slice(0,20).map(async joueur=>{
         try {
           const profil=await db().collection("profils_publics").doc(joueur.id).get();
@@ -217,7 +218,7 @@
         } catch(_) { return [joueur.id,null]; }
       }));
       const profilsParUid=Object.fromEntries(profilsTop);
-      const rangPersonnel=joueursClassement.findIndex(joueur=>joueur.id===user.uid)+1;
+      const rangPersonnel=joueursClassement.find(joueur=>joueur.id===user.uid)?.rang||0;
       const now=new Date();
       const matches=prochainsMatchsParCategorie(matchesSnap.docs.map(d=>({...d.data(),id:d.id})),now);
       const picks=await Promise.all(matches.map(async m=>{
@@ -368,17 +369,30 @@
     return badges[profil?.statut] || badges.supporter;
   }
 
+  function calculerClassementPronostics(joueurs) {
+    return joueurs
+      .sort((a,b)=>(Number(b.total)||0)-(Number(a.total)||0)
+        || String(a.pseudo||"").localeCompare(String(b.pseudo||""),"fr")
+        || String(a.id||"").localeCompare(String(b.id||"")))
+      .map((joueur,index,tries)=>{
+        const total=Number(joueur.total)||0;
+        const precedent=index>0?(Number(tries[index-1].total)||0):null;
+        return {...joueur,rang:index>0&&total===precedent?tries[index-1].rang:index+1};
+      });
+  }
+
   function renderClassement(snapshot, profilsParUid, currentUid) {
-    const joueurs = snapshot.docs.map(doc => ({id:doc.id,...doc.data()}))
-      .sort((a,b)=>(Number(b.total)||0)-(Number(a.total)||0));
-    const rangPersonnel=joueurs.findIndex(joueur=>joueur.id===currentUid)+1;
-    const top=joueurs.slice(0,20);
+    const joueurs = calculerClassementPronostics(
+      snapshot.docs.map(doc => ({id:doc.id,...doc.data()}))
+    );
+    const rangPersonnel=joueurs.find(joueur=>joueur.id===currentUid)?.rang||0;
+    const top=joueurs.filter(joueur=>joueur.rang<=20);
     const lignes=top.map((joueur,index)=>{
       const badge=badgeClassement(joueur,profilsParUid[joueur.id]);
-      const rang=index+1;
+      const rang=joueur.rang;
       const medaille=rang===1?"🥇":rang===2?"🥈":rang===3?"🥉":"";
       return `
-        <article class="pronostics-ranking-row ${index<3?"top-three":""} ${joueur.id===currentUid?"current-player":""}"
+        <article class="pronostics-ranking-row ${rang<=3?"top-three":""} ${joueur.id===currentUid?"current-player":""}"
           data-profil-uid="${esc(joueur.id)}" role="button" tabindex="0"
           aria-label="Voir le profil de ${esc(joueur.pseudo||"Membre")}">
           <span class="pronostics-rank">${medaille||rang}</span>
@@ -390,7 +404,7 @@
         </article>`;
     }).join("");
     const rangHTML=rangPersonnel>20
-      ? `<p class="pronostics-your-rank">Ta position : <strong>#${rangPersonnel}</strong> sur ${joueurs.length} membre(s) · ${Number(joueurs[rangPersonnel-1]?.total)||0} points</p>`
+      ? `<p class="pronostics-your-rank">Ta position : <strong>#${rangPersonnel}</strong> sur ${joueurs.length} membre(s) · ${Number(joueurs.find(joueur=>joueur.id===currentUid)?.total)||0} points</p>`
       : "";
     return `
       <section class="content-card pronostics-leaderboard">
