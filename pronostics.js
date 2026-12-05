@@ -462,9 +462,12 @@
           const oldData=pointsSnap.exists?pointsSnap.data():{};
           const details={...(oldData.details||{})};
           const nouveau=pointsPourPronostic(pick,match,meta.oddsSnapshot?.cotes);
-          const ancien=Number(details[match.id])||0;
           details[match.id]=nouveau;
-          const total=Math.max(0,(Number(oldData.total)||0)-ancien+nouveau);
+          // Le total est recalculé depuis les détails pour réparer toute ancienne désynchronisation.
+          const total=Object.values(details).reduce((somme,valeur)=>{
+            const points=Number(valeur);
+            return somme+(Number.isFinite(points)?points:0);
+          },0);
           const pseudo=String(pick.pseudo||(membreSnap.exists?(membreSnap.data().pseudo||membreSnap.data().prenom||"Membre"):"Membre")).slice(0,20);
           batch.set(pointsRef,{uid,pseudo,total,details,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
           batch.set(rankingRef,{uid,pseudo,total,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
