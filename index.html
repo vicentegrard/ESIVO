@@ -8066,7 +8066,7 @@ async function initialiserCommentaires(type, eventId, conteneur) {
         ></textarea>
         <div class="esivo-commentaire-form-bas">
           <span>1000 caractères maximum</span>
-          <button type="submit">PUBLIER</button>
+          <button type="submit" class="esivo-commentaire-publier">PUBLIER</button>
         </div>
         <p class="esivo-commentaire-message"></p>
       </form>
@@ -8347,7 +8347,7 @@ async function initialiserCommentaires(type, eventId, conteneur) {
       event.preventDefault();
 
       const champ = formulaireCommentaire.querySelector("textarea");
-      const bouton = formulaireCommentaire.querySelector("button");
+      const bouton = formulaireCommentaire.querySelector(".esivo-commentaire-publier");
       const message = formulaireCommentaire.querySelector(
         ".esivo-commentaire-message"
       );
