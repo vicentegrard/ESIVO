@@ -10270,7 +10270,7 @@ async function supprimerRencontreAdmin(id, equipe) {
   if (!id || !equipe) return;
 
   const confirmation = confirm(
-    "Voulez-vous vraiment supprimer cette rencontre ? Cette action est définitive."
+    "Voulez-vous vraiment supprimer cette rencontre ? Cette action est définitive. Les pronostics associés et les éventuels points attribués pour ce match seront également supprimés."
   );
 
   if (!confirmation) return;
@@ -10303,7 +10303,59 @@ if (evenement.resultatEnregistre === true) {
   return;
 }
 
-await documentRef.delete();
+// Nettoyer aussi les pronostics liés à cette rencontre.
+    // La suppression du document parent Firestore ne supprime pas sa sous-collection.
+    const pronosticsRef = window.esivoDb.collection("pronostics").doc(id);
+    const participantsSnap = await pronosticsRef.collection("participants").get();
+    let batch = window.esivoDb.batch();
+    let operations = 0;
+
+    for (const participantDoc of participantsSnap.docs) {
+      const uid = participantDoc.id;
+      const pointsRef = window.esivoDb.collection("pronostics_points").doc(uid);
+      const classementRef = window.esivoDb.collection("pronostics_classement").doc(uid);
+      const pointsSnap = await pointsRef.get();
+      const donneesPoints = pointsSnap.exists ? pointsSnap.data() : null;
+      const details = { ...(donneesPoints?.details || {}) };
+      const possedePointsDuMatch = Object.prototype.hasOwnProperty.call(details, id);
+      const nombreOperations = 1 + (pointsSnap.exists && possedePointsDuMatch ? 2 : 0);
+
+      if (operations + nombreOperations > 400) {
+        await batch.commit();
+        batch = window.esivoDb.batch();
+        operations = 0;
+      }
+
+      // Supprimer le pronostic individuel, même si aucun point n'a été calculé.
+      batch.delete(participantDoc.ref);
+      operations++;
+
+      if (pointsSnap.exists && possedePointsDuMatch) {
+        delete details[id];
+        const total = Object.values(details).reduce((somme, valeur) => {
+          const points = Number(valeur);
+          return somme + (Number.isFinite(points) ? points : 0);
+        }, 0);
+        const updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+
+        batch.set(pointsRef, { details, total, updatedAt }, { merge: true });
+        batch.set(classementRef, {
+          uid,
+          pseudo: donneesPoints.pseudo || participantDoc.data().pseudo || "Membre",
+          total,
+          updatedAt
+        }, { merge: true });
+        operations += 2;
+      }
+    }
+
+    if (operations > 0) await batch.commit();
+
+    // Supprimer le document de métadonnées après ses participants.
+    await pronosticsRef.delete();
+
+    // Le match n'est supprimé qu'une fois le nettoyage des pronostics terminé.
+    await documentRef.delete();
 
     await chargerListeCalendrierAdmin(equipe);
     await chargerCalendriersFirebase();
