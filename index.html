@@ -20366,10 +20366,31 @@ async function chargerCommentairesAdmin() {
           }
 
           try {
-            await window.esivoDb
+            const commentaireRef = window.esivoDb
               .collection("commentaires")
-              .doc(commentaire.id)
-              .delete();
+              .doc(commentaire.id);
+
+            // Firestore ne supprime pas automatiquement les sous-collections.
+            // Effacer les réactions par lots avant de supprimer le commentaire.
+            const reactionsSnapshot = await commentaireRef
+              .collection("reactions")
+              .get();
+
+            for (
+              let i = 0;
+              i < reactionsSnapshot.docs.length;
+              i += 450
+            ) {
+              const lot = window.esivoDb.batch();
+
+              reactionsSnapshot.docs
+                .slice(i, i + 450)
+                .forEach(reaction => lot.delete(reaction.ref));
+
+              await lot.commit();
+            }
+
+            await commentaireRef.delete();
 
             await chargerCommentairesAdmin();
 
