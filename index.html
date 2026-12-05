@@ -20804,6 +20804,22 @@ async function supprimerNotificationAdmin(id) {
 .sc-team strong{font-size:10px;color:#f1f1f4}
 .sc-score{text-align:center;color:#fff;font-size:23px;font-weight:900;white-space:nowrap}
 
+
+/* Affichage mobile commun des rencontres dans les rubriques Classements */
+@media(max-width:700px){
+  .sa-games,.sc-games{
+    grid-template-columns:minmax(0,1fr)!important;
+    gap:8px!important;
+    width:100%;
+    min-width:0;
+  }
+  .sa-game,.sc-game{
+    width:100%;
+    min-width:0;
+    box-sizing:border-box;
+  }
+}
+
 </style>
 </body>
 </html>
