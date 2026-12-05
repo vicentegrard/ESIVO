@@ -11635,6 +11635,7 @@ async function reprendreNettoyageResultatAdmin(id, type, actualiser = true) {
     const message = document.getElementById("adminResultatsMessage");
     if (actualiser && message) {
       message.textContent = "Le nettoyage n'a pas pu être terminé. Le marqueur de reprise est conservé : " + (erreur.message || "erreur inconnue");
+      return;
     }
     throw erreur;
   }
