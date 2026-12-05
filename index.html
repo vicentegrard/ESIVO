@@ -10689,12 +10689,13 @@ equipes: equipes
   };
 
   if (
+    !equipe ||
     !plateau.date ||
     !plateau.heure ||
     !plateau.organisateur ||
     equipes.length === 0
   ) {
-    message.textContent = "Merci de renseigner la date, l'heure, l'organisateur et au moins une équipe.";
+    message.textContent = "Merci de sélectionner une équipe et de renseigner la date, l'heure, l'organisateur et au moins une équipe.";
     return;
   }
 
