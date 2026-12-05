@@ -211,7 +211,7 @@
       const joueursClassement=calculerClassementPronostics(
         rankingSnap.docs.map(doc=>({id:doc.id,...doc.data()}))
       );
-      const profilsTop=await Promise.all(joueursClassement.slice(0,20).map(async joueur=>{
+      const profilsTop=await Promise.all(joueursClassement.filter(joueur=>joueur.rang<=20).map(async joueur=>{
         try {
           const profil=await db().collection("profils_publics").doc(joueur.id).get();
           return [joueur.id,profil.exists?profil.data():null];
@@ -408,7 +408,7 @@
       : "";
     return `
       <section class="content-card pronostics-leaderboard">
-        <div class="pronostics-section-heading"><div><span>ESIVO · PRONOSTICS</span><h3>CLASSEMENT GÉNÉRAL</h3></div><small>${Math.min(joueurs.length,20)} / ${joueurs.length} MEMBRES</small></div>
+        <div class="pronostics-section-heading"><div><span>ESIVO · PRONOSTICS</span><h3>CLASSEMENT GÉNÉRAL</h3></div><small>${top.length} / ${joueurs.length} MEMBRES</small></div>
         ${joueurs.length ? `<div class="pronostics-ranking-list">${lignes}</div>${rangHTML}` : '<p class="pronostics-empty-ranking">Le classement apparaîtra après les premiers résultats comptabilisés.</p>'}
       </section>`;
   }
