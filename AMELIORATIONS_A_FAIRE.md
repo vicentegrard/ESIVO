@@ -23,7 +23,7 @@ Cette liste sert de suivi des corrections. Une tâche est cochée uniquement apr
 
 - [x] Réduire les répétitions CSS des championnats.
 - [x] Alléger progressivement le fichier `index.html`.
-- [ ] Améliorer la gestion des photos de profil.
+- [x] Améliorer la gestion des photos de profil.
 - [ ] Renforcer la robustesse des notifications et du stockage local.
 
 ## 4. Vérifications finales
