@@ -9882,7 +9882,7 @@ if (estPlateau) {
 </div>
 
 
-    <button type="button" onclick="enregistrerPlateauAdmin()">
+    <button type="button" id="adminPlateauEnregistrer" onclick="enregistrerPlateauAdmin()">
       Enregistrer le plateau
     </button>
 
@@ -9981,7 +9981,7 @@ if (estPlateau) {
       </label>
     </div>
 
-    <button type="button" onclick="enregistrerMatchAdmin()">
+    <button type="button" id="adminMatchEnregistrer" onclick="enregistrerMatchAdmin()">
   Enregistrer le match
 </button>
 
@@ -10700,6 +10700,10 @@ equipes: equipes
     return;
   }
 
+  const bouton = document.getElementById("adminPlateauEnregistrer");
+  if (bouton?.disabled) return;
+  if (bouton) bouton.disabled = true;
+
   try {
     await window.esivoDb.collection("matchs").add(plateau);
 
@@ -10711,6 +10715,8 @@ equipes: equipes
   } catch (erreur) {
     console.error("Erreur d'enregistrement du plateau :", erreur);
     message.textContent = "Erreur lors de l'enregistrement du plateau.";
+  } finally {
+    if (bouton) bouton.disabled = false;
   }
 }
 
@@ -11447,6 +11453,10 @@ async function enregistrerMatchAdmin() {
     return;
   }
 
+  const bouton = document.getElementById("adminMatchEnregistrer");
+  if (bouton?.disabled) return;
+  if (bouton) bouton.disabled = true;
+
   try {
     await window.esivoDb.collection("matchs").add(match);
 
@@ -11457,6 +11467,8 @@ async function enregistrerMatchAdmin() {
   } catch (erreur) {
     console.error("Erreur d'enregistrement :", erreur);
     message.textContent = "Erreur lors de l'enregistrement du match.";
+  } finally {
+    if (bouton) bouton.disabled = false;
   }
 }
 
