@@ -84,8 +84,15 @@ async function ouvrirProfilMembre(uid) {
       : 0;
     const classementMembres = classementGlobalSnap.docs
       .map(doc => ({ uid:doc.id, ...doc.data() }))
-      .sort((a,b)=>(Number(b.total)||0)-(Number(a.total)||0));
-    const rangMembre = classementMembres.findIndex(membre => membre.uid === uid) + 1;
+      .sort((a,b)=>(Number(b.total)||0)-(Number(a.total)||0)
+        || String(a.pseudo||"").localeCompare(String(b.pseudo||""),"fr")
+        || String(a.uid||"").localeCompare(String(b.uid||"")))
+      .map((membre,index,tries)=>{
+        const total=Number(membre.total)||0;
+        const precedent=index>0?(Number(tries[index-1].total)||0):null;
+        return {...membre,rang:index>0&&total===precedent?tries[index-1].rang:index+1};
+      });
+    const rangMembre = classementMembres.find(membre => membre.uid === uid)?.rang || 0;
     const distinctions = [];
     if (rangMembre >= 1 && rangMembre <= 3) {
       distinctions.push({icone:rangMembre===1?"🥇":rangMembre===2?"🥈":"🥉",titre:"Podium ESIVO",detail:"Dans les trois premiers du classement général"});
