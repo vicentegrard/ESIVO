@@ -12842,6 +12842,7 @@ function afficherCarteMembre(membre) {
 
 let profilPublicRequeteId = 0;
 let profilPublicDeclencheur = null;
+let profilPublicOverflowBodyPrecedent = null;
 
 function assurerFenetreProfilPublic() {
   let overlay = document.getElementById("esivoProfilPublicOverlay");
@@ -12875,6 +12876,10 @@ function fermerProfilPublic() {
   if (!overlay) return;
   overlay.style.display = "none";
   overlay.setAttribute("aria-hidden", "true");
+  if (profilPublicOverflowBodyPrecedent !== null) {
+    document.body.style.overflow = profilPublicOverflowBodyPrecedent;
+    profilPublicOverflowBodyPrecedent = null;
+  }
   const declencheur = profilPublicDeclencheur;
   profilPublicDeclencheur = null;
   if (declencheur?.isConnected) declencheur.focus();
@@ -12887,6 +12892,10 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
   if (declencheur) profilPublicDeclencheur = declencheur;
   const overlay = assurerFenetreProfilPublic();
   const dialogue = overlay.querySelector(".esivo-profil-dialog");
+  if (overlay.style.display === "none") {
+    profilPublicOverflowBodyPrecedent = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+  }
   overlay.style.display = "flex";
   overlay.setAttribute("aria-hidden", "false");
   dialogue.innerHTML = `
