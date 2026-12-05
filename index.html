@@ -7982,6 +7982,12 @@ async function initialiserReactionsCommentaire(commentaireId, conteneur) {
           .collection("reactions")
           .doc(utilisateur.uid);
 
+        // Bloquer toutes les réactions pendant l'enregistrement
+        // pour éviter plusieurs écritures concurrentes sur le même commentaire.
+        conteneur.querySelectorAll(".esivo-reaction-btn").forEach(b => {
+          b.disabled = true;
+        });
+
         try {
           const reactionActuelle = reactions.find(
             r => r.uid === utilisateur.uid
@@ -8001,6 +8007,9 @@ async function initialiserReactionsCommentaire(commentaireId, conteneur) {
 
         } catch (erreur) {
           console.error("Erreur de réaction :", erreur);
+          conteneur.querySelectorAll(".esivo-reaction-btn").forEach(b => {
+            b.disabled = false;
+          });
           alert("Impossible d'enregistrer ta réaction.");
         }
       });
