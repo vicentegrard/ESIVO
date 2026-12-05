@@ -1615,12 +1615,15 @@ body {
   .quick-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
 
+/* Les deux panneaux du week-end passent sur deux colonnes
+   uniquement lorsque la largeur permet de garder les carrousels lisibles. */
+@media (min-width: 1000px) {
   .weekend-section {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
-
     width: min(1500px, calc(100vw - 40px));
     max-width: none;
     position: relative;
