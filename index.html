@@ -11449,7 +11449,11 @@ async function enregistrerMatchAdmin() {
 
   try {
     await window.esivoDb.collection("matchs").add(match);
+
     message.textContent = "Match enregistré avec succès !";
+
+    await chargerListeCalendrierAdmin(equipe);
+    await chargerCalendriersFirebase();
   } catch (erreur) {
     console.error("Erreur d'enregistrement :", erreur);
     message.textContent = "Erreur lors de l'enregistrement du match.";
