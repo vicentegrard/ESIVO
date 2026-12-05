@@ -8034,7 +8034,7 @@ async function initialiserReactionsCommentaire(commentaireId, conteneur) {
   }
 }
 
-async function initialiserCommentaires(type, eventId, conteneur) {
+async function initialiserCommentaires(type, eventId, conteneur, anciensEventIds = []) {
   if (!conteneur) return;
 
   const utilisateur = window.esivoAuth.currentUser;
@@ -8142,60 +8142,65 @@ async function initialiserCommentaires(type, eventId, conteneur) {
     ".esivo-commentaires-plus"
   );
   const taillePageCommentaires = 10;
-  let dernierCommentaireCharge = null;
+  const idsEvenement = [...new Set([eventId, ...anciensEventIds].filter(Boolean))];
+  const sourcesCommentaires = idsEvenement.map(id => ({ eventId: id, curseur: null, aEncore: true }));
+  let commentairesEnAttente = [];
+  let idsCommentairesCharges = new Set();
   let commentairesRestants = true;
 
   async function chargerListeCommentaires(reinitialiser = true) {
     try {
       if (reinitialiser) {
-        dernierCommentaireCharge = null;
+        sourcesCommentaires.forEach(source => { source.curseur = null; source.aEncore = true; });
+        commentairesEnAttente = [];
+        idsCommentairesCharges = new Set();
         commentairesRestants = true;
-        liste.innerHTML = `
-          <p class="esivo-commentaires-chargement">
-            Chargement des commentaires...
-          </p>
-        `;
+        liste.innerHTML = `<p class="esivo-commentaires-chargement">Chargement des commentaires...</p>`;
         boutonChargerPlus.hidden = true;
       }
 
-      if (!commentairesRestants) return;
+      if (!commentairesRestants && commentairesEnAttente.length === 0) return;
 
-      let requete = window.esivoDb
-        .collection("commentaires")
-        .where("eventId", "==", eventId)
-        .where("type", "==", type)
-        .orderBy("createdAt", "desc")
-        .limit(taillePageCommentaires);
+      // Lecture paginée de la clé stable et de l'ancienne clé descriptive.
+      while (
+        commentairesEnAttente.length < taillePageCommentaires &&
+        sourcesCommentaires.some(source => source.aEncore)
+      ) {
+        const pages = await Promise.all(sourcesCommentaires.map(async source => {
+          if (!source.aEncore) return [];
+          let requete = window.esivoDb.collection("commentaires")
+            .where("eventId", "==", source.eventId)
+            .where("type", "==", type)
+            .orderBy("createdAt", "desc")
+            .limit(taillePageCommentaires);
+          if (source.curseur) requete = requete.startAfter(source.curseur);
+          const resultat = await requete.get();
+          if (resultat.docs.length) source.curseur = resultat.docs[resultat.docs.length - 1];
+          source.aEncore = resultat.docs.length === taillePageCommentaires;
+          return resultat.docs;
+        }));
 
-      if (dernierCommentaireCharge) {
-        requete = requete.startAfter(dernierCommentaireCharge);
+        pages.flat().forEach(doc => {
+          if (idsCommentairesCharges.has(doc.id)) return;
+          idsCommentairesCharges.add(doc.id);
+          commentairesEnAttente.push({ id: doc.id, ...doc.data() });
+        });
+        commentairesEnAttente.sort((x, y) => {
+          const dx = x.createdAt?.toMillis?.() || 0;
+          const dy = y.createdAt?.toMillis?.() || 0;
+          return dy - dx || x.id.localeCompare(y.id);
+        });
       }
 
-      const resultat = await requete.get();
-      const documents = resultat.docs;
-
-      if (documents.length === 0) {
+      const commentaires = commentairesEnAttente.splice(0, taillePageCommentaires);
+      if (commentaires.length === 0) {
         commentairesRestants = false;
-
         if (reinitialiser) {
-          liste.innerHTML = `
-            <p class="esivo-commentaires-vide">
-              Aucun commentaire pour le moment. Sois le premier à réagir !
-            </p>
-          `;
+          liste.innerHTML = `<p class="esivo-commentaires-vide">Aucun commentaire pour le moment. Sois le premier à réagir !</p>`;
         }
-
         boutonChargerPlus.hidden = true;
         return;
       }
-
-      dernierCommentaireCharge = documents[documents.length - 1];
-      commentairesRestants = documents.length === taillePageCommentaires;
-
-      const commentaires = documents.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
 
       const profils = {};
 
@@ -8307,6 +8312,7 @@ async function initialiserCommentaires(type, eventId, conteneur) {
         );
       }
 
+      commentairesRestants = commentairesEnAttente.length > 0 || sourcesCommentaires.some(source => source.aEncore);
       boutonChargerPlus.hidden = !commentairesRestants;
 
     } catch (erreur) {
@@ -8325,7 +8331,7 @@ async function initialiserCommentaires(type, eventId, conteneur) {
         liste.appendChild(messageErreur);
       }
 
-      boutonChargerPlus.hidden = reinitialiser || !dernierCommentaireCharge;
+      boutonChargerPlus.hidden = false;
     }
   }
 
@@ -8431,10 +8437,11 @@ async function ouvrirFicheMatchAccueil(match, nomEquipe, donneesFraiches = false
 
   const rechercheLieu = encodeURIComponent(lieu + ", " + ville);
 
-  const eventId = genererIdEvenement("match", [
+  const ancienEventId = genererIdEvenement("match", [
   nomEquipe,
   ...match.slice(0, 10)
 ]);
+  const eventId = match[10] ? "match_" + match[10] : ancienEventId;
 
   document.querySelector(".mc-match-overlay")?.remove();
 
@@ -8533,7 +8540,8 @@ const overlay = document.querySelector(".mc-match-overlay");
 initialiserCommentaires(
   "match",
   eventId,
-  overlay.querySelector(".esivo-commentaires-mount")
+  overlay.querySelector(".esivo-commentaires-mount"),
+  [ancienEventId]
 );
   
   const boutonFermer = overlay.querySelector(".mc-match-close");
@@ -9100,7 +9108,7 @@ const derniersPlateaux = ["U7", "U9", "U11", "U13"]
       resultat.lieu + ", " + esivoAfficherVille(resultat.ville)
     );
 
-    const eventId = genererIdEvenement("resultat", [
+    const ancienEventId = genererIdEvenement("resultat", [
   resultat.date,
   resultat.heure,
   resultat.competition,
@@ -9111,6 +9119,7 @@ const derniersPlateaux = ["U7", "U9", "U11", "U13"]
   resultat.ville,
   resultat.equipe
 ]);
+    const eventId = resultat.id ? "resultat_" + resultat.id : ancienEventId;
 
     const rubriques = [
       ["buteurs", "⚽ Buteurs", resultat.buteurs],
@@ -9244,7 +9253,8 @@ const derniersPlateaux = ["U7", "U9", "U11", "U13"]
 initialiserCommentaires(
   "resultat",
   eventId,
-  overlay.querySelector(".esivo-commentaires-mount")
+  overlay.querySelector(".esivo-commentaires-mount"),
+  [ancienEventId]
 );
 
 const boutonFermer = overlay.querySelector(".mc-match-close");
@@ -13998,10 +14008,11 @@ ${afficherEquipe(domicilePremier ? premier[5] : nomEquipe, domicilePremier ? pre
 
     const rechercheLieu = encodeURIComponent(lieu + ", " + ville);
 
-    const eventId = genererIdEvenement("match", [
+    const ancienEventId = genererIdEvenement("match", [
   equipe,
   ...match.slice(0, 10)
 ]);
+    const eventId = match[10] ? "match_" + match[10] : ancienEventId;
     
     const ancienneFiche = contenu.querySelector(".mc-match-overlay");
 
@@ -14103,7 +14114,8 @@ ${afficherEquipe(domicilePremier ? premier[5] : nomEquipe, domicilePremier ? pre
 initialiserCommentaires(
   "match",
   eventId,
-  overlay.querySelector(".esivo-commentaires-mount")
+  overlay.querySelector(".esivo-commentaires-mount"),
+  [ancienEventId]
 );
 
 const boutonFermer = overlay.querySelector(".mc-match-close");
@@ -14599,7 +14611,7 @@ const ouvrirFicheResultat = async resultat => {
 
   const overlay = contenu.querySelector(".mc-match-overlay");
 
-const eventId = genererIdEvenement("resultat", [
+const ancienEventId = genererIdEvenement("resultat", [
   resultat.date,
   resultat.heure,
   resultat.competition,
@@ -14610,11 +14622,13 @@ const eventId = genererIdEvenement("resultat", [
   resultat.ville,
   resultat.equipe
 ]);
+  const eventId = resultat.id ? "resultat_" + resultat.id : ancienEventId;
 
 initialiserCommentaires(
   "resultat",
   eventId,
-  overlay.querySelector(".esivo-commentaires-mount")
+  overlay.querySelector(".esivo-commentaires-mount"),
+  [ancienEventId]
 );
 
 const boutonFermer = overlay.querySelector(".mc-match-close");
@@ -20169,7 +20183,9 @@ logo.alt = "";
         evenement.adversaire,
         evenement.logo,
         evenement.lieu,
-        evenement.ville
+        evenement.ville,
+        evenement.statutMatch || "",
+        evenement.id
       ], evenement.equipe);
 
     } else if (evenement.type === "plateau") {
