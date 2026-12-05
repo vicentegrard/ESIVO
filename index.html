@@ -19593,6 +19593,8 @@ let notificationsESIVO = [];
   e.adversaire || e.organisateur || "",
   e.lieu || ""
 ].join("_")).join("__").replace(/[^a-zA-Z0-9]/g, "_"))}`,
+  typeAutomatique: "jour_match",
+  dateJour: dateDuJour,
   titre: `Jour de match – ${equipe}`,
   message: details.join(" • "),
   
