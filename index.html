@@ -12841,6 +12841,7 @@ function afficherCarteMembre(membre) {
 
 
 let profilPublicRequeteId = 0;
+let profilPublicDeclencheur = null;
 
 function assurerFenetreProfilPublic() {
   let overlay = document.getElementById("esivoProfilPublicOverlay");
@@ -12852,7 +12853,7 @@ function assurerFenetreProfilPublic() {
   overlay.style.display = "none";
   overlay.setAttribute("aria-hidden", "true");
   overlay.innerHTML = `
-    <section class="esivo-profil-dialog" role="dialog" aria-modal="true" aria-labelledby="esivoProfilPublicPseudo">
+    <section class="esivo-profil-dialog" role="dialog" aria-modal="true" aria-label="Profil public ESIVO" tabindex="-1">
       <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
       <div class="esivo-profil-loading" aria-live="polite">Chargement du profil...</div>
     </section>
@@ -12874,12 +12875,16 @@ function fermerProfilPublic() {
   if (!overlay) return;
   overlay.style.display = "none";
   overlay.setAttribute("aria-hidden", "true");
+  const declencheur = profilPublicDeclencheur;
+  profilPublicDeclencheur = null;
+  if (declencheur?.isConnected) declencheur.focus();
 }
 
-async function ouvrirProfilPublic(uid) {
+async function ouvrirProfilPublic(uid, declencheur = null) {
   if (!uid || !window.esivoDb) return;
 
   const requeteId = ++profilPublicRequeteId;
+  if (declencheur) profilPublicDeclencheur = declencheur;
   const overlay = assurerFenetreProfilPublic();
   const dialogue = overlay.querySelector(".esivo-profil-dialog");
   overlay.style.display = "flex";
@@ -12962,12 +12967,41 @@ document.addEventListener("click", event => {
   if (!declencheur) return;
 
   event.preventDefault();
-  ouvrirProfilPublic(declencheur.dataset.profilUid);
+  ouvrirProfilPublic(declencheur.dataset.profilUid, declencheur);
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
+  const overlay = document.getElementById("esivoProfilPublicOverlay");
+  const dialogue = overlay?.querySelector(".esivo-profil-dialog");
+  const fenetreOuverte = overlay && overlay.style.display !== "none";
+
+  if (event.key === "Escape" && fenetreOuverte) {
+    event.preventDefault();
     fermerProfilPublic();
+    return;
+  }
+
+  if (event.key === "Tab" && fenetreOuverte && dialogue) {
+    const elements = [...dialogue.querySelectorAll(
+      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )].filter(element => element.getClientRects().length > 0);
+    if (!elements.length) {
+      event.preventDefault();
+      dialogue.focus();
+      return;
+    }
+    const premier = elements[0];
+    const dernier = elements[elements.length - 1];
+    if (!dialogue.contains(document.activeElement)) {
+      event.preventDefault();
+      (event.shiftKey ? dernier : premier).focus();
+    } else if (event.shiftKey && document.activeElement === premier) {
+      event.preventDefault();
+      dernier.focus();
+    } else if (!event.shiftKey && document.activeElement === dernier) {
+      event.preventDefault();
+      premier.focus();
+    }
     return;
   }
 
@@ -12976,7 +13010,7 @@ document.addEventListener("keydown", event => {
     event.target.matches(".communaute-member[data-profil-uid]")
   ) {
     event.preventDefault();
-    ouvrirProfilPublic(event.target.dataset.profilUid);
+    ouvrirProfilPublic(event.target.dataset.profilUid, event.target);
   }
 });
 
