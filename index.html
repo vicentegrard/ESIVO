@@ -6010,6 +6010,19 @@ button[onclick="enregistrerNotificationAdmin()"]:hover {
   cursor:not-allowed;
 }
 
+/* Région d'annonce accessible pour les mises à jour du profil public */
+.esivo-profil-annonce {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* PROFILS PUBLICS ESIVO — fenêtre responsive */
 .esivo-profil-overlay {
   position: fixed; inset: 0; z-index: 10050;
@@ -12858,6 +12871,7 @@ function assurerFenetreProfilPublic() {
       <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
       <div class="esivo-profil-loading" aria-live="polite">Chargement du profil...</div>
     </section>
+    <div class="esivo-profil-annonce" role="status" aria-live="polite" aria-atomic="true"></div>
   `;
 
   overlay.addEventListener("click", event => {
@@ -12868,6 +12882,11 @@ function assurerFenetreProfilPublic() {
 
   document.body.appendChild(overlay);
   return overlay;
+}
+
+function annoncerProfilPublic(message) {
+  const annonce = document.querySelector("#esivoProfilPublicOverlay .esivo-profil-annonce");
+  if (annonce) annonce.textContent = message;
 }
 
 function fermerProfilPublic() {
@@ -12898,6 +12917,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
   }
   overlay.style.display = "flex";
   overlay.setAttribute("aria-hidden", "false");
+  annoncerProfilPublic("Chargement du profil...");
   dialogue.innerHTML = `
     <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
     <div class="esivo-profil-loading" aria-live="polite">Chargement du profil...</div>
@@ -12919,6 +12939,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
         <div class="esivo-profil-loading">Ce profil n'est pas disponible.</div>
       `;
       dialogue.querySelector(".esivo-profil-close")?.focus();
+      annoncerProfilPublic("Ce profil n'est pas disponible.");
       return;
     }
 
@@ -12960,6 +12981,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
       </div>
     `;
     dialogue.querySelector(".esivo-profil-close").focus();
+    annoncerProfilPublic("Profil de " + pseudo + " chargé.");
   } catch (erreur) {
     if (requeteId !== profilPublicRequeteId) return;
     console.error("Erreur d'ouverture du profil public :", erreur);
@@ -12968,6 +12990,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
       <div class="esivo-profil-loading">Impossible de charger ce profil pour le moment.</div>
     `;
     dialogue.querySelector(".esivo-profil-close")?.focus();
+    annoncerProfilPublic("Impossible de charger ce profil pour le moment.");
   }
 }
 
