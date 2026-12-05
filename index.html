@@ -10508,6 +10508,16 @@ async function enregistrerModificationMatchAdmin(id, equipe) {
       throw new Error("La modification du champ « " + champIncoherent + " » n'a pas été confirmée par Firestore.");
     }
 
+    let messageNotification = "";
+    if (donneesEnregistrees.resultatEnregistre === true) {
+      try {
+        await synchroniserNotificationResultat(id);
+      } catch (erreurNotification) {
+        console.error("Synchronisation de la notification après modification du match :", erreurNotification);
+        messageNotification = " Le match est à jour, mais la notification de résultat n'a pas pu être actualisée.";
+      }
+    }
+
     let messagePronostics = "";
     if (typeof window.synchroniserPronosticMatchModifie === "function") {
       try {
@@ -10527,7 +10537,7 @@ async function enregistrerModificationMatchAdmin(id, equipe) {
     await chargerListeCalendrierAdmin(equipe);
     await initialiserDashboardAdmin();
 
-    message.textContent = "Modification enregistrée et vérifiée : date, horaire, terrain et informations du match sont à jour." + messagePronostics;
+    message.textContent = "Modification enregistrée et vérifiée : date, horaire, terrain et informations du match sont à jour." + messagePronostics + messageNotification;
 
     const titre = document.querySelector("#adminCalendrierFormulaire h4");
     if (titre) titre.textContent = "Ajouter un match — " + equipe;
@@ -10624,7 +10634,17 @@ const equipes = Array.from(lignes)
       throw new Error("La liste des équipes participantes n'a pas été confirmée par Firestore.");
     }
 
-    message.textContent = "Modification du plateau enregistrée et vérifiée.";
+    let messageNotification = "";
+    if (plateauEnregistre.resultatEnregistre === true) {
+      try {
+        await synchroniserNotificationResultat(id);
+      } catch (erreurNotification) {
+        console.error("Synchronisation de la notification après modification du plateau :", erreurNotification);
+        messageNotification = " Le plateau est à jour, mais la notification de résultat n'a pas pu être actualisée.";
+      }
+    }
+
+    message.textContent = "Modification du plateau enregistrée et vérifiée." + messageNotification;
 
     const titre = document.querySelector("#adminCalendrierFormulaire h4");
     if (titre) titre.textContent = "Ajouter un plateau — " + equipe;
