@@ -75,12 +75,12 @@ async function ouvrirProfilMembre(uid) {
       .map(valeur => Number(valeur))
       .filter(Number.isFinite);
     const pronosticsJoues = valeursPronostics.length;
-    const issuesTrouvees = valeursPronostics.filter(points => points > 0).length;
+    const pronosticsRecompenses = valeursPronostics.filter(points => points > 0).length;
 
     const nombreCommentaires = commentairesSnap.size;
     const totalPoints = pointsDoc.exists ? Number(pointsDoc.data().total || 0) : 0;
-    const tauxReussite = pronosticsJoues
-      ? Math.round((issuesTrouvees / pronosticsJoues) * 100)
+    const tauxRecompense = pronosticsJoues
+      ? Math.round((pronosticsRecompenses / pronosticsJoues) * 100)
       : 0;
     const classementMembres = classementGlobalSnap.docs
       .map(doc => ({ uid:doc.id, ...doc.data() }))
@@ -93,8 +93,8 @@ async function ouvrirProfilMembre(uid) {
     if (pronosticsJoues >= 10) {
       distinctions.push({icone:"🎯",titre:"Pronostiqueur régulier",detail:pronosticsJoues+" rencontres comptabilisées"});
     }
-    if (pronosticsJoues >= 5 && tauxReussite >= 60) {
-      distinctions.push({icone:"⭐",titre:"Bonne intuition",detail:tauxReussite+" % d'issues correctement trouvées"});
+    if (pronosticsJoues >= 5 && tauxRecompense >= 60) {
+      distinctions.push({icone:"⭐",titre:"Récompenses fréquentes",detail:tauxRecompense+" % des rencontres ont rapporté des points"});
     }
     const distinctionsHTML = distinctions.length
       ? '<section class="esivo-profil-awards"><h3>DISTINCTIONS PRONOSTICS</h3><div class="esivo-profil-awards-list">' +
@@ -134,8 +134,8 @@ async function ouvrirProfilMembre(uid) {
         '<div class="esivo-profil-stats">' +
           '<div class="esivo-profil-stat"><span>Commentaires</span><strong>' + nombreCommentaires + '</strong><small>publications</small></div>' +
           '<div class="esivo-profil-stat"><span>Pronostics joués</span><strong>' + pronosticsJoues + '</strong><small>rencontres terminées</small></div>' +
-          '<div class="esivo-profil-stat"><span>Issues trouvées</span><strong>' + issuesTrouvees + '</strong><small>bons résultats</small></div>' +
-          '<div class="esivo-profil-stat"><span>Réussite</span><strong>' + tauxReussite + '%</strong><small>sur les pronostics joués</small></div>' +
+          '<div class="esivo-profil-stat"><span>Pronostics récompensés</span><strong>' + pronosticsRecompenses + '</strong><small>rencontres ayant rapporté des points</small></div>' +
+          '<div class="esivo-profil-stat"><span>Taux de récompense</span><strong>' + tauxRecompense + '%</strong><small>des pronostics comptabilisés</small></div>' +
           '<div class="esivo-profil-stat"><span>Points</span><strong>' + totalPoints + '</strong><small>classement ESIVO</small></div>' +
           '<div class="esivo-profil-stat"><span>Classement</span><strong>' + (rangMembre > 0 ? "#" + rangMembre : "—") + '</strong><small>rang général</small></div>' +
         '</div>' +
