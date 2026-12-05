@@ -11466,6 +11466,15 @@ if (type === "match") {
   }
 
   try {
+    const evenementAvantEnregistrement = await window.esivoDb.collection("matchs").doc(id).get();
+    if (!evenementAvantEnregistrement.exists) {
+      message.textContent = "Cette rencontre n'existe plus.";
+      return;
+    }
+    if (evenementAvantEnregistrement.data().nettoyageResultatEnAttente === true) {
+      message.textContent = "Un nettoyage précédent est encore en attente. Termine-le avant d'enregistrer un nouveau résultat.";
+      return;
+    }
     await window.esivoDb.collection("matchs").doc(id).update(donnees);
   } catch (erreur) {
     console.error("Erreur d'enregistrement du résultat :", erreur);
@@ -11565,6 +11574,8 @@ async function reprendreNettoyageResultatAdmin(id, type, actualiser = true) {
   const matchDoc = await matchRef.get();
   if (!matchDoc.exists) throw new Error("La rencontre n'existe plus.");
 
+  const message = document.getElementById("adminResultatsMessage");
+  try {
   const evenement = matchDoc.data();
   const typeEvenement = evenement.type === "plateau" ? "plateau" : "match";
   if (type && type !== typeEvenement) throw new Error("Le type de rencontre ne correspond pas.");
@@ -11599,8 +11610,13 @@ async function reprendreNettoyageResultatAdmin(id, type, actualiser = true) {
     const equipe = document.getElementById("adminResultatsEquipe")?.value;
     await chargerCalendriersFirebase();
     await chargerEvenementsResultatsAdmin(equipe);
-    const message = document.getElementById("adminResultatsMessage");
     if (message) message.textContent = "Le nettoyage du résultat est terminé.";
+  }
+  } catch (erreur) {
+    if (actualiser && message) {
+      message.textContent = "Le nettoyage n'a pas pu être terminé. Le marqueur de reprise est conservé : " + (erreur.message || "erreur inconnue");
+    }
+    throw erreur;
   }
 }
 
