@@ -11282,6 +11282,35 @@ if (type === "match") {
       message.textContent = "Les scores des tirs au but doivent être des nombres entiers positifs.";
       return;
     }
+
+    if (Number(scoreTABESIVO) === Number(scoreTABAdversaire)) {
+      message.textContent = "La séance de tirs au but doit désigner une équipe gagnante.";
+      return;
+    }
+  }
+
+  if (estMatchCoupe) {
+    let equipeGagnante = null;
+
+    if (forfait) {
+      equipeGagnante = forfaitEquipe === "esivo" ? "adversaire" : "esivo";
+    } else if (tirsAuBut) {
+      equipeGagnante = Number(scoreTABESIVO) > Number(scoreTABAdversaire)
+        ? "esivo"
+        : "adversaire";
+    } else if (Number(butsESIVO) !== Number(butsAdversaire)) {
+      equipeGagnante = Number(butsESIVO) > Number(butsAdversaire)
+        ? "esivo"
+        : "adversaire";
+    } else {
+      message.textContent = "Un match de coupe à égalité doit être départagé aux tirs au but.";
+      return;
+    }
+
+    if (qualifieEquipe !== equipeGagnante) {
+      message.textContent = "L’équipe qualifiée doit correspondre au vainqueur du match.";
+      return;
+    }
   }
 
   donnees = {
