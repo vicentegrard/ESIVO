@@ -11397,6 +11397,18 @@ async function supprimerResultatAdmin(id, type) {
     if (type === "match") {
       donnees.butsESIVO = null;
       donnees.butsAdversaire = null;
+      donnees.forfait = false;
+      donnees.forfaitEquipe = null;
+      donnees.tirsAuBut = false;
+      donnees.scoreTABESIVO = null;
+      donnees.scoreTABAdversaire = null;
+      donnees.qualifieEquipe = null;
+      donnees.buteurs = "";
+      donnees.titulaires = "";
+      donnees.remplacants = "";
+      donnees.changements = "";
+      donnees.cartons = "";
+      donnees.commentaire = "";
     } else {
       donnees.bilanESIVO = null;
     }
