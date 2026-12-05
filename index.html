@@ -9785,16 +9785,19 @@ function filtrerLogosAdmin() {
     logo.toLowerCase().includes(recherche)
   );
 
-  selection.innerHTML = logosFiltres.map(logo => `
-    <option value="${logo}">${logo}</option>
-  `).join("");
+  selection.innerHTML = `
+    <option value="">Aucun logo sélectionné</option>
+    ${logosFiltres.map(logo => `
+      <option value="${logo}">${logo}</option>
+    `).join("")}
+  `;
 
   if (logosFiltres.includes(valeurActuelle)) {
     selection.value = valeurActuelle;
   }
 
   document.getElementById("adminMatchLogoApercu").src =
-    "logos/" + selection.value;
+    selection.value ? "logos/" + selection.value : "logos/esivo.png";
 }
   
 function afficherFormulaireCalendrier(equipe) {
@@ -9957,6 +9960,7 @@ if (estPlateau) {
 >
 
   <select id="adminMatchLogo">
+    <option value="">Aucun logo sélectionné</option>
     ${logosDisponibles.map(logo => `
       <option value="${logo}">${logo}</option>
     `).join("")}
@@ -9987,10 +9991,14 @@ if (estPlateau) {
   const apercuLogo = document.getElementById("adminMatchLogoApercu");
 
   selectionLogo.addEventListener("change", () => {
-  apercuLogo.src = "logos/" + selectionLogo.value;
+  apercuLogo.src = selectionLogo.value
+    ? "logos/" + selectionLogo.value
+    : "logos/esivo.png";
 });
 
-  apercuLogo.src = "logos/" + selectionLogo.value;
+  apercuLogo.src = selectionLogo.value
+    ? "logos/" + selectionLogo.value
+    : "logos/esivo.png";
 
 }
   function afficherFormulaireChallengeU13() {
