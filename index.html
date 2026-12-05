@@ -12969,6 +12969,20 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
   }
 }
 
+// Remplace les photos de profil qui ne peuvent pas être chargées par un avatar neutre.
+document.addEventListener("error", event => {
+  const image = event.target;
+  if (!(image instanceof HTMLImageElement) || !image.matches(".communaute-member-photo, .esivo-profil-avatar")) return;
+
+  if (image.dataset.esivoFallbackApplied === "true") {
+    image.style.visibility = "hidden";
+    return;
+  }
+
+  image.dataset.esivoFallbackApplied = "true";
+  image.src = "https://ui-avatars.com/api/?name=ESIVO&background=292930&color=fff&size=256";
+}, true);
+
 document.addEventListener("click", event => {
   const declencheurCommentaire = event.target.closest(".esivo-profil-trigger[data-profil-uid]");
   const carteMembre = event.target.closest(".communaute-member[data-profil-uid]");
