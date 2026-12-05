@@ -11447,6 +11447,24 @@ async function supprimerResultatAdmin(id, type) {
       .doc(id)
       .update(donnees);
 
+    // Supprimer uniquement la notification automatique liée à ce résultat.
+    const notificationRef = window.esivoDb
+      .collection("notifications")
+      .doc("resultat_" + id);
+    const notificationDoc = await notificationRef.get();
+
+    if (notificationDoc.exists) {
+      const notification = notificationDoc.data();
+
+      if (
+        (notification.typeAutomatique === "resultat" ||
+          notification.typeAutomatique === "resultat_plateau") &&
+        notification.matchId === id
+      ) {
+        await notificationRef.delete();
+      }
+    }
+
     const equipe = document.getElementById("adminResultatsEquipe").value;
 
     await chargerCalendriersFirebase();
