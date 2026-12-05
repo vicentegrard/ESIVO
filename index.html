@@ -10862,13 +10862,21 @@ async function chargerEvenementsResultatsAdmin(equipe) {
                 <span class="admin-resultat-type">${equipe === "U13" ? "CHALLENGE U13" : "PLATEAU"}</span>
                 <h4>${date}</h4>
               </div>
-              <span class="admin-resultat-status ${enregistre ? "is-saved" : "is-pending"}">
-                ${enregistre ? "Résultat enregistré" : "À renseigner"}
+              <span class="admin-resultat-status ${evenement.nettoyageResultatEnAttente ? "is-pending" : enregistre ? "is-saved" : "is-pending"}">
+                ${evenement.nettoyageResultatEnAttente ? "Nettoyage à terminer" : enregistre ? "Résultat enregistré" : "À renseigner"}
               </span>
             </div>
 
             <p class="admin-resultat-meta"><strong>Organisateur :</strong> ${evenement.organisateur || "Non renseigné"}</p>
             <p class="admin-resultat-meta"><strong>Lieu :</strong> ${evenement.lieu || "Non renseigné"} ${esivoAfficherVille(evenement.ville || "")}</p>
+            ${evenement.nettoyageResultatEnAttente ? `
+              <div class="admin-resultat-actions">
+                <button type="button" class="admin-btn-danger"
+                  onclick="reprendreNettoyageResultatAdmin('${evenement.id}', 'plateau')">
+                  Réessayer le nettoyage
+                </button>
+              </div>
+            ` : ""}
 
             ${enregistre && complet ? `
               <div class="admin-resultat-display" id="resultat-affichage-${evenement.id}">
