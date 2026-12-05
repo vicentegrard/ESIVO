@@ -12922,7 +12922,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
   overlay.setAttribute("aria-hidden", "false");
   annoncerProfilPublic("Chargement du profil...");
   contenu.innerHTML = `
-    <div class="esivo-profil-loading" aria-live="polite">Chargement du profil...</div>
+    <div class="esivo-profil-loading">Chargement du profil...</div>
   `;
   dialogue.querySelector(".esivo-profil-close").focus();
 
@@ -12964,7 +12964,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
       : "Date indisponible";
 
     contenu.innerHTML = `
-        <header class="esivo-profil-header">
+      <header class="esivo-profil-header">
         <img class="esivo-profil-avatar" src="${echapperHTMLAnnuaire(photo)}" alt="">
         <div class="esivo-profil-heading">
           <span class="esivo-profil-kicker">PROFIL PUBLIC ESIVO</span>
@@ -12986,7 +12986,7 @@ async function ouvrirProfilPublic(uid, declencheur = null) {
     if (requeteId !== profilPublicRequeteId) return;
     console.error("Erreur d'ouverture du profil public :", erreur);
     contenu.innerHTML = `
-        <div class="esivo-profil-loading">Impossible de charger ce profil pour le moment.</div>
+      <div class="esivo-profil-loading">Impossible de charger ce profil pour le moment.</div>
     `;
     dialogue.querySelector(".esivo-profil-close")?.focus();
     annoncerProfilPublic("Impossible de charger ce profil pour le moment.");
