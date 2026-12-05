@@ -11628,7 +11628,8 @@ async function reprendreNettoyageResultatAdmin(id, type, actualiser = true) {
     }
 
     await matchRef.update({
-      nettoyageResultatEnAttente: firebase.firestore.FieldValue.delete()
+      nettoyageResultatEnAttente: firebase.firestore.FieldValue.delete(),
+      notificationResultatEnAttente: firebase.firestore.FieldValue.delete()
     });
   } catch (erreur) {
     const message = document.getElementById("adminResultatsMessage");
