@@ -12868,7 +12868,8 @@ function assurerFenetreProfilPublic() {
   overlay.setAttribute("aria-hidden", "true");
   overlay.innerHTML = `
     <section class="esivo-profil-dialog" role="dialog" aria-modal="true" aria-label="Profil public ESIVO" tabindex="-1">
-        <div class="esivo-profil-content">
+      <button type="button" class="esivo-profil-close" aria-label="Fermer le profil">×</button>
+      <div class="esivo-profil-content">
         <div class="esivo-profil-loading">Chargement du profil...</div>
       </div>
       <div class="esivo-profil-annonce" role="status" aria-live="polite" aria-atomic="true"></div>
