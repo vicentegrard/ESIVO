@@ -18076,7 +18076,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A",logoClassem
 
  const formaterDateFicheClub=(val,heureFallback="")=>{
   const texte=String(val||"").trim();
-  const iso=texte.match(/^(\\d{4})-(\\d{2})-(\\d{2})(?:[ T](\\d{1,2})[:h](\\d{2}))?/i);
+  const iso=texte.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2})[:h](\d{2}))?/i);
   if(!iso)return texte+(heureFallback?" · "+String(heureFallback).replace("h",":"):"");
   const annee=Number(iso[1]),mois=Number(iso[2]),jour=Number(iso[3]);
   const jours=["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
