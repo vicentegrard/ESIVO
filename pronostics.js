@@ -441,7 +441,7 @@
     return pointsIssue+bonusExact+bonusQualification;
   };
 
-  async function calculerPointsResultats() {
+  async function calculerPointsResultats(matchIds = null) {
     const user=auth()?.currentUser;
     if(!user || user.uid!==window.ESIVO_ADMIN_UID) return alert("Accès réservé à l’administrateur.");
     const btn=document.getElementById("calculerPointsBtn");
@@ -452,7 +452,8 @@
       const termines=matchesSnap.docs.map(d=>({...d.data(),id:d.id}))
         .filter(m=>m.type==="match" && m.resultatEnregistre===true
           && Number.isInteger(m.butsESIVO) && Number.isInteger(m.butsAdversaire)
-          && (m.formatCompetition!=="coupe" || !!m.qualifieEquipe));
+          && (m.formatCompetition!=="coupe" || !!m.qualifieEquipe)
+          && (!Array.isArray(matchIds) || matchIds.includes(m.id)));
       let matchesTraites=0, participations=0;
       for(const match of termines) {
         const metaRef=db().collection("pronostics").doc(match.id);
@@ -511,8 +512,15 @@
     } catch(err) {
       console.error("Calcul des points",err);
       if(message) message.textContent="Calcul impossible : "+(err.code||err.message)+". Vérifie les règles Firestore.";
+      if(Array.isArray(matchIds)) throw err;
     } finally { if(btn) btn.disabled=false; }
   }
+
+  // Recalcule uniquement les points du match dont le résultat vient d'être enregistré.
+  window.recalculerPointsPronosticMatch = async function(matchId) {
+    if(!matchId) throw new Error("Identifiant de rencontre manquant.");
+    return calculerPointsResultats([matchId]);
+  };
 
   async function preparerRencontres() {
     const user=auth()?.currentUser;
