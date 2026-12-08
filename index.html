@@ -19291,10 +19291,10 @@ async function supprimerMonCompte() {
     const verificationIdentiteA = Date.now();
     const db = window.esivoDb;
 
-    async function supprimerReferences(references) {
-      for (let debut = 0; debut < references.length; debut += 400) {
+    async function supprimerReferences(references, tailleLot = 400) {
+      for (let debut = 0; debut < references.length; debut += tailleLot) {
         const lot = db.batch();
-        references.slice(debut, debut + 400).forEach(reference => {
+        references.slice(debut, debut + tailleLot).forEach(reference => {
           lot.delete(reference);
         });
         await lot.commit();
@@ -19316,7 +19316,9 @@ async function supprimerMonCompte() {
 
     for (const commentaire of mesCommentaires.docs) {
       const reactions = await commentaire.ref.collection("reactions").get();
-      await supprimerReferences(reactions.docs.map(doc => doc.ref));
+      // Petits lots : la règle de suppression vérifie aussi le propriétaire
+      // du commentaire parent pour chaque réaction.
+      await supprimerReferences(reactions.docs.map(doc => doc.ref), 10);
     }
     await supprimerReferences(mesCommentaires.docs.map(doc => doc.ref));
 
