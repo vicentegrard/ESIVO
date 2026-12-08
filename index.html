@@ -9085,8 +9085,8 @@ const derniersPlateaux = ["U7", "U9", "U11", "U13"]
       }
 
       statut = tabESIVO > tabAdversaire
-        ? { classe: "match-win", libelle: "QUALIFICATION AUX TIRS AU BUT" }
-        : { classe: "match-loss", libelle: "ÉLIMINATION AUX TIRS AU BUT" };
+        ? { classe: "match-win", libelle: "QUALIFICATION AUX Tirs aux buts" }
+        : { classe: "match-loss", libelle: "ÉLIMINATION AUX Tirs aux buts" };
 
     } else if (resultat.butsESIVO > resultat.butsAdversaire) {
       statut = { classe: "match-win", libelle: "VICTOIRE" };
@@ -9191,7 +9191,7 @@ const derniersPlateaux = ["U7", "U9", "U11", "U13"]
             <div class="mc-sheet-result-score">
               <strong>${butsDomicile} - ${butsExterieur}</strong>
               <span class="${statut.classe}">${statut.libelle}</span>
-              ${detailsTAB ? `<small>TIRS AU BUT : ${detailsTAB}</small>` : ""}
+              ${detailsTAB ? `<small>Tirs aux buts : ${detailsTAB}</small>` : ""}
             </div>
 
             <div class="mc-sheet-team">
@@ -9323,13 +9323,13 @@ if (resultat.forfait) {
 
   if (!scoresTAB) {
     statut = "match-draw";
-    libelle = "RÉSULTAT DES TIRS AU BUT INDISPONIBLE";
+    libelle = "RÉSULTAT DES Tirs aux buts INDISPONIBLE";
   } else if (tabESIVO > tabAdversaire) {
     statut = "match-win";
-    libelle = "QUALIFICATION AUX TIRS AU BUT";
+    libelle = "QUALIFICATION AUX Tirs aux buts";
   } else {
     statut = "match-loss";
-    libelle = "ÉLIMINATION AUX TIRS AU BUT";
+    libelle = "ÉLIMINATION AUX Tirs aux buts";
   }
 
   scoreTirsAuBut = esivoAfficherScoreTAB(resultat, domicile);
@@ -9374,7 +9374,7 @@ if (resultat.forfait) {
           <span>${resultat.competition} · ${esivoAfficherJournee(resultat.journee)}</span>
           <span>📍 ${resultat.lieu} · ${esivoAfficherVille(resultat.ville)}</span>
           ${scoreTirsAuBut
-            ? `<span>⚽ Tirs au but : ${scoreTirsAuBut}</span>`
+            ? `<span>⚽ Tirs aux buts : ${scoreTirsAuBut}</span>`
             : ""}
         </div>
       </div>
@@ -11079,22 +11079,22 @@ ${enregistre && (aUnScore || aUnForfait) ? `
         id="resultat-tab-${evenement.id}"
         ${evenement.tirsAuBut ? "checked" : ""}
         onchange="basculerOptionResultatAdmin('${evenement.id}', 'tab')">
-      Tirs au but
+      Tirs aux buts
     </label>
   </div>
 
   <div id="resultat-tab-scores-${evenement.id}"
     ${evenement.tirsAuBut ? "" : "hidden"}>
-    <h5>Score de la séance de tirs au but</h5>
+    <h5>Score de la séance de tirs aux buts</h5>
     <div class="admin-resultat-fields">
       <div class="form-group">
-        <label for="resultat-tab-esivo-${evenement.id}">Tirs au but ESIVO</label>
+        <label for="resultat-tab-esivo-${evenement.id}">Tirs aux buts ESIVO</label>
         <input type="number" min="0" step="1"
           id="resultat-tab-esivo-${evenement.id}"
           value="${evenement.scoreTABESIVO ?? ""}">
       </div>
       <div class="form-group">
-        <label for="resultat-tab-adverse-${evenement.id}">Tirs au but adversaire</label>
+        <label for="resultat-tab-adverse-${evenement.id}">Tirs aux buts adversaire</label>
         <input type="number" min="0" step="1"
           id="resultat-tab-adverse-${evenement.id}"
           value="${evenement.scoreTABAdversaire ?? ""}">
@@ -11265,8 +11265,8 @@ async function synchroniserNotificationResultat(id) {
     : match.tirsAuBut === true
       ? (
           match.scoreTABESIVO > match.scoreTABAdversaire
-            ? "Qualification aux tirs au but"
-            : "Élimination aux tirs au but"
+            ? "Qualification aux tirs aux buts"
+            : "Élimination aux tirs aux buts"
         )
       : match.butsESIVO > match.butsAdversaire
         ? "Victoire"
@@ -11343,7 +11343,7 @@ if (type === "match") {
   const commentaire = document.getElementById("resultat-commentaire-" + id).value;
 
   if (forfait && tirsAuBut) {
-    message.textContent = "Un forfait ne peut pas être associé à une séance de tirs au but.";
+    message.textContent = "Un forfait ne peut pas être associé à une séance de tirs aux buts.";
     return;
   }
 
@@ -11378,7 +11378,7 @@ if (type === "match") {
 
   if (tirsAuBut) {
     if (scoreTABESIVO === "" || scoreTABAdversaire === "") {
-      message.textContent = "Merci de renseigner les deux scores des tirs au but.";
+      message.textContent = "Merci de renseigner les deux scores des tirs aux buts.";
       return;
     }
 
@@ -11388,12 +11388,12 @@ if (type === "match") {
       Number(scoreTABESIVO) < 0 ||
       Number(scoreTABAdversaire) < 0
     ) {
-      message.textContent = "Les scores des tirs au but doivent être des nombres entiers positifs.";
+      message.textContent = "Les scores des tirs aux buts doivent être des nombres entiers positifs.";
       return;
     }
 
     if (Number(scoreTABESIVO) === Number(scoreTABAdversaire)) {
-      message.textContent = "La séance de tirs au but doit désigner une équipe gagnante.";
+      message.textContent = "La séance de tirs aux buts doit désigner une équipe gagnante.";
       return;
     }
   }
@@ -11412,7 +11412,7 @@ if (type === "match") {
         ? "esivo"
         : "adversaire";
     } else {
-      message.textContent = "Un match de coupe à égalité doit être départagé aux tirs au but.";
+      message.textContent = "Un match de coupe à égalité doit être départagé aux tirs aux buts.";
       return;
     }
 
@@ -14512,13 +14512,13 @@ const afficherStatut = resultat => {
     if (tabESIVO > tabAdversaire) {
       return {
         classe: "match-win",
-        libelle: "QUALIFICATION AUX TIRS AU BUT"
+        libelle: "QUALIFICATION AUX Tirs aux buts"
       };
     }
 
     return {
       classe: "match-loss",
-      libelle: "ÉLIMINATION AUX TIRS AU BUT"
+      libelle: "ÉLIMINATION AUX Tirs aux buts"
     };
   }
 
@@ -14667,7 +14667,7 @@ const ouvrirFicheResultat = async resultat => {
             <strong>${butsDomicile} - ${butsExterieur}</strong>
             <span class="${statut.classe}">${statut.libelle}</span>
             ${detailsTAB
-              ? `<small>TIRS AU BUT : ${detailsTAB}</small>`
+              ? `<small>Tirs aux buts : ${detailsTAB}</small>`
               : ""}
           </div>
 
@@ -14836,7 +14836,7 @@ const boutonFermer = overlay.querySelector(".mc-match-close");
           <span>📍 ${dernier.lieu} · ${esivoAfficherVille(dernier.ville)}</span>
           
 ${dernier.tirsAuBut
-  ? `<span>⚽ Tirs au but : ${
+  ? `<span>⚽ Tirs aux buts : ${
       typeof dernier.tirsAuBut === "string"
         ? dernier.tirsAuBut
         : domicile
@@ -18108,7 +18108,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A",logoClassem
   liste.push({j:Number(n),date:doc?.date||sourceResultat?.date||m.date,ordre:dateOrdreFR(doc?.date||sourceResultat?.date||m.date),heure:doc?.heure||sourceResultat?.heure||m.heure||"",adv:dom?m.ext:m.dom,logo:dom?m.logoExt:m.logoDom,logoClub:dom?m.logoDom:m.logoExt,score:a+" – "+b,etat,lib:estForfait?"FORFAIT":a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE",dom,competition:division,detail:"JOURNÉE "+n});
  }));
   const matchsCoupe=[
-    {equipe:"U18",club:"TROARN",dom:true,adv:"DIVES CABOURG",logo:"logos/dives-cabourg.png",logoClub:"logos/troarn.png",sd:1,se:1,competition:"COUPE DE NORMANDIE U18",detail:"TOUR 2",date:"Samedi 10 octobre 2026",ordre:20261010,heure:"15:00",detailResultat:"QUALIFICATION AUX TIRS AU BUT (5–4)",detailResultatEtat:"W"},
+    {equipe:"U18",club:"TROARN",dom:true,adv:"DIVES CABOURG",logo:"logos/dives-cabourg.png",logoClub:"logos/troarn.png",sd:1,se:1,competition:"COUPE DE NORMANDIE U18",detail:"TOUR 2",date:"Samedi 10 octobre 2026",ordre:20261010,heure:"15:00",detailResultat:"QUALIFICATION AUX Tirs aux buts (5–4)",detailResultatEtat:"W"},
     {equipe:"U18",club:"CASTELET-ST SYLVAIN",dom:true,adv:"MOYAUX B",logo:"logos/moyaux-b.png",logoClub:"logos/castelet-st-sylvain.png",sd:3,se:0,competition:"COUPE CRÉDIT AGRICOLE U18",detail:"TOUR 1",date:"Samedi 24 octobre 2026",ordre:20261024,heure:"15:30",detailResultat:"PÉNALITÉ"},
     {equipe:"U18",club:"MOYAUX B",dom:false,adv:"CASTELET-ST SYLVAIN",logo:"logos/castelet-st-sylvain.png",logoClub:"logos/moyaux-b.png",sd:3,se:0,competition:"COUPE CRÉDIT AGRICOLE U18",detail:"TOUR 1",date:"Samedi 24 octobre 2026",ordre:20261024,heure:"15:30",detailResultat:"PÉNALITÉ"},
     {equipe:"U18",club:"ASTDV B",dom:true,adv:"AVANT GARDE B",logo:"logos/avant-garde-c.png",logoClub:"logos/astdv-b.png",sd:4,se:6,competition:"COUPE CRÉDIT AGRICOLE U18",detail:"TOUR 1",date:"Samedi 10 octobre 2026",ordre:20261010,heure:"13:00"},
@@ -18120,7 +18120,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A",logoClassem
     {club:"INTER ODON",dom:false,adv:"AFTFC",logo:"logos/aftfc.png",logoClub:"logos/inter-odon.png",sd:1,se:4,competition:"COUPE CALVADOS",detail:"TOUR 2"},
     {club:"LE TRONQUAY",dom:false,adv:"SOURDEVAL",logo:"logos/sourdeval.png",logoClub:"logos/le-tronquay.png",sd:6,se:0,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
     {club:"MOUEN",dom:false,adv:"HONFLEUR B",logo:"logos/honfleur.png",logoClub:"logos/mouen.png",sd:0,se:2,competition:"COUPE CALVADOS",detail:"TOUR 2"},
-    {equipe:"Seniors C",club:"ESIVO C",dom:false,adv:"CAEN SUD OUEST C",logo:"logos/caen-sud-ouest.png",logoClub:"logos/esivo.png",sd:2,se:2,competition:"COUPE INTER SPORT",detail:"TOUR 1",date:"Dimanche 27 septembre 2026",ordre:20260927,heure:"13:00",detailResultat:"QUALIFICATION AUX TIRS AU BUT (4–2)",detailResultatEtat:"W"},
+    {equipe:"Seniors C",club:"ESIVO C",dom:false,adv:"CAEN SUD OUEST C",logo:"logos/caen-sud-ouest.png",logoClub:"logos/esivo.png",sd:2,se:2,competition:"COUPE INTER SPORT",detail:"TOUR 1",date:"Dimanche 27 septembre 2026",ordre:20260927,heure:"13:00",detailResultat:"QUALIFICATION AUX Tirs aux buts (4–2)",detailResultatEtat:"W"},
     {equipe:"Seniors B",club:"ES PORTAISE",dom:false,adv:"GRAINVILLE/ODON",logo:"logos/grainville-odon.png",logoClub:"logos/es-portaise.png",sd:3,se:4,competition:"COUPE DE NORMANDIE",detail:"TOUR 3"},
     {equipe:"Seniors B",club:"AJS COLL. OUISTREHAM",dom:true,adv:"COURSEULLES B",logo:"logos/courseulles.png",logoClub:"logos/ajs-ouistreham-c.png",sd:1,se:2,competition:"COUPE CALVADOS",detail:"TOUR 2"},
     {equipe:"Seniors B",club:"COURSEULLES B",dom:false,adv:"AJS COLL. OUISTREHAM",logo:"logos/ajs-ouistreham-c.png",logoClub:"logos/courseulles.png",sd:1,se:2,competition:"COUPE CALVADOS",detail:"TOUR 2"},
@@ -18140,15 +18140,15 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A",logoClassem
     {equipe:"Seniors Vétérans",club:"POTIGNY",dom:false,adv:"VIRE",logo:"logos/vire.png",logoClub:"logos/potigny.png",sd:3,se:0,forfait:true,equipeSanctionnee:"ext",competition:"COUPE DÉPARTEMENTALE VÉTÉRANS",detail:"JOURNÉE 3",date:"Dimanche 1er novembre 2026",ordre:20261101,heure:"10:00"},
     {equipe:"Seniors Féminines à 8",club:"MEZIDON",dom:true,adv:"VIRE",logo:"logos/vire.png",logoClub:"logos/mezidon.png",sd:2,se:3,competition:"COUPE DE NORMANDIE FÉMININE",detail:"TOUR 1",date:"Dimanche 1er novembre 2026",ordre:20261101,heure:"12:30"},
     {equipe:"Seniors Féminines à 8",club:"VIRE",dom:false,adv:"MEZIDON",logo:"logos/mezidon.png",logoClub:"logos/vire.png",sd:2,se:3,competition:"COUPE DE NORMANDIE FÉMININE",detail:"TOUR 1",date:"Dimanche 1er novembre 2026",ordre:20261101,heure:"12:30"},
-    {equipe:"Seniors Féminines à 8",club:"HONFLEUR",dom:true,adv:"CÔTE DES ÎLES",logo:"logos/cote-des-iles.png",logoClub:"logos/honfleur.png",sd:3,se:3,competition:"COUPE DE NORMANDIE FÉMININE",detail:"TOUR 1",date:"Dimanche 1er novembre 2026",ordre:20261101,heure:"12:30",detailResultat:"ÉLIMINATION AUX TIRS AU BUT (3–4)",detailResultatEtat:"L"},
-    {equipe:"Seniors Féminines à 8",club:"CÔTE DES ÎLES",dom:false,adv:"HONFLEUR",logo:"logos/honfleur.png",logoClub:"logos/cote-des-iles.png",sd:3,se:3,competition:"COUPE DE NORMANDIE FÉMININE",detail:"TOUR 1",date:"Dimanche 1er novembre 2026",ordre:20261101,heure:"12:30",detailResultat:"QUALIFICATION AUX TIRS AU BUT (3–4)",detailResultatEtat:"W"},
+    {equipe:"Seniors Féminines à 8",club:"HONFLEUR",dom:true,adv:"CÔTE DES ÎLES",logo:"logos/cote-des-iles.png",logoClub:"logos/honfleur.png",sd:3,se:3,competition:"COUPE DE NORMANDIE FÉMININE",detail:"TOUR 1",date:"Dimanche 1er novembre 2026",ordre:20261101,heure:"12:30",detailResultat:"ÉLIMINATION AUX Tirs aux buts (3–4)",detailResultatEtat:"L"},
+    {equipe:"Seniors Féminines à 8",club:"CÔTE DES ÎLES",dom:false,adv:"HONFLEUR",logo:"logos/honfleur.png",logoClub:"logos/cote-des-iles.png",sd:3,se:3,competition:"COUPE DE NORMANDIE FÉMININE",detail:"TOUR 1",date:"Dimanche 1er novembre 2026",ordre:20261101,heure:"12:30",detailResultat:"QUALIFICATION AUX Tirs aux buts (3–4)",detailResultatEtat:"W"},
     {equipe:"Seniors Féminines à 8",club:"CONDÉ EN NORMANDIE",dom:true,adv:"CAEN SUD OUEST",logo:"logos/caen-sud-ouest.png",logoClub:"logos/conde-normandie-b.png",sd:15,se:0,competition:"COUPE DE NORMANDIE FÉMININE",detail:"TOUR 1",date:"Dimanche 1er novembre 2026",ordre:20261101,heure:"11:00"},
     {equipe:"Seniors Féminines à 8",club:"CAEN SUD OUEST",dom:false,adv:"CONDÉ EN NORMANDIE",logo:"logos/conde-normandie-b.png",logoClub:"logos/caen-sud-ouest.png",sd:15,se:0,competition:"COUPE DE NORMANDIE FÉMININE",detail:"TOUR 1",date:"Dimanche 1er novembre 2026",ordre:20261101,heure:"11:00"},
     {equipe:"Seniors Féminines à 8",club:"CAHAGNES",dom:true,adv:"HOULGATE",logo:"logos/houlgate-feminine.png",logoClub:"logos/cahagnes.png",sd:0,se:3,competition:"COUPE FÉMININE SENIORS À 8",detail:"TOUR 1",date:"Dimanche 6 décembre 2026",ordre:20261206,heure:"11:00"},
     {equipe:"Seniors Féminines à 8",club:"HONFLEUR",dom:true,adv:"HASTINGS",logo:"logos/hastings.png",logoClub:"logos/honfleur.png",sd:3,se:0,forfait:true,equipeSanctionnee:"ext",competition:"COUPE FÉMININE SENIORS À 8",detail:"TOUR 1",date:"Dimanche 6 décembre 2026",ordre:20261206,heure:"12:30"},
     {equipe:"Seniors Féminines à 8",club:"HASTINGS",dom:false,adv:"HONFLEUR",logo:"logos/honfleur.png",logoClub:"logos/hastings.png",sd:3,se:0,forfait:true,equipeSanctionnee:"ext",competition:"COUPE FÉMININE SENIORS À 8",detail:"TOUR 1",date:"Dimanche 6 décembre 2026",ordre:20261206,heure:"12:30"},
-    {equipe:"Seniors Féminines à 8",club:"ST DESIR B",dom:true,adv:"ESIVO",logo:"logos/esivo.png",logoClub:"logos/st-desir-b.png",sd:0,se:0,competition:"COUPE FÉMININE SENIORS À 8",detail:"TOUR 1",date:"Dimanche 6 décembre 2026",ordre:20261206,heure:"12:30",detailResultat:"QUALIFICATION AUX TIRS AU BUT (6–5)",detailResultatEtat:"W"},
-    {equipe:"Seniors Féminines à 8",club:"ESIVO",dom:false,adv:"ST DESIR B",logo:"logos/st-desir-b.png",logoClub:"logos/esivo.png",sd:0,se:0,competition:"COUPE FÉMININE SENIORS À 8",detail:"TOUR 1",date:"Dimanche 6 décembre 2026",ordre:20261206,heure:"12:30",detailResultat:"ÉLIMINATION AUX TIRS AU BUT (6–5)",detailResultatEtat:"L"}
+    {equipe:"Seniors Féminines à 8",club:"ST DESIR B",dom:true,adv:"ESIVO",logo:"logos/esivo.png",logoClub:"logos/st-desir-b.png",sd:0,se:0,competition:"COUPE FÉMININE SENIORS À 8",detail:"TOUR 1",date:"Dimanche 6 décembre 2026",ordre:20261206,heure:"12:30",detailResultat:"QUALIFICATION AUX Tirs aux buts (6–5)",detailResultatEtat:"W"},
+    {equipe:"Seniors Féminines à 8",club:"ESIVO",dom:false,adv:"ST DESIR B",logo:"logos/st-desir-b.png",logoClub:"logos/esivo.png",sd:0,se:0,competition:"COUPE FÉMININE SENIORS À 8",detail:"TOUR 1",date:"Dimanche 6 décembre 2026",ordre:20261206,heure:"12:30",detailResultat:"ÉLIMINATION AUX Tirs aux buts (6–5)",detailResultatEtat:"L"}
   ];
  matchsCoupe.filter(m=>(m.equipe||"Seniors A")===equipe&&m.club===nomClub).forEach(m=>{const a=m.dom?m.sd:m.se,b=m.dom?m.se:m.sd;const estForfait=m.forfait===true;const clubSanctionne=estForfait&&String(m.equipeSanctionnee||"").toLowerCase()===(m.dom?"dom":"ext");const resultatTAB=["W","L"].includes(m.detailResultatEtat)?m.detailResultatEtat:null;const etat=estForfait?(clubSanctionne?"L":"W"):(resultatTAB|| (a>b?"W":a===b?"D":"L"));const lib=estForfait?"FORFAIT":a>b?"VICTOIRE":a===b?"NUL":"DÉFAITE";const doublon=liste.findIndex(x=>x.ordre===(m.ordre||20261115)&&normaliserNomClubClassement(x.adv)===normaliserNomClubClassement(m.adv));if(doublon>=0)liste.splice(doublon,1);liste.push({j:0,date:m.date||"Dimanche 15 novembre 2026",ordre:m.ordre||20261115,heure:m.heure||"14:30",adv:m.adv,logo:m.logo,logoClub:m.logoClub,score:a+" – "+b,etat,lib,dom:m.dom,competition:m.competition,detail:m.detail,detailResultat:m.detailResultat,detailResultatEtat:m.detailResultatEtat});});
  liste.sort((a,b)=>b.ordre-a.ordre||b.heure.localeCompare(a.heure)||b.j-a.j);
@@ -20089,10 +20089,10 @@ statut.textContent = estForfait
 const couleurStatut = estForfait
   ? (notification.forfaitEquipe === "esivo" ? "#F04444" : "#16C784")
   : notification.statutResultat === "Victoire" ||
-    notification.statutResultat === "Qualification aux tirs au but"
+    notification.statutResultat === "Qualification aux tirs aux buts"
       ? "#16C784"
       : notification.statutResultat === "Défaite" ||
-        notification.statutResultat === "Élimination aux tirs au but"
+        notification.statutResultat === "Élimination aux tirs aux buts"
         ? "#F04444"
         : "#E5BD37";
 
@@ -20119,7 +20119,7 @@ informations.append(statut, score);
 if (estTAB) {
   const detailTAB = document.createElement("span");
   detailTAB.textContent =
-    `Tirs au but : ${notification.scoreTABESIVO} – ${notification.scoreTABAdversaire}`;
+    `Tirs aux buts : ${notification.scoreTABESIVO} – ${notification.scoreTABAdversaire}`;
 
   detailTAB.style.cssText = `
     color:#ccc;
