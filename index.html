@@ -10273,6 +10273,67 @@ async function gererReportMatchAdmin(id, equipe) {
   }
 }
 
+// Nettoie les commentaires et leurs réactions avant la suppression définitive d'un événement.
+async function supprimerCommentairesEvenementAdmin(type, eventIds) {
+  const ids = [...new Set((eventIds || []).filter(Boolean))];
+  let batch = window.esivoDb.batch();
+  let operations = 0;
+
+  const ajouterSuppression = async reference => {
+    batch.delete(reference);
+    operations++;
+    if (operations >= 450) {
+      await batch.commit();
+      batch = window.esivoDb.batch();
+      operations = 0;
+    }
+  };
+
+  for (const eventId of ids) {
+    const commentaires = await window.esivoDb.collection("commentaires")
+      .where("eventId", "==", eventId)
+      .where("type", "==", type)
+      .get();
+
+    for (const commentaire of commentaires.docs) {
+      const reactions = await commentaire.ref.collection("reactions").get();
+      for (const reaction of reactions.docs) {
+        await ajouterSuppression(reaction.ref);
+      }
+      await ajouterSuppression(commentaire.ref);
+    }
+  }
+
+  if (operations > 0) await batch.commit();
+}
+
+// Migre les commentaires de l'ancienne clé descriptive vers l'identifiant stable du document.
+// Les réactions restent dans la sous-collection du commentaire et ne sont donc pas perdues.
+async function migrerCommentairesEvenementAdmin(type, ancienEventId, nouvelEventId) {
+  if (!ancienEventId || !nouvelEventId || ancienEventId === nouvelEventId) return;
+
+  const commentaires = await window.esivoDb.collection("commentaires")
+    .where("eventId", "==", ancienEventId)
+    .where("type", "==", type)
+    .get();
+
+  let batch = window.esivoDb.batch();
+  let operations = 0;
+
+  for (const commentaire of commentaires.docs) {
+    batch.update(commentaire.ref, { eventId: nouvelEventId });
+    operations++;
+    if (operations >= 450) {
+      await batch.commit();
+      batch = window.esivoDb.batch();
+      operations = 0;
+    }
+  }
+
+  if (operations > 0) await batch.commit();
+}
+
+
 async function supprimerRencontreAdmin(id, equipe) {
   if (!id || !equipe) return;
 
@@ -10361,7 +10422,42 @@ if (evenement.resultatEnregistre === true) {
     // Supprimer le document de métadonnées après ses participants.
     await pronosticsRef.delete();
 
-    // Le match n'est supprimé qu'une fois le nettoyage des pronostics terminé.
+    // Nettoyer aussi les discussions liées aux identifiants stables et historiques.
+    const ancienEventIdMatch = genererIdEvenement("match", [
+      evenement.equipe || equipe,
+      evenement.date,
+      evenement.heure,
+      evenement.competition,
+      evenement.journee,
+      evenement.domicile,
+      evenement.adversaire,
+      evenement.logo,
+      evenement.lieu,
+      evenement.ville,
+      evenement.statutMatch || ""
+    ]);
+    const ancienEventIdResultat = genererIdEvenement("resultat", [
+      evenement.date,
+      evenement.heure,
+      evenement.competition,
+      evenement.journee,
+      evenement.domicile,
+      evenement.adversaire,
+      evenement.lieu,
+      evenement.ville,
+      evenement.equipe || equipe
+    ]);
+
+    await supprimerCommentairesEvenementAdmin("match", [
+      "match_" + id,
+      ancienEventIdMatch
+    ]);
+    await supprimerCommentairesEvenementAdmin("resultat", [
+      "resultat_" + id,
+      ancienEventIdResultat
+    ]);
+
+    // Le match n'est supprimé qu'une fois tous les nettoyages terminés.
     await documentRef.delete();
 
     await chargerListeCalendrierAdmin(equipe);
@@ -10550,6 +10646,48 @@ async function enregistrerModificationMatchAdmin(id, equipe) {
 
   try {
     const referenceMatch = window.esivoDb.collection("matchs").doc(id);
+    const documentAvantModification = await referenceMatch.get();
+    if (!documentAvantModification.exists) {
+      throw new Error("Cette rencontre n'existe plus.");
+    }
+    const matchAvantModification = documentAvantModification.data();
+    const ancienEventIdCommentaires = genererIdEvenement("match", [
+      matchAvantModification.equipe || equipe,
+      matchAvantModification.date,
+      matchAvantModification.heure,
+      matchAvantModification.competition,
+      matchAvantModification.journee,
+      matchAvantModification.domicile,
+      matchAvantModification.adversaire,
+      matchAvantModification.logo,
+      matchAvantModification.lieu,
+      matchAvantModification.ville,
+      matchAvantModification.statutMatch || ""
+    ]);
+    const ancienEventIdResultatCommentaires = genererIdEvenement("resultat", [
+      matchAvantModification.date,
+      matchAvantModification.heure,
+      matchAvantModification.competition,
+      matchAvantModification.journee,
+      matchAvantModification.domicile,
+      matchAvantModification.adversaire,
+      matchAvantModification.lieu,
+      matchAvantModification.ville,
+      matchAvantModification.equipe || equipe
+    ]);
+
+    // Préserver les discussions du calendrier et du résultat avant de modifier leurs anciennes clés.
+    await migrerCommentairesEvenementAdmin(
+      "match",
+      ancienEventIdCommentaires,
+      "match_" + id
+    );
+    await migrerCommentairesEvenementAdmin(
+      "resultat",
+      ancienEventIdResultatCommentaires,
+      "resultat_" + id
+    );
+
     await referenceMatch.set({
       ...match,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -10667,6 +10805,30 @@ const equipes = Array.from(lignes)
 
   try {
     const referencePlateau = window.esivoDb.collection("matchs").doc(id);
+    const plateauAvantModificationDoc = await referencePlateau.get();
+    if (!plateauAvantModificationDoc.exists) {
+      throw new Error("Ce plateau n'existe plus.");
+    }
+    const plateauAvantModification = plateauAvantModificationDoc.data();
+    const ancienEventIdResultatPlateau = genererIdEvenement("resultat", [
+      plateauAvantModification.date,
+      plateauAvantModification.heure,
+      plateauAvantModification.competition,
+      plateauAvantModification.journee,
+      plateauAvantModification.domicile,
+      plateauAvantModification.adversaire,
+      plateauAvantModification.lieu,
+      plateauAvantModification.ville,
+      plateauAvantModification.equipe || equipe
+    ]);
+
+    // Conserver la discussion du résultat si les informations du plateau changent.
+    await migrerCommentairesEvenementAdmin(
+      "resultat",
+      ancienEventIdResultatPlateau,
+      "resultat_" + id
+    );
+
     await referencePlateau.set({
       ...plateau,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
