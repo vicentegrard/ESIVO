@@ -10664,12 +10664,28 @@ async function enregistrerModificationMatchAdmin(id, equipe) {
       matchAvantModification.ville,
       matchAvantModification.statutMatch || ""
     ]);
+    const ancienEventIdResultatCommentaires = genererIdEvenement("resultat", [
+      matchAvantModification.date,
+      matchAvantModification.heure,
+      matchAvantModification.competition,
+      matchAvantModification.journee,
+      matchAvantModification.domicile,
+      matchAvantModification.adversaire,
+      matchAvantModification.lieu,
+      matchAvantModification.ville,
+      matchAvantModification.equipe || equipe
+    ]);
 
-    // Préserver la discussion avant de modifier les champs qui composaient son ancienne clé.
+    // Préserver les discussions du calendrier et du résultat avant de modifier leurs anciennes clés.
     await migrerCommentairesEvenementAdmin(
       "match",
       ancienEventIdCommentaires,
       "match_" + id
+    );
+    await migrerCommentairesEvenementAdmin(
+      "resultat",
+      ancienEventIdResultatCommentaires,
+      "resultat_" + id
     );
 
     await referenceMatch.set({
@@ -10789,6 +10805,30 @@ const equipes = Array.from(lignes)
 
   try {
     const referencePlateau = window.esivoDb.collection("matchs").doc(id);
+    const plateauAvantModificationDoc = await referencePlateau.get();
+    if (!plateauAvantModificationDoc.exists) {
+      throw new Error("Ce plateau n'existe plus.");
+    }
+    const plateauAvantModification = plateauAvantModificationDoc.data();
+    const ancienEventIdResultatPlateau = genererIdEvenement("resultat", [
+      plateauAvantModification.date,
+      plateauAvantModification.heure,
+      plateauAvantModification.competition,
+      plateauAvantModification.journee,
+      plateauAvantModification.domicile,
+      plateauAvantModification.adversaire,
+      plateauAvantModification.lieu,
+      plateauAvantModification.ville,
+      plateauAvantModification.equipe || equipe
+    ]);
+
+    // Conserver la discussion du résultat si les informations du plateau changent.
+    await migrerCommentairesEvenementAdmin(
+      "resultat",
+      ancienEventIdResultatPlateau,
+      "resultat_" + id
+    );
+
     await referencePlateau.set({
       ...plateau,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
