@@ -11681,6 +11681,15 @@ if (type === "match") {
     avertissements.push("La notification n'a pas pu être actualisée. Une reprise est proposée sur la fiche si le marqueur a pu être enregistré.");
   }
 
+  if (type === "match" && typeof window.recalculerPointsPronosticMatch === "function") {
+    try {
+      await window.recalculerPointsPronosticMatch(id);
+    } catch (erreurPoints) {
+      console.error("Recalcul automatique des points de pronostics :", erreurPoints);
+      avertissements.push("Le résultat est enregistré, mais les points des pronostics n'ont pas pu être recalculés. Relance le calcul depuis la rubrique Pronostics.");
+    }
+  }
+
   const equipe = document.getElementById("adminResultatsEquipe")?.value;
   try {
     await chargerEvenementsResultatsAdmin(equipe);
