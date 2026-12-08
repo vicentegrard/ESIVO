@@ -20338,7 +20338,7 @@ function afficherNotifications() {
 
   if (!liste || badges.length === 0) return;
 
-  const lues = recupererNotificationsLues();
+  let lues = recupererNotificationsLues();
 
   const notifications = [
   ...notificationsESIVO,
@@ -20365,6 +20365,16 @@ function afficherNotifications() {
     0;
   return dateB - dateA;
 });
+
+  // Nettoyer les anciens identifiants : notifications supprimées,
+  // dépubliées ou remplacées par une nouvelle version de résultat.
+  const idsDisponibles = new Set(notifications.map(notification => notification.id));
+  const luesConservees = lues.filter(id => idsDisponibles.has(id));
+
+  if (luesConservees.length !== lues.length) {
+    enregistrerNotificationsLues(luesConservees);
+    lues = luesConservees;
+  }
 
   const nonLues = notifications.filter(notification =>
     !lues.includes(notification.id)
