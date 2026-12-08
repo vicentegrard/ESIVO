@@ -19288,6 +19288,7 @@ async function supprimerMonCompte() {
     }
 
     const uid = utilisateur.uid;
+    const verificationIdentiteA = Date.now();
     const db = window.esivoDb;
 
     async function supprimerReferences(references) {
@@ -19352,7 +19353,27 @@ async function supprimerMonCompte() {
     }
 
     // 5. Supprimer le compte Firebase Auth seulement après le nettoyage Firestore.
-    message.textContent = "Suppression du compte de connexion...";
+    // Si le nettoyage a duré plusieurs minutes, renouveler la connexion récente.
+    message.textContent = "Finalisation de la suppression du compte...";
+    if (Date.now() - verificationIdentiteA > 3 * 60 * 1000) {
+      if (fournisseurs.includes("google.com")) {
+        await utilisateur.reauthenticateWithPopup(
+          new firebase.auth.GoogleAuthProvider()
+        );
+      } else if (fournisseurs.includes("password")) {
+        const motDePasseFinal = window.prompt(
+          "Pour terminer la suppression, confirme à nouveau ton mot de passe ESIVO."
+        );
+        if (motDePasseFinal === null || motDePasseFinal === "") {
+          throw new Error("Vérification annulée. Ton compte de connexion est conservé.");
+        }
+        const identifiantsFinaux = firebase.auth.EmailAuthProvider.credential(
+          utilisateur.email,
+          motDePasseFinal
+        );
+        await utilisateur.reauthenticateWithCredential(identifiantsFinaux);
+      }
+    }
     await utilisateur.delete();
 
     alert("Ton compte ESIVO et tes données personnelles ont été supprimés.");
