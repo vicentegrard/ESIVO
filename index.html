@@ -12916,6 +12916,23 @@ if (badge) {
             Se déconnecter
           </button>
 
+          <div style="margin-top:28px; padding-top:20px; border-top:1px solid #383943; text-align:left;">
+            <h3 style="margin:0 0 8px; color:#E5BD37; font-size:15px;">Suppression du compte</h3>
+            <p style="color:#aaa; font-size:13px; line-height:1.6; margin:0 0 12px;">
+              Cette action est définitive. Ton profil, tes commentaires, tes réactions et tes pronostics seront supprimés.
+              Les résultats des rencontres et les notifications du club seront conservés.
+            </p>
+            <button
+              type="button"
+              id="supprimerCompteBouton"
+              style="width:100%; min-height:46px; padding:10px 14px; background:#292B32; color:#FF7777; border:1px solid #AA1A24; border-radius:8px; font-family:'Champions',Arial,sans-serif; font-weight:700; cursor:pointer;"
+              onclick="supprimerMonCompte()"
+            >
+              Supprimer définitivement mon compte
+            </button>
+            <p id="suppressionCompteMessage" role="status" aria-live="polite" style="color:#E5BD37; font-size:13px; line-height:1.5; margin:10px 0 0;"></p>
+          </div>
+
         </div>
             `;
     } else {
@@ -19213,6 +19230,164 @@ async function deconnecterAdmin() {
   async function deconnecterCompte() {
   await window.esivoAuth.signOut();
   showPage("Mon compte");
+}
+
+  
+// Suppression complète des données personnelles du membre, sans toucher
+// aux rencontres, résultats, notifications ni aux données des autres membres.
+async function supprimerMonCompte() {
+  const utilisateur = window.esivoAuth.currentUser;
+  const bouton = document.getElementById("supprimerCompteBouton");
+  const message = document.getElementById("suppressionCompteMessage");
+
+  if (!utilisateur || !bouton || !message) return;
+
+  if (!window.confirm(
+    "Attention : la suppression de ton compte ESIVO est définitive.\n\n" +
+    "Ton profil, tes commentaires, tes réactions et tes pronostics seront supprimés. " +
+    "Les résultats et notifications du club seront conservés.\n\n" +
+    "Veux-tu continuer ?"
+  )) return;
+
+  const confirmation = window.prompt(
+    "Pour confirmer définitivement la suppression, écris exactement : SUPPRIMER"
+  );
+  if (confirmation !== "SUPPRIMER") {
+    message.textContent = "Suppression annulée.";
+    return;
+  }
+
+  bouton.disabled = true;
+  bouton.style.opacity = "0.6";
+  message.textContent = "Vérification de ton identité...";
+
+  try {
+    // Firebase exige une authentification récente avant la suppression du compte.
+    const fournisseurs = (utilisateur.providerData || []).map(p => p.providerId);
+    if (fournisseurs.includes("google.com")) {
+      await utilisateur.reauthenticateWithPopup(
+        new firebase.auth.GoogleAuthProvider()
+      );
+    } else if (fournisseurs.includes("password")) {
+      const motDePasse = window.prompt(
+        "Pour vérifier ton identité, saisis ton mot de passe ESIVO."
+      );
+      if (motDePasse === null || motDePasse === "") {
+        throw new Error("Vérification annulée. Aucune donnée n'a été supprimée.");
+      }
+      const identifiants = firebase.auth.EmailAuthProvider.credential(
+        utilisateur.email,
+        motDePasse
+      );
+      await utilisateur.reauthenticateWithCredential(identifiants);
+    } else {
+      throw new Error(
+        "Ton mode de connexion ne permet pas cette vérification automatique. " +
+        "Reconnecte-toi avec ton fournisseur habituel, puis réessaie."
+      );
+    }
+
+    const uid = utilisateur.uid;
+    const verificationIdentiteA = Date.now();
+    const db = window.esivoDb;
+
+    async function supprimerReferences(references, tailleLot = 400) {
+      for (let debut = 0; debut < references.length; debut += tailleLot) {
+        const lot = db.batch();
+        references.slice(debut, debut + tailleLot).forEach(reference => {
+          lot.delete(reference);
+        });
+        await lot.commit();
+      }
+    }
+
+    // 1. Retirer toutes les réactions déposées par ce membre.
+    message.textContent = "Suppression de tes réactions...";
+    const mesReactions = await db.collectionGroup("reactions")
+      .where("uid", "==", uid)
+      .get();
+    await supprimerReferences(mesReactions.docs.map(doc => doc.ref));
+
+    // 2. Supprimer ses commentaires, après avoir supprimé leurs réactions.
+    message.textContent = "Suppression de tes commentaires...";
+    const mesCommentaires = await db.collection("commentaires")
+      .where("uid", "==", uid)
+      .get();
+
+    for (const commentaire of mesCommentaires.docs) {
+      const reactions = await commentaire.ref.collection("reactions").get();
+      // Petits lots : la règle de suppression vérifie aussi le propriétaire
+      // du commentaire parent pour chaque réaction.
+      await supprimerReferences(reactions.docs.map(doc => doc.ref), 10);
+    }
+    await supprimerReferences(mesCommentaires.docs.map(doc => doc.ref));
+
+    // 3. Supprimer uniquement ses pronostics dans chaque rencontre.
+    // Les documents parents "pronostics/{matchId}" restent intacts.
+    message.textContent = "Suppression de tes pronostics...";
+    const fichesPronostics = await db.collection("pronostics").get();
+    const mesParticipations = [];
+
+    for (const fiche of fichesPronostics.docs) {
+      const participation = await fiche.ref.collection("participants").doc(uid).get();
+      if (participation.exists) mesParticipations.push(participation.ref);
+    }
+    await supprimerReferences(mesParticipations);
+
+    // 4. Supprimer ses documents personnels et ses données de classement.
+    message.textContent = "Suppression de ton profil et de tes données...";
+    const cheminsPersonnels = [
+      ["pronostics_points", uid],
+      ["pronostics_classement", uid],
+      ["demandes_statut_membres", uid],
+      ["profils_publics", uid],
+      ["annuaire_public", uid],
+      ["membres", uid]
+    ];
+
+    for (const [collection, identifiant] of cheminsPersonnels) {
+      await db.collection(collection).doc(identifiant).delete()
+        .catch(erreur => {
+          // Un document absent est sans conséquence ; toute autre erreur
+          // doit interrompre le processus avant la suppression Auth.
+          if (erreur.code !== "not-found") throw erreur;
+        });
+    }
+
+    // 5. Supprimer le compte Firebase Auth seulement après le nettoyage Firestore.
+    // Si le nettoyage a duré plusieurs minutes, renouveler la connexion récente.
+    message.textContent = "Finalisation de la suppression du compte...";
+    if (Date.now() - verificationIdentiteA > 3 * 60 * 1000) {
+      if (fournisseurs.includes("google.com")) {
+        await utilisateur.reauthenticateWithPopup(
+          new firebase.auth.GoogleAuthProvider()
+        );
+      } else if (fournisseurs.includes("password")) {
+        const motDePasseFinal = window.prompt(
+          "Pour terminer la suppression, confirme à nouveau ton mot de passe ESIVO."
+        );
+        if (motDePasseFinal === null || motDePasseFinal === "") {
+          throw new Error("Vérification annulée. Ton compte de connexion est conservé.");
+        }
+        const identifiantsFinaux = firebase.auth.EmailAuthProvider.credential(
+          utilisateur.email,
+          motDePasseFinal
+        );
+        await utilisateur.reauthenticateWithCredential(identifiantsFinaux);
+      }
+    }
+    await utilisateur.delete();
+
+    alert("Ton compte ESIVO et tes données personnelles ont été supprimés.");
+    showPage("Mon compte");
+
+  } catch (erreur) {
+    console.error("Erreur lors de la suppression du compte :", erreur);
+    message.textContent = erreur.message ||
+      "La suppression n'a pas pu être terminée. Ton compte de connexion est conservé. Réessaie.";
+    bouton.disabled = false;
+    bouton.style.opacity = "1";
+  }
 }
 
   
