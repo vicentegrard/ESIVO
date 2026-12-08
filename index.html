@@ -17888,6 +17888,22 @@ async function chargerJourneeChampionnatAdmin() {
   }catch(e){console.error(e);liste.textContent="Impossible de charger les scores : "+e.message;}
 }
 
+
+// Retrouve uniquement les anciennes saisies représentant exactement la même
+// rencontre (même championnat, journée et paire de clubs, quel que soit l'ordre).
+async function trouverDoublonsRencontreChampionnatAdmin(equipe,journee,dom,ext,exclureId=null){
+  const cleClub=nom=>normaliserNomClubClassement(nom);
+  const paireCible=[cleClub(dom),cleClub(ext)].sort().join("|");
+  const snap=await window.esivoDb.collection("championnats_matchs")
+    .where("equipe","==",equipe).get();
+  return snap.docs.filter(doc=>{
+    if(doc.id===exclureId)return false;
+    const m=doc.data();
+    if(Number(m.journee)!==Number(journee)||!m.dom||!m.ext)return false;
+    return [cleClub(m.dom),cleClub(m.ext)].sort().join("|")===paireCible;
+  });
+}
+
 async function definirStatutMatchCalendrierAdmin(equipe,journee,index,statut){
   const msg=document.getElementById("adminMatchChampionnatMessage"),user=window.esivoAuth?.currentUser;
   if(!user||user.uid!==ADMIN_UID){if(msg)msg.textContent="Accès refusé.";return;}
@@ -17900,7 +17916,11 @@ async function definirStatutMatchCalendrierAdmin(equipe,journee,index,statut){
     if(statut==="reporte"){data.scoreDom=null;data.scoreExt=null;data.equipeSanctionnee=null;}
     else if(statut==="forfait"||statut==="penalite"){data.equipeSanctionnee=perdant;data.scoreDom=perdant==="dom"?0:3;data.scoreExt=perdant==="dom"?3:0;}
     else return;
-    await window.esivoDb.collection("championnats_matchs").doc(id).set(data,{merge:true});
+    const doublons=await trouverDoublonsRencontreChampionnatAdmin(equipe,journee,match.dom,match.ext,id);
+    const batch=window.esivoDb.batch();
+    batch.set(window.esivoDb.collection("championnats_matchs").doc(id),data,{merge:true});
+    doublons.forEach(doc=>batch.delete(doc.ref));
+    await batch.commit();
     await recalculerClassementChampionnatAdmin(equipe);
     const sel=document.getElementById("adminClassementEquipe");if(sel){sel.value=equipe;await chargerClassementAdmin(equipe);}
     if(msg)msg.textContent=statut==="reporte"?"Match marqué comme reporté. Classement actualisé.":"Statut "+statut+" enregistré. Classement actualisé.";
@@ -17915,7 +17935,12 @@ async function reprogrammerMatchCalendrierAdmin(equipe,journee,index){
   if(!match||!date||!heure){if(msg)msg.textContent="Choisis une nouvelle date et une nouvelle heure.";return;}
   const slug=({"Seniors A":"sa","Seniors B":"sb","Seniors C":"sc","Seniors Vétérans":"sv","Seniors Féminines à 8":"sf","U18":"u18","U13":"u13"})[equipe],id="cal_"+slug+"_"+journee+"_"+index;
   try{
-    await window.esivoDb.collection("championnats_matchs").doc(id).set({equipe,journee,index,dom:match.dom,ext:match.ext,date,heure,logoDom:match.logoDom||"",logoExt:match.logoExt||"",statutMatch:"aVenir",reporte:false,resultatEnregistre:false,scoreDom:null,scoreExt:null,forfait:false,penalite:false,equipeSanctionnee:null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    const donnees={equipe,journee,index,dom:match.dom,ext:match.ext,date,heure,logoDom:match.logoDom||"",logoExt:match.logoExt||"",statutMatch:"aVenir",reporte:false,resultatEnregistre:false,scoreDom:null,scoreExt:null,forfait:false,penalite:false,equipeSanctionnee:null,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    const doublons=await trouverDoublonsRencontreChampionnatAdmin(equipe,journee,match.dom,match.ext,id);
+    const batch=window.esivoDb.batch();
+    batch.set(window.esivoDb.collection("championnats_matchs").doc(id),donnees,{merge:true});
+    doublons.forEach(doc=>batch.delete(doc.ref));
+    await batch.commit();
     await recalculerClassementChampionnatAdmin(equipe);
     if(msg)msg.textContent="Match reprogrammé au "+new Date(date+"T12:00:00").toLocaleDateString("fr-FR")+" à "+heure+".";
     await chargerJourneeChampionnatAdmin();
@@ -17972,8 +17997,23 @@ async function editerMatchChampionnatAdmin(id) {
 }
 async function supprimerMatchChampionnatAdmin(id) {
   if(!confirm("Supprimer cette rencontre et recalculer le classement ?"))return;
-  try {await window.esivoDb.collection("championnats_matchs").doc(id).delete();await recalculerClassementChampionnatAdmin(document.getElementById("adminJourneeEquipe").value);await chargerJourneeChampionnatAdmin();}
-  catch(e){alert("Suppression impossible : "+e.message);}
+  try {
+    const ref=window.esivoDb.collection("championnats_matchs").doc(id);
+    const doc=await ref.get();
+    if(!doc.exists)throw new Error("Cette rencontre n'existe plus.");
+    const match=doc.data();
+    const equipe=match.equipe||document.getElementById("adminJourneeEquipe")?.value;
+    if(!equipe||!match.dom||!match.ext||!Number.isFinite(Number(match.journee))) {
+      throw new Error("Les informations de la rencontre sont incomplètes : suppression des doublons annulée.");
+    }
+    const doublons=await trouverDoublonsRencontreChampionnatAdmin(equipe,match.journee,match.dom,match.ext);
+    const batch=window.esivoDb.batch();
+    batch.delete(ref);
+    doublons.forEach(d=>batch.delete(d.ref));
+    await batch.commit();
+    await recalculerClassementChampionnatAdmin(equipe);
+    await chargerJourneeChampionnatAdmin();
+  } catch(e){alert("Suppression impossible : "+e.message);}
 }
 async function enregistrerMatchChampionnatAdmin() {
   const msg=document.getElementById("adminMatchChampionnatMessage");
