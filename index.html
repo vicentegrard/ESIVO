@@ -20303,13 +20303,11 @@ function chargerNotifications() {
         donnees.typeAutomatique === "resultat" ||
         donnees.typeAutomatique === "resultat_plateau";
 
-      const versionResultat = donnees.dateModification?.toMillis?.() || 0;
-
       return {
         ...donnees,
-        id: estNotificationResultat
-          ? `${doc.id}_${versionResultat}`
-          : doc.id
+        id: doc.id,
+        // Ancien format utilisé avant la stabilisation des identifiants.
+        ancienIdNotificationPrefixe: estNotificationResultat ? `${doc.id}_` : null
       };
     });
 
@@ -20366,8 +20364,23 @@ function afficherNotifications() {
   return dateB - dateA;
 });
 
-  // Nettoyer les anciens identifiants : notifications supprimées,
-  // dépubliées ou remplacées par une nouvelle version de résultat.
+  // Migrer les anciens identifiants versionnés des résultats vers leur identifiant Firestore stable.
+  // Cela préserve les notifications déjà lues avant cette correction.
+  notifications.forEach(notification => {
+    const prefixe = notification.ancienIdNotificationPrefixe;
+    if (
+      prefixe &&
+      lues.some(id => {
+        if (!id.startsWith(prefixe)) return false;
+        return /^\d+$/.test(id.slice(prefixe.length));
+      }) &&
+      !lues.includes(notification.id)
+    ) {
+      lues.push(notification.id);
+    }
+  });
+
+  // Nettoyer uniquement les identifiants qui ne correspondent plus à une notification disponible.
   const idsDisponibles = new Set(notifications.map(notification => notification.id));
   const luesConservees = lues.filter(id => idsDisponibles.has(id));
 
