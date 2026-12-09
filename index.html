@@ -20370,7 +20370,10 @@ function afficherNotifications() {
     const prefixe = notification.ancienIdNotificationPrefixe;
     if (
       prefixe &&
-      lues.some(id => id.startsWith(prefixe)) &&
+      lues.some(id => {
+        if (!id.startsWith(prefixe)) return false;
+        return /^\d+$/.test(id.slice(prefixe.length));
+      }) &&
       !lues.includes(notification.id)
     ) {
       lues.push(notification.id);
