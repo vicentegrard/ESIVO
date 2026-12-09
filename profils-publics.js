@@ -35,11 +35,16 @@ async function ouvrirProfilMembre(uid) {
   modal.querySelector("[data-fermer-profil]").focus();
 
   try {
-    const [profilDoc, commentairesSnap, pointsDoc, classementGlobalSnap] = await Promise.all([
+    const commentairesQuery = window.esivoDb.collection("commentaires").where("uid", "==", uid);
+    const [profilDoc, commentairesCountSnap, commentairesRecentsResult, pointsDoc, classementDoc] = await Promise.all([
       window.esivoDb.collection("profils_publics").doc(uid).get(),
-      window.esivoDb.collection("commentaires").where("uid", "==", uid).get(),
+      commentairesQuery.count().get(),
+      commentairesQuery.orderBy("createdAt", "desc").limit(3).get().catch(async erreur => {
+        console.warn("Index commentaires (uid, createdAt) indisponible :", erreur);
+        return commentairesQuery.get();
+      }),
       window.esivoDb.collection("pronostics_points").doc(uid).get(),
-      window.esivoDb.collection("pronostics_classement").orderBy("total", "desc").get()
+      window.esivoDb.collection("pronostics_classement").doc(uid).get()
     ]);
 
     if (document.getElementById("esivoProfilModal") !== modal) return;
@@ -77,22 +82,18 @@ async function ouvrirProfilMembre(uid) {
     const pronosticsJoues = valeursPronostics.length;
     const pronosticsRecompenses = valeursPronostics.filter(points => points > 0).length;
 
-    const nombreCommentaires = commentairesSnap.size;
+    const nombreCommentaires = Number(commentairesCountSnap.data().count) || 0;
     const totalPoints = pointsDoc.exists ? Number(pointsDoc.data().total || 0) : 0;
     const tauxRecompense = pronosticsJoues
       ? Math.round((pronosticsRecompenses / pronosticsJoues) * 100)
       : 0;
-    const classementMembres = classementGlobalSnap.docs
-      .map(doc => ({ uid:doc.id, ...doc.data() }))
-      .sort((a,b)=>(Number(b.total)||0)-(Number(a.total)||0)
-        || String(a.pseudo||"").localeCompare(String(b.pseudo||""),"fr")
-        || String(a.uid||"").localeCompare(String(b.uid||"")))
-      .map((membre,index,tries)=>{
-        const total=Number(membre.total)||0;
-        const precedent=index>0?(Number(tries[index-1].total)||0):null;
-        return {...membre,rang:index>0&&total===precedent?tries[index-1].rang:index+1};
-      });
-    const rangMembre = classementMembres.find(membre => membre.uid === uid)?.rang || 0;
+    let rangMembre = 0;
+    if (classementDoc.exists) {
+      const totalMembre = Number(classementDoc.data().total) || 0;
+      const membresDevantSnap = await window.esivoDb.collection("pronostics_classement")
+        .where("total", ">", totalMembre).count().get();
+      rangMembre = (Number(membresDevantSnap.data().count) || 0) + 1;
+    }
     const distinctions = [];
     if (rangMembre >= 1 && rangMembre <= 3) {
       distinctions.push({icone:rangMembre===1?"🥇":rangMembre===2?"🥈":"🥉",titre:"Podium ESIVO",detail:"Dans les trois premiers du classement général"});
@@ -109,7 +110,7 @@ async function ouvrirProfilMembre(uid) {
         '</div></section>'
       : '<section class="esivo-profil-awards"><h3>DISTINCTIONS PRONOSTICS</h3><p class="esivo-profil-empty">Les distinctions se débloqueront au fil de tes performances.</p></section>';
 
-    const commentairesRecents = commentairesSnap.docs
+    const commentairesRecents = commentairesRecentsResult.docs
       .map(doc => ({ id: doc.id, ...doc.data() }))
       .sort((a,b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0))
       .slice(0,3);

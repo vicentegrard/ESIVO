@@ -2,6 +2,50 @@
 (() => {
   const db = () => window.esivoDb;
   const auth = () => window.esivoAuth;
+  const profilsClassementCache = new Map();
+
+  async function chargerClassementOptimise(uid) {
+    const ref = db().collection("pronostics_classement");
+    const [topSnap, totalSnap, personnelSnap] = await Promise.all([
+      ref.orderBy("total", "desc").limit(20).get(),
+      ref.count().get(),
+      ref.doc(uid).get()
+    ]);
+    let documents = topSnap.docs.slice();
+    if (topSnap.size === 20) {
+      const totalLimite = Number(topSnap.docs[topSnap.docs.length - 1].data().total) || 0;
+      const exAequoSnap = await ref.where("total", "==", totalLimite).get();
+      const uniques = new Map(documents.map(doc => [doc.id, doc]));
+      exAequoSnap.docs.forEach(doc => uniques.set(doc.id, doc));
+      documents = Array.from(uniques.values());
+    }
+    let rangPersonnel = 0;
+    let totalPersonnel = 0;
+    if (personnelSnap.exists) {
+      totalPersonnel = Number(personnelSnap.data().total) || 0;
+      const devantSnap = await ref.where("total", ">", totalPersonnel).count().get();
+      rangPersonnel = (Number(devantSnap.data().count) || 0) + 1;
+    }
+    return {
+      docs: documents,
+      totalCount: Number(totalSnap.data().count) || 0,
+      rangPersonnel,
+      totalPersonnel
+    };
+  }
+
+  async function chargerProfilsClassement(joueurs) {
+    const ids = joueurs.filter(joueur => !profilsClassementCache.has(joueur.id)).map(joueur => joueur.id);
+    await Promise.all(ids.map(async uid => {
+      try {
+        const snap = await db().collection("profils_publics").doc(uid).get();
+        profilsClassementCache.set(uid, snap.exists ? snap.data() : null);
+      } catch (_) {
+        profilsClassementCache.set(uid, null);
+      }
+    }));
+    return Object.fromEntries(joueurs.map(joueur => [joueur.id, profilsClassementCache.get(joueur.id) || null]));
+  }
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
   })[c]);
@@ -222,22 +266,16 @@
       return;
     }
     try {
-      const [matchesSnap, pointsDoc, rankingSnap] = await Promise.all([
+      const [matchesSnap, pointsDoc, classementOptimise] = await Promise.all([
         db().collection("matchs").get(),
         db().collection("pronostics_points").doc(user.uid).get(),
-        db().collection("pronostics_classement").orderBy("total","desc").get()
+        chargerClassementOptimise(user.uid)
       ]);
       const joueursClassement=calculerClassementPronostics(
-        rankingSnap.docs.map(doc=>({id:doc.id,...doc.data()}))
+        classementOptimise.docs.map(doc=>({id:doc.id,...doc.data()}))
       );
-      const profilsTop=await Promise.all(joueursClassement.filter(joueur=>joueur.rang<=20).map(async joueur=>{
-        try {
-          const profil=await db().collection("profils_publics").doc(joueur.id).get();
-          return [joueur.id,profil.exists?profil.data():null];
-        } catch(_) { return [joueur.id,null]; }
-      }));
-      const profilsParUid=Object.fromEntries(profilsTop);
-      const rangPersonnel=joueursClassement.find(joueur=>joueur.id===user.uid)?.rang||0;
+      const profilsParUid=await chargerProfilsClassement(joueursClassement);
+      const rangPersonnel=classementOptimise.rangPersonnel;
       const now=new Date();
       const matches=prochainsMatchsParCategorie(matchesSnap.docs.map(d=>({...d.data(),id:d.id})),now);
       const picks=await Promise.all(matches.map(async m=>{
@@ -263,7 +301,7 @@
           ${picks.length?picks.map(({match,meta,pick})=>renderMatch(match,meta,pick)).join(""):'<div class="content-card"><h3>Aucune rencontre ouverte</h3><p>Les prochaines rencontres apparaîtront ici dès que leur calendrier sera disponible et que les pronostics auront été préparés.</p></div>'}
         </div>
         ${renderStatsPersonnelles(pointsDoc,rangPersonnel)}
-        ${renderClassement(rankingSnap,profilsParUid,user.uid)}
+        ${renderClassement({docs:classementOptimise.docs,totalCount:classementOptimise.totalCount},profilsParUid,user.uid,rangPersonnel,classementOptimise.totalPersonnel)}
         <div class="content-card pronostics-info"><h3>Comment ça marche ?</h3><p>Fais ton choix avant le coup d’envoi. Les pronostics sont verrouillés automatiquement à l’heure de la rencontre. Les cotes sont calculées à partir des statistiques disponibles et figées à l’ouverture de la rencontre.</p><small>Le score estimé est une projection statistique, pas une certitude ni une prédiction générée par une IA.</small></div>
       `;
       if(admin) {
@@ -400,11 +438,13 @@
       });
   }
 
-  function renderClassement(snapshot, profilsParUid, currentUid) {
+  function renderClassement(snapshot, profilsParUid, currentUid, rangPersonnel = 0, totalPersonnel = 0) {
     const joueurs = calculerClassementPronostics(
       snapshot.docs.map(doc => ({id:doc.id,...doc.data()}))
     );
-    const rangPersonnel=joueurs.find(joueur=>joueur.id===currentUid)?.rang||0;
+    const rangCalcule=joueurs.find(joueur=>joueur.id===currentUid)?.rang||0;
+    rangPersonnel=rangPersonnel||rangCalcule;
+    const totalMembres=Number(snapshot.totalCount)||snapshot.size||joueurs.length;
     const top=joueurs.filter(joueur=>joueur.rang<=20);
     const lignes=top.map((joueur,index)=>{
       const badge=badgeClassement(joueur,profilsParUid[joueur.id]);
@@ -423,12 +463,12 @@
         </article>`;
     }).join("");
     const rangHTML=rangPersonnel>20
-      ? `<p class="pronostics-your-rank">Ta position : <strong>#${rangPersonnel}</strong> sur ${joueurs.length} membre(s) · ${Number(joueurs.find(joueur=>joueur.id===currentUid)?.total)||0} points</p>`
+      ? `<p class="pronostics-your-rank">Ta position : <strong>#${rangPersonnel}</strong> sur ${totalMembres} membre(s) · ${totalPersonnel} points</p>`
       : "";
     return `
       <section class="content-card pronostics-leaderboard">
-        <div class="pronostics-section-heading"><div><span>ESIVO · PRONOSTICS</span><h3>CLASSEMENT GÉNÉRAL</h3></div><small>${top.length} / ${joueurs.length} MEMBRES</small></div>
-        ${joueurs.length ? `<div class="pronostics-ranking-list">${lignes}</div>${rangHTML}` : '<p class="pronostics-empty-ranking">Le classement apparaîtra après les premiers résultats comptabilisés.</p>'}
+        <div class="pronostics-section-heading"><div><span>ESIVO · PRONOSTICS</span><h3>CLASSEMENT GÉNÉRAL</h3></div><small>${top.length} / ${totalMembres} MEMBRES</small></div>
+         ${totalMembres ? `<div class="pronostics-ranking-list">${lignes}</div>${rangHTML}` : '<p class="pronostics-empty-ranking">Le classement apparaîtra après les premiers résultats comptabilisés.</p>'}
       </section>`;
   }
 
