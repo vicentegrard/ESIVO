@@ -36,6 +36,8 @@ async function ouvrirProfilMembre(uid) {
 
   try {
     const commentairesQuery = window.esivoDb.collection("commentaires").where("uid", "==", uid);
+    // Les détails de points restent privés : seul le membre peut lire son document.
+    const estProfilPropre = window.esivoAuth?.currentUser?.uid === uid;
     const [profilDoc, commentairesCountSnap, commentairesRecentsResult, pointsDoc, classementDoc] = await Promise.all([
       window.esivoDb.collection("profils_publics").doc(uid).get(),
       commentairesQuery.count().get(),
@@ -43,7 +45,9 @@ async function ouvrirProfilMembre(uid) {
         console.warn("Index commentaires (uid, createdAt) indisponible :", erreur);
         return commentairesQuery.get();
       }),
-      window.esivoDb.collection("pronostics_points").doc(uid).get(),
+      estProfilPropre
+        ? window.esivoDb.collection("pronostics_points").doc(uid).get()
+        : Promise.resolve(null),
       window.esivoDb.collection("pronostics_classement").doc(uid).get()
     ]);
 
@@ -72,7 +76,7 @@ async function ouvrirProfilMembre(uid) {
 
     // Les statistiques de pronostics sont déjà consolidées par membre.
     // On évite ainsi de relire toutes les rencontres et chaque sous-document participant.
-    const detailsPronostics = pointsDoc.exists && pointsDoc.data().details
+    const detailsPronostics = pointsDoc?.exists && pointsDoc.data().details
       && typeof pointsDoc.data().details === "object"
       ? pointsDoc.data().details
       : {};
@@ -83,7 +87,10 @@ async function ouvrirProfilMembre(uid) {
     const pronosticsRecompenses = valeursPronostics.filter(points => points > 0).length;
 
     const nombreCommentaires = Number(commentairesCountSnap.data().count) || 0;
-    const totalPoints = pointsDoc.exists ? Number(pointsDoc.data().total || 0) : 0;
+    // Le total est déjà publié dans le document de classement public.
+    const totalPoints = classementDoc.exists
+      ? Number(classementDoc.data().total || 0)
+      : (pointsDoc?.exists ? Number(pointsDoc.data().total || 0) : 0);
     const tauxRecompense = pronosticsJoues
       ? Math.round((pronosticsRecompenses / pronosticsJoues) * 100)
       : 0;
@@ -98,10 +105,10 @@ async function ouvrirProfilMembre(uid) {
     if (rangMembre >= 1 && rangMembre <= 3) {
       distinctions.push({icone:rangMembre===1?"🥇":rangMembre===2?"🥈":"🥉",titre:"Podium ESIVO",detail:"Dans les trois premiers du classement général"});
     }
-    if (pronosticsJoues >= 10) {
+    if (estProfilPropre && pronosticsJoues >= 10) {
       distinctions.push({icone:"🎯",titre:"Pronostiqueur régulier",detail:pronosticsJoues+" rencontres comptabilisées"});
     }
-    if (pronosticsJoues >= 5 && tauxRecompense >= 60) {
+    if (estProfilPropre && pronosticsJoues >= 5 && tauxRecompense >= 60) {
       distinctions.push({icone:"⭐",titre:"Récompenses fréquentes",detail:tauxRecompense+" % des rencontres ont rapporté des points"});
     }
     const distinctionsHTML = distinctions.length
@@ -141,9 +148,9 @@ async function ouvrirProfilMembre(uid) {
         '<p class="esivo-profil-meta">Membre depuis le ' + echapperHTMLProfil(dateTexte) + '</p>' +
         '<div class="esivo-profil-stats">' +
           '<div class="esivo-profil-stat"><span>Commentaires</span><strong>' + nombreCommentaires + '</strong><small>publications</small></div>' +
-          '<div class="esivo-profil-stat"><span>Pronostics joués</span><strong>' + pronosticsJoues + '</strong><small>rencontres terminées</small></div>' +
-          '<div class="esivo-profil-stat"><span>Pronostics récompensés</span><strong>' + pronosticsRecompenses + '</strong><small>rencontres ayant rapporté des points</small></div>' +
-          '<div class="esivo-profil-stat"><span>Taux de récompense</span><strong>' + tauxRecompense + '%</strong><small>des pronostics comptabilisés</small></div>' +
+          '<div class="esivo-profil-stat"><span>Pronostics joués</span><strong>' + (estProfilPropre ? pronosticsJoues : "—") + '</strong><small>' + (estProfilPropre ? "rencontres terminées" : "statistique privée") + '</small></div>' +
+          '<div class="esivo-profil-stat"><span>Pronostics récompensés</span><strong>' + (estProfilPropre ? pronosticsRecompenses : "—") + '</strong><small>' + (estProfilPropre ? "rencontres ayant rapporté des points" : "statistique privée") + '</small></div>' +
+          '<div class="esivo-profil-stat"><span>Taux de récompense</span><strong>' + (estProfilPropre ? tauxRecompense + "%" : "—") + '</strong><small>' + (estProfilPropre ? "des pronostics comptabilisés" : "statistique privée") + '</small></div>' +
           '<div class="esivo-profil-stat"><span>Points</span><strong>' + totalPoints + '</strong><small>classement ESIVO</small></div>' +
           '<div class="esivo-profil-stat"><span>Classement</span><strong>' + (rangMembre > 0 ? "#" + rangMembre : "—") + '</strong><small>rang général</small></div>' +
         '</div>' +
