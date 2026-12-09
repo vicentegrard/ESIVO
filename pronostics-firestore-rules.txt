@@ -21,10 +21,16 @@ match /pronostics/{matchId} {
   // Les métadonnées peuvent évoluer, mais le snapshot de cotes et sa version
   // deviennent immuables dès leur première écriture.
   allow update: if isAdmin()
-    && request.resource.data.get('oddsSnapshot', null)
-      == resource.data.get('oddsSnapshot', null)
-    && request.resource.data.get('versionModele', null)
-      == resource.data.get('versionModele', null);
+    && (
+      resource.data.get('oddsSnapshot', null) == null
+      || request.resource.data.get('oddsSnapshot', null)
+        == resource.data.get('oddsSnapshot', null)
+    )
+    && (
+      resource.data.get('versionModele', null) == null
+      || request.resource.data.get('versionModele', null)
+        == resource.data.get('versionModele', null)
+    );
 
   // Empêche de supprimer puis recréer une fiche pour contourner le gel des cotes.
   allow delete: if false;
