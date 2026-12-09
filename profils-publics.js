@@ -76,24 +76,31 @@ async function ouvrirProfilMembre(uid) {
 
     // Les statistiques de pronostics sont déjà consolidées par membre.
     // On évite ainsi de relire toutes les rencontres et chaque sous-document participant.
-    const detailsPronostics = pointsDoc?.exists && pointsDoc.data().details
+    // Les statistiques publiques sont des agrégats non sensibles stockés
+    // dans le document de classement, lisible par tous.
+    const detailsPronostics = estProfilPropre && pointsDoc?.exists && pointsDoc.data().details
       && typeof pointsDoc.data().details === "object"
       ? pointsDoc.data().details
       : {};
     const valeursPronostics = Object.values(detailsPronostics)
       .map(valeur => Number(valeur))
       .filter(Number.isFinite);
-    const pronosticsJoues = valeursPronostics.length;
-    const pronosticsRecompenses = valeursPronostics.filter(points => points > 0).length;
+    const statistiquesPubliques = classementDoc?.exists ? classementDoc.data() : {};
+    const pronosticsJoues = Number.isFinite(Number(statistiquesPubliques.pronosticsJoues))
+      ? Number(statistiquesPubliques.pronosticsJoues)
+      : (estProfilPropre ? valeursPronostics.length : null);
+    const pronosticsRecompenses = Number.isFinite(Number(statistiquesPubliques.pronosticsRecompenses))
+      ? Number(statistiquesPubliques.pronosticsRecompenses)
+      : (estProfilPropre ? valeursPronostics.filter(points => points > 0).length : null);
+    const tauxRecompense = pronosticsJoues > 0 && pronosticsRecompenses !== null
+      ? Math.round((pronosticsRecompenses / pronosticsJoues) * 100)
+      : (pronosticsJoues === 0 ? 0 : null);
 
     const nombreCommentaires = Number(commentairesCountSnap.data().count) || 0;
     // Le total est déjà publié dans le document de classement public.
     const totalPoints = classementDoc.exists
       ? Number(classementDoc.data().total || 0)
       : (pointsDoc?.exists ? Number(pointsDoc.data().total || 0) : 0);
-    const tauxRecompense = pronosticsJoues
-      ? Math.round((pronosticsRecompenses / pronosticsJoues) * 100)
-      : 0;
     let rangMembre = 0;
     if (classementDoc.exists) {
       const totalMembre = Number(classementDoc.data().total) || 0;
@@ -148,9 +155,9 @@ async function ouvrirProfilMembre(uid) {
         '<p class="esivo-profil-meta">Membre depuis le ' + echapperHTMLProfil(dateTexte) + '</p>' +
         '<div class="esivo-profil-stats">' +
           '<div class="esivo-profil-stat"><span>Commentaires</span><strong>' + nombreCommentaires + '</strong><small>publications</small></div>' +
-          '<div class="esivo-profil-stat"><span>Pronostics joués</span><strong>' + (estProfilPropre ? pronosticsJoues : "—") + '</strong><small>' + (estProfilPropre ? "rencontres terminées" : "statistique privée") + '</small></div>' +
-          '<div class="esivo-profil-stat"><span>Pronostics récompensés</span><strong>' + (estProfilPropre ? pronosticsRecompenses : "—") + '</strong><small>' + (estProfilPropre ? "rencontres ayant rapporté des points" : "statistique privée") + '</small></div>' +
-          '<div class="esivo-profil-stat"><span>Taux de récompense</span><strong>' + (estProfilPropre ? tauxRecompense + "%" : "—") + '</strong><small>' + (estProfilPropre ? "des pronostics comptabilisés" : "statistique privée") + '</small></div>' +
+          '<div class="esivo-profil-stat"><span>Pronostics joués</span><strong>' + (pronosticsJoues === null ? "—" : pronosticsJoues) + '</strong><small>rencontres terminées' + '</small></div>' +
+          '<div class="esivo-profil-stat"><span>Pronostics récompensés</span><strong>' + (pronosticsRecompenses === null ? "—" : pronosticsRecompenses) + '</strong><small>rencontres ayant rapporté des points' + '</small></div>' +
+          '<div class="esivo-profil-stat"><span>Taux de récompense</span><strong>' + (tauxRecompense === null ? "—" : tauxRecompense + "%") + '</strong><small>des pronostics comptabilisés' + '</small></div>' +
           '<div class="esivo-profil-stat"><span>Points</span><strong>' + totalPoints + '</strong><small>classement ESIVO</small></div>' +
           '<div class="esivo-profil-stat"><span>Classement</span><strong>' + (rangMembre > 0 ? "#" + rangMembre : "—") + '</strong><small>rang général</small></div>' +
         '</div>' +
