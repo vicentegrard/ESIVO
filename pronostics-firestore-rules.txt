@@ -15,8 +15,19 @@ match /pronostics/{matchId} {
   // La fiche du match, les cotes et la prédiction statistique sont publiques.
   allow read: if true;
 
-  // Seuls les dirigeants peuvent créer/figer les fiches et leurs cotes.
-  allow create, update, delete: if isAdmin();
+  // Seuls les dirigeants peuvent créer les fiches de pronostics.
+  allow create: if isAdmin();
+
+  // Les métadonnées peuvent évoluer, mais le snapshot de cotes et sa version
+  // deviennent immuables dès leur première écriture.
+  allow update: if isAdmin()
+    && request.resource.data.get('oddsSnapshot', null)
+      == resource.data.get('oddsSnapshot', null)
+    && request.resource.data.get('versionModele', null)
+      == resource.data.get('versionModele', null);
+
+  // Empêche de supprimer puis recréer une fiche pour contourner le gel des cotes.
+  allow delete: if false;
 
   match /participants/{uid} {
     function matchPronostic() {
@@ -120,11 +131,13 @@ match /pronostics/{matchId} {
 match /pronostics_points/{uid} {
   allow read: if request.auth != null
     && (request.auth.uid == uid || isAdmin());
+  // Les membres peuvent consulter leurs points, mais pas supprimer leur historique.
   allow write: if isAdmin();
 }
 
 // Classement public : seule l'administration peut publier les points.
 match /pronostics_classement/{uid} {
   allow read: if true;
+  // Le classement est public ; toute écriture, y compris la suppression, est réservée aux dirigeants.
   allow write: if isAdmin();
 }
