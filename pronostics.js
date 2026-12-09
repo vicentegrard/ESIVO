@@ -530,7 +530,10 @@
           },0);
           const pseudo=String(pick.pseudo||(membreSnap.exists?(membreSnap.data().pseudo||membreSnap.data().prenom||"Membre"):"Membre")).slice(0,20);
           batch.set(pointsRef,{uid,pseudo,total,details,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-          batch.set(rankingRef,{uid,pseudo,total,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+          const pronosticsJoues=Object.values(details).filter(valeur=>Number.isFinite(Number(valeur))).length;
+          const pronosticsRecompenses=Object.values(details).filter(valeur=>Number.isFinite(Number(valeur)) && Number(valeur)>0).length;
+          const tauxRecompense=pronosticsJoues?Math.round(pronosticsRecompenses/pronosticsJoues*100):0;
+          batch.set(rankingRef,{uid,pseudo,total,pronosticsJoues,pronosticsRecompenses,tauxRecompense,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
           operations+=2;
           participations++;
 
@@ -711,10 +714,16 @@
         operations=0;
       }
       batch.set(pointsRef,{details,total,updatedAt},{merge:true});
+      const pronosticsJoues=Object.values(details).filter(valeur=>Number.isFinite(Number(valeur))).length;
+      const pronosticsRecompenses=Object.values(details).filter(valeur=>Number.isFinite(Number(valeur)) && Number(valeur)>0).length;
+      const tauxRecompense=pronosticsJoues?Math.round(pronosticsRecompenses/pronosticsJoues*100):0;
       batch.set(classementRef,{
         uid,
         pseudo:donneesPoints.pseudo||participantDoc.data().pseudo||"Membre",
         total,
+        pronosticsJoues,
+        pronosticsRecompenses,
+        tauxRecompense,
         updatedAt
       },{merge:true});
       operations+=2;
