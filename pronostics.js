@@ -197,15 +197,18 @@
       },{merge:true});
       return donneesExistantes.oddsSnapshot||null;
     }
-    const odds=await cotesDepuisClassement(match);
-    const statut=match.statutMatch==="reporte"?"suspendu":"ouvert";
-    await ref.set({
-      ...donneesCalendrier,
-      oddsSnapshot:odds,
-      versionModele:odds.version||"poisson-v4",
-      oddsUpdatedAt:firebase.firestore.FieldValue.serverTimestamp(),
-      statut
-    },{merge:true});
+    // Les cotes sont immuables dès qu'un snapshot existe. Une reprogrammation
+    // peut modifier le calendrier et le verrouillage, jamais recalculer les cotes.
+    const oddsExistantes=donneesExistantes.oddsSnapshot;
+    const odds=oddsExistantes || await cotesDepuisClassement(match);
+    const miseAJour={...donneesCalendrier,statut:match.statutMatch==="reporte"?"suspendu":"ouvert"};
+    if(!oddsExistantes) {
+      miseAJour.oddsSnapshot=odds;
+      miseAJour.versionModele=odds.version||"poisson-v4";
+      miseAJour.oddsCreatedAt=donneesExistantes.oddsCreatedAt
+        || firebase.firestore.FieldValue.serverTimestamp();
+    }
+    await ref.set(miseAJour,{merge:true});
     return odds;
   };
 
@@ -544,29 +547,37 @@
       for(const match of futures) {
         const ref=db().collection("pronostics").doc(match.id);
         const exists=await ref.get();
-        const odds=await cotesDepuisClassement(match);
         if(exists.exists) {
-          // L'action admin "Préparer" actualise explicitement les cotes des
-          // rencontres futures déjà ouvertes, sans toucher aux pronostics.
-          await ref.set({
-            oddsSnapshot: odds,
-            versionModele: odds.version || "poisson-v4",
-            date: match.date || "",
-            heure: match.heure || "",
-            kickoffAt: firebase.firestore.Timestamp.fromDate(dateHeure(match)),
-            statut: "ouvert",
-            oddsUpdatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, {merge:true});
+          // Une actualisation administrative ne recalcule jamais les cotes
+          // d'une rencontre déjà préparée : seul le calendrier est synchronisé.
+          const donneesExistantes=exists.data();
+          const miseAJour={
+            date:match.date||"",
+            heure:match.heure||"",
+            kickoffAt:firebase.firestore.Timestamp.fromDate(dateHeure(match)),
+            statut:"ouvert"
+          };
+          // Compatibilité avec une ancienne fiche incomplète : on initialise
+          // son snapshot une seule fois, uniquement s'il n'existe pas encore.
+          if(!donneesExistantes.oddsSnapshot) {
+            const odds=await cotesDepuisClassement(match);
+            miseAJour.oddsSnapshot=odds;
+            miseAJour.versionModele=odds.version||"poisson-v4";
+            miseAJour.oddsCreatedAt=donneesExistantes.oddsCreatedAt
+              || firebase.firestore.FieldValue.serverTimestamp();
+          }
+          await ref.set(miseAJour,{merge:true});
           dejaPreparees++;
           continue;
         }
+        const odds=await cotesDepuisClassement(match);
         await ref.set(matchDocData(match,odds,firebase.firestore.Timestamp.fromDate(dateHeure(match))));
         created++;
       }
 
       resultat = futures.length===0
         ? "Aucune rencontre future éligible trouvée dans le calendrier (type « match », date à venir, résultat non enregistré)."
-        : created+" nouvelle(s) rencontre(s) préparée(s). "+dejaPreparees+" rencontre(s) existantes ont vu leurs cotes actualisées.";
+        : created+" nouvelle(s) rencontre(s) préparée(s). "+dejaPreparees+" rencontre(s) existantes synchronisées sans modifier leurs cotes.";
       await window.initialiserPronosticsPage();
       const messageApresChargement=document.getElementById("pronosticsMessage");
       if(messageApresChargement) messageApresChargement.textContent=resultat;
