@@ -20376,7 +20376,7 @@ function afficherNotifications() {
         if (!suffixe) return false;
         return notification.typeAutomatique === "resultat" ||
           notification.typeAutomatique === "resultat_plateau"
-          ? /^\\d+$/.test(suffixe)
+          ? /^\d+$/.test(suffixe)
           : true;
       }) &&
       !lues.includes(notification.id)
