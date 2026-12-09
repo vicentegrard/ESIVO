@@ -4,11 +4,21 @@
   const auth = () => window.esivoAuth;
   const profilsClassementCache = new Map();
 
+  // Compatibilité avec les versions de Firestore sans Query.count().
+  async function compterDocuments(query) {
+    if (typeof query.count === "function") {
+      const resultat = await query.count().get();
+      return Number(resultat.data()?.count) || 0;
+    }
+    const snapshot = await query.get();
+    return snapshot.size;
+  }
+
   async function chargerClassementOptimise(uid) {
     const ref = db().collection("pronostics_classement");
-    const [topSnap, totalSnap, personnelSnap] = await Promise.all([
+    const [topSnap, totalCount, personnelSnap] = await Promise.all([
       ref.orderBy("total", "desc").limit(20).get(),
-      ref.count().get(),
+      compterDocuments(ref),
       ref.doc(uid).get()
     ]);
     let documents = topSnap.docs.slice();
@@ -23,12 +33,12 @@
     let totalPersonnel = 0;
     if (personnelSnap.exists) {
       totalPersonnel = Number(personnelSnap.data().total) || 0;
-      const devantSnap = await ref.where("total", ">", totalPersonnel).count().get();
-      rangPersonnel = (Number(devantSnap.data().count) || 0) + 1;
+      const membresDevant = await compterDocuments(ref.where("total", ">", totalPersonnel));
+      rangPersonnel = membresDevant + 1;
     }
     return {
       docs: documents,
-      totalCount: Number(totalSnap.data().count) || 0,
+      totalCount,
       rangPersonnel,
       totalPersonnel
     };
