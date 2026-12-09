@@ -1,8 +1,11 @@
 /*
   AJOUT POUR LE JEU DES PRONOSTICS ESIVO
-  À intégrer dans match /databases/{database}/documents,
+  Extrait à reporter dans match /databases/{database}/documents,
   AVANT le bloc final match /{document=**}.
-  Ne pas remplacer les règles existantes par ce seul extrait.
+  Pour les chemins déjà présents dans les règles publiées, REMPLACER les blocs
+  correspondants (ne pas ajouter de permissions en doublon : Firestore cumule
+  les autorisations allow). Ne pas remplacer toutes les règles du projet par
+  ce seul extrait.
 
   Structure :
   pronostics/{matchId}                       -> fiche publique du match + cotes figées
