@@ -20218,13 +20218,7 @@ let notificationsESIVO = [];
       return `Match contre ${evenement.adversaire || "un adversaire"}${esivoAfficherHeure(heure)}`;
     });
 
-    const suffixeAncienId = esivoAfficherHeure(evenements.map(e => [
-  e.type,
-  e.heure,
-  e.adversaire || e.organisateur || "",
-  e.lieu || ""
-].join("_")).join("__").replace(/[^a-zA-Z0-9]/g, "_"));
-    const idStable = `jour_match_${dateDuJour}_${equipe.replace(/[^a-zA-Z0-9]/g, "_")}`;
+        const idStable = `jour_match_${dateDuJour}_${equipe.replace(/[^a-zA-Z0-9]/g, "_")}`;
 
     return {
   id: idStable,
@@ -20340,7 +20334,7 @@ function afficherNotifications() {
 
   if (!liste || badges.length === 0) return;
 
-  let lues = recupererNotificationsLues();
+  let lues = [...recupererNotificationsLues()];
 
   const notifications = [
   ...notificationsESIVO,
