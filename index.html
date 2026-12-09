@@ -20218,13 +20218,11 @@ let notificationsESIVO = [];
       return `Match contre ${evenement.adversaire || "un adversaire"}${esivoAfficherHeure(heure)}`;
     });
 
+        const idStable = `jour_match_${dateDuJour}_${equipe.replace(/[^a-zA-Z0-9]/g, "_")}`;
+
     return {
-  id: `jour_match_${dateDuJour}_${equipe.replace(/[^a-zA-Z0-9]/g, "_")}_${esivoAfficherHeure(evenements.map(e => [
-  e.type,
-  e.heure,
-  e.adversaire || e.organisateur || "",
-  e.lieu || ""
-].join("_")).join("__").replace(/[^a-zA-Z0-9]/g, "_"))}`,
+  id: idStable,
+  ancienIdNotificationPrefixe: `${idStable}_`,
   typeAutomatique: "jour_match",
   dateJour: dateDuJour,
   titre: `Jour de match – ${equipe}`,
@@ -20336,7 +20334,7 @@ function afficherNotifications() {
 
   if (!liste || badges.length === 0) return;
 
-  let lues = recupererNotificationsLues();
+  let lues = [...recupererNotificationsLues()];
 
   const notifications = [
   ...notificationsESIVO,
@@ -20364,15 +20362,22 @@ function afficherNotifications() {
   return dateB - dateA;
 });
 
-  // Migrer les anciens identifiants versionnés des résultats vers leur identifiant Firestore stable.
-  // Cela préserve les notifications déjà lues avant cette correction.
+  // Migrer les anciens identifiants versionnés des résultats et les anciens identifiants
+  // dynamiques des notifications « Jour de match » vers leurs identifiants stables.
+  // Ne jamais supprimer ici les identifiants absents : les notifications locales
+  // peuvent arriver après le premier instantané Firestore.
   notifications.forEach(notification => {
     const prefixe = notification.ancienIdNotificationPrefixe;
     if (
       prefixe &&
       lues.some(id => {
         if (!id.startsWith(prefixe)) return false;
-        return /^\d+$/.test(id.slice(prefixe.length));
+        const suffixe = id.slice(prefixe.length);
+        if (!suffixe) return false;
+        return notification.typeAutomatique === "resultat" ||
+          notification.typeAutomatique === "resultat_plateau"
+          ? /^\d+$/.test(suffixe)
+          : true;
       }) &&
       !lues.includes(notification.id)
     ) {
@@ -20380,13 +20385,8 @@ function afficherNotifications() {
     }
   });
 
-  // Nettoyer uniquement les identifiants qui ne correspondent plus à une notification disponible.
-  const idsDisponibles = new Set(notifications.map(notification => notification.id));
-  const luesConservees = lues.filter(id => idsDisponibles.has(id));
-
-  if (luesConservees.length !== lues.length) {
-    enregistrerNotificationsLues(luesConservees);
-    lues = luesConservees;
+  if (lues.length !== recupererNotificationsLues().length) {
+    enregistrerNotificationsLues(lues);
   }
 
   const nonLues = notifications.filter(notification =>
