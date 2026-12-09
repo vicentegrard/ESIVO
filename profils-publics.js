@@ -1,4 +1,14 @@
 /* PROFILS PUBLICS ESIVO */
+// Compatibilité avec les versions de Firestore sans Query.count().
+async function compterDocumentsProfil(query) {
+  if (typeof query.count === "function") {
+    const resultat = await query.count().get();
+    return Number(resultat.data()?.count) || 0;
+  }
+  const snapshot = await query.get();
+  return snapshot.size;
+}
+
 function echapperHTMLProfil(valeur) {
   return String(valeur ?? "").replace(/[&<>"']/g, c => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
@@ -38,9 +48,9 @@ async function ouvrirProfilMembre(uid) {
     const commentairesQuery = window.esivoDb.collection("commentaires").where("uid", "==", uid);
     // Les détails de points restent privés : seul le membre peut lire son document.
     const estProfilPropre = window.esivoAuth?.currentUser?.uid === uid;
-    const [profilDoc, commentairesCountSnap, commentairesRecentsResult, pointsDoc, classementDoc] = await Promise.all([
+    const [profilDoc, nombreCommentaires, commentairesRecentsResult, pointsDoc, classementDoc] = await Promise.all([
       window.esivoDb.collection("profils_publics").doc(uid).get(),
-      commentairesQuery.count().get(),
+      compterDocumentsProfil(commentairesQuery),
       commentairesQuery.orderBy("createdAt", "desc").limit(3).get().catch(async erreur => {
         console.warn("Index commentaires (uid, createdAt) indisponible :", erreur);
         return commentairesQuery.get();
@@ -96,7 +106,6 @@ async function ouvrirProfilMembre(uid) {
       ? Math.round((pronosticsRecompenses / pronosticsJoues) * 100)
       : (pronosticsJoues === 0 ? 0 : null);
 
-    const nombreCommentaires = Number(commentairesCountSnap.data().count) || 0;
     // Le total est déjà publié dans le document de classement public.
     const totalPoints = classementDoc.exists
       ? Number(classementDoc.data().total || 0)
@@ -104,9 +113,10 @@ async function ouvrirProfilMembre(uid) {
     let rangMembre = 0;
     if (classementDoc.exists) {
       const totalMembre = Number(classementDoc.data().total) || 0;
-      const membresDevantSnap = await window.esivoDb.collection("pronostics_classement")
-        .where("total", ">", totalMembre).count().get();
-      rangMembre = (Number(membresDevantSnap.data().count) || 0) + 1;
+      const membresDevant = await compterDocumentsProfil(
+        window.esivoDb.collection("pronostics_classement").where("total", ">", totalMembre)
+      );
+      rangMembre = membresDevant + 1;
     }
     const distinctions = [];
     if (rangMembre >= 1 && rangMembre <= 3) {
