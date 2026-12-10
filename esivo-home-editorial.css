@@ -181,3 +181,59 @@
 .editorial-results-panel .home-carousel-dot.active {
   background: #e75a65;
 }
+
+/* Correctif ferme : le carrousel des résultats reste sombre, y compris ses cartes. */
+#app .editorial-scoreboard > .editorial-results-panel,
+#app .editorial-results-panel,
+#app .editorial-results-panel #weekendResults {
+  background: #111216 !important;
+  color: #fff !important;
+}
+#app .editorial-results-panel #weekendResults .weekend-match,
+#app .editorial-results-panel #weekendResults .home-next-match,
+#app .editorial-results-panel #weekendResults .home-result-card {
+  background: #1c2026 !important;
+  background-image: none !important;
+  color: #fff !important;
+  border: 1px solid #34383e !important;
+}
+#app .editorial-results-panel #weekendResults .weekend-match *,
+#app .editorial-results-panel #weekendResults .home-next-match *,
+#app .editorial-results-panel #weekendResults .home-result-card * {
+  color: #fff !important;
+}
+#app .editorial-results-panel #weekendResults .mc-eyebrow {
+  color: #f18a91 !important;
+}
+#app .editorial-results-panel #weekendResults .home-match-info {
+  border-top-color: #383b42 !important;
+  color: #b9bdc4 !important;
+}
+#app .editorial-results-panel #weekendResults .home-match-info * {
+  color: inherit !important;
+}
+#app .editorial-results-panel #weekendResults .match-win,
+#app .editorial-results-panel #weekendResults .match-win * {
+  color: #58bd83 !important;
+}
+#app .editorial-results-panel #weekendResults .match-loss,
+#app .editorial-results-panel #weekendResults .match-loss * {
+  color: #f07880 !important;
+}
+#app .editorial-results-panel #weekendResults .match-draw,
+#app .editorial-results-panel #weekendResults .match-draw * {
+  color: #c2c2c2 !important;
+}
+#app .editorial-results-panel #weekendResults .home-carousel-controls,
+#app .editorial-results-panel #weekendResults .home-carousel-arrow {
+  color: #fff !important;
+}
+#app .editorial-results-panel #weekendResults .home-carousel-dot.active {
+  background: #e75a65 !important;
+}
+
+/* Les noms des clubs et le score principal doivent rester blancs sur fond sombre. */
+#app .editorial-results-panel #weekendResults .home-match-team strong,
+#app .editorial-results-panel #weekendResults .result-score > strong {
+  color: #fff !important;
+}
