@@ -231,3 +231,9 @@
 #app .editorial-results-panel #weekendResults .home-carousel-dot.active {
   background: #e75a65 !important;
 }
+
+/* Les noms des clubs et le score principal doivent rester blancs sur fond sombre. */
+#app .editorial-results-panel #weekendResults .home-match-team strong,
+#app .editorial-results-panel #weekendResults .result-score > strong {
+  color: #fff !important;
+}
