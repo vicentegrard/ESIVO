@@ -6540,114 +6540,66 @@ body {
   </div>
 </div>
 
-<main id="app">
-
-  
-<section class="hero hero-dashboard">
-  <div class="hero-content">
-    <span class="hero-tag">ENTENTE SPORTIVE INTERCOMMUNALE</span>
-    <h2>Bienvenue à l'ESIVO</h2>
-    <p>Un club, des équipes, une même passion.</p>
-  </div>
-  <div class="hero-decoration">⚽</div>
-</section>
-
-<section class="weekend-section">
-  <div class="section-heading">
-    <div>
-      <span class="section-eyebrow">LE PROGRAMME DU CLUB</span>
-      <h2>Le week-end ESIVO</h2>
+<main id="app" class="esivo-home">
+  <section class="home-hero" aria-labelledby="homeHeroTitle">
+    <div class="home-hero-copy">
+      <span class="home-kicker"><i></i> ENTENTE SPORTIVE INTERCOMMUNALE · VALLÉE DE L'ORNE</span>
+      <h2 id="homeHeroTitle">Plus qu'un club.<br><em>Une passion commune.</em></h2>
+      <p>Le football rassemble nos équipes, nos familles et tout un territoire. Bienvenue chez vous, bienvenue à l'ESIVO.</p>
+      <div class="home-hero-actions">
+        <button type="button" class="home-cta home-cta-primary" onclick="showPage('Calendrier')">Voir les prochains matchs <span aria-hidden="true">↗</span></button>
+        <button type="button" class="home-cta home-cta-quiet" onclick="showPage('Contacts')">Découvrir le club</button>
+      </div>
+      <div class="home-hero-signature"><span>ESIVO</span><i></i><small>SAISON 2026 / 2027</small></div>
     </div>
-    <span class="section-icon">📅</span>
-  </div>
-
-  <div class="dashboard-panel">
-    <div class="panel-heading">
-      <h3>Prochaines rencontres</h3>
-      <span class="live-indicator">À VENIR</span>
+    <div class="home-hero-visual" aria-hidden="true">
+      <div class="home-pitch"><span class="pitch-midline"></span><span class="pitch-circle"></span><span class="pitch-box pitch-box-top"></span><span class="pitch-box pitch-box-bottom"></span></div>
+      <div class="home-orb home-orb-one"></div><div class="home-orb home-orb-two"></div>
+      <div class="home-monogram">E</div>
+      <div class="home-visual-caption"><span>DEPUIS</span><strong>ENSEMBLE</strong><small>UN CLUB · UN TERRITOIRE</small></div>
     </div>
-    <div id="weekendMatches" class="weekend-list">
-      <p class="empty-state">Chargement des rencontres...</p>
+    <div class="home-hero-index">01 <span>/</span> ESIVO</div>
+  </section>
+
+  <section class="home-weekend" aria-labelledby="homeWeekendTitle">
+    <div class="home-section-heading">
+      <div><span class="home-eyebrow">LE RENDEZ-VOUS DU CLUB</span><h2 id="homeWeekendTitle">L'ESIVO, <em>en mouvement.</em></h2></div>
+      <span class="home-section-number">02</span>
     </div>
-  </div>
-
-  <div class="dashboard-panel">
-    <div class="panel-heading">
-      <h3>Derniers résultats</h3>
-      <span class="result-indicator">RÉSULTATS</span>
+    <div class="home-weekend-grid">
+      <article class="home-data-panel">
+        <div class="home-panel-heading"><div><span class="home-panel-kicker">À SUIVRE</span><h3>Prochaines rencontres</h3></div><span class="home-status"><i></i> À VENIR</span></div>
+        <div id="weekendMatches" class="weekend-list"><p class="empty-state">Chargement des rencontres...</p></div>
+      </article>
+      <article class="home-data-panel">
+        <div class="home-panel-heading"><div><span class="home-panel-kicker">LE BILAN</span><h3>Derniers résultats</h3></div><span class="home-status home-status-neutral">RÉSULTATS</span></div>
+        <div id="weekendResults" class="weekend-list"><p class="empty-state">Chargement des résultats...</p></div>
+      </article>
     </div>
-    <div id="weekendResults" class="weekend-list">
-      <p class="empty-state">Chargement des résultats...</p>
+  </section>
+
+  <button type="button" class="home-pronostics" onclick="showPage('Pronostics')">
+    <span class="home-prono-mark" aria-hidden="true">P.</span>
+    <span class="home-prono-copy"><small>À VOUS DE JOUER</small><strong>Les pronostics du club</strong><span>Prédisez les scores, défiez la communauté et grimpez au classement.</span></span>
+    <span class="home-prono-action">Jouer maintenant <b aria-hidden="true">↗</b></span>
+  </button>
+
+  <section class="home-explore" aria-labelledby="homeExploreTitle">
+    <div class="home-section-heading">
+      <div><span class="home-eyebrow">TOUT L'UNIVERS ESIVO</span><h2 id="homeExploreTitle">Le club, <em>dans toutes ses dimensions.</em></h2></div>
+      <span class="home-section-number">03</span>
     </div>
-  </div>
-</section>
-
-<section class="pronostics-banner" onclick="showPage('Pronostics')">
-  <div>
-    <span class="section-eyebrow">LE JEU DU CLUB</span>
-    <h2>Les pronostics</h2>
-    <p>Pronostique les scores et cumule des points virtuels !</p>
-  </div>
-  <span class="pronostics-icon">🎯</span>
-</section>
-
-<section class="rubriques-section">
-  <div class="section-heading">
-    <div>
-      <span class="section-eyebrow">TOUTE LA VIE DU CLUB</span>
-      <h2>Explorer l'ESIVO</h2>
+    <div class="home-explore-grid">
+      <button class="home-link-card" onclick="showPage('Calendrier')"><span class="home-link-index">01</span><span class="home-link-icon">◷</span><strong>Calendrier</strong><small>Toutes les rencontres</small><b aria-hidden="true">↗</b></button>
+      <button class="home-link-card" onclick="showPage('Résultats')"><span class="home-link-index">02</span><span class="home-link-icon">⌁</span><strong>Résultats</strong><small>Les scores du week-end</small><b aria-hidden="true">↗</b></button>
+      <button class="home-link-card" onclick="showPage('Classements')"><span class="home-link-index">03</span><span class="home-link-icon">♜</span><strong>Classements</strong><small>Suivre nos équipes</small><b aria-hidden="true">↗</b></button>
+      <button class="home-link-card" onclick="showPage('Galerie photos')"><span class="home-link-index">04</span><span class="home-link-icon">▧</span><strong>Galerie photos</strong><small>Les moments du club</small><b aria-hidden="true">↗</b></button>
+      <button class="home-link-card" onclick="showPage('Contacts')"><span class="home-link-index">05</span><span class="home-link-icon">⌖</span><strong>Nous contacter</strong><small>Les interlocuteurs du club</small><b aria-hidden="true">↗</b></button>
+      <button class="home-link-card" onclick="showPage('Communauté')"><span class="home-link-index">06</span><span class="home-link-icon">◎</span><strong>Communauté</strong><small>Les membres de l'ESIVO</small><b aria-hidden="true">↗</b></button>
     </div>
-  </div>
+  </section>
 
-  <div class="quick-grid">
-    <button class="quick-card" onclick="showPage('Calendrier')">
-      <span class="emoji">📅</span>
-      <strong>Calendrier</strong>
-      <small>Les rencontres</small>
-    </button>
-
-    <button class="quick-card" onclick="showPage('Résultats')">
-      <span class="emoji">⚽</span>
-      <strong>Résultats</strong>
-      <small>Les scores</small>
-    </button>
-
-    <button class="quick-card" onclick="showPage('Classements')">
-      <span class="emoji">🏆</span>
-      <strong>Classements</strong>
-      <small>Les championnats</small>
-    </button>
-
-    <button class="quick-card" onclick="showPage('Galerie photos')">
-      <span class="emoji">📸</span>
-      <strong>Galerie photos</strong>
-      <small>Les moments du club</small>
-    </button>
-
-    <button class="quick-card" onclick="showPage('Contacts')">
-      <span class="emoji">📞</span>
-      <strong>Contacts</strong>
-      <small>Les responsables</small>
-    </button>
-
-    <button class="quick-card" onclick="showPage('Administration')">
-      <span class="emoji">⚙️</span>
-      <strong>Administration</strong>
-      <small>Espace de gestion</small>
-    </button>
-
-    <button class="quick-card" onclick="showPage('Communauté')">
-      <span class="emoji">👥</span>
-      <strong>La communauté</strong>
-      <small>Les membres inscrits</small>
-    </button>
-  </div>
-</section>
-
-<footer class="dashboard-footer">
-  ESIVO · Entente Sportive Intercommunale Vallée de l'Orne
-</footer>
-
+  <footer class="home-footer"><span>ESIVO</span><i></i><small>ENTENTE SPORTIVE INTERCOMMUNALE VALLÉE DE L'ORNE</small><b>SAISON 2026 / 2027</b></footer>
 </main>
 
 <!-- FENÊTRE DE RECADRAGE PHOTO -->
