@@ -1,0 +1,51 @@
+/* ESIVO — RÉSULTATS : MÊME SYSTÈME ÉDITORIAL QUE LE CALENDRIER */
+#app .results-editorial-page{
+  max-width:1240px;
+  margin:0 auto;
+  padding:0 0 64px;
+  color:#f4f0e8;
+}
+#app .results-editorial-page .back-button{margin:0 0 18px}
+#app .results-editorial-page .results-editorial-hero{margin:8px 0 34px}
+#app .results-editorial-page .results-editorial-selector{margin:0 0 42px}
+#app .results-editorial-page .results-editorial-content{
+  padding:26px;
+  border:1px solid #303139;
+  background:#14161b;
+}
+#app .results-editorial-page .results-editorial-content .team-result{min-width:0}
+#app .results-editorial-page .results-editorial-content .team-result>.match-center{
+  width:100%;
+  max-width:1180px;
+  margin:0 auto;
+  box-sizing:border-box;
+}
+#app .results-editorial-page .results-editorial-content .mc-results,
+#app .results-editorial-page .results-editorial-content .mc-results-seniors-a,
+#app .results-editorial-page .results-editorial-content .mc-results-u13-premium{
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  max-width:1180px;
+  margin-left:auto;
+  margin-right:auto;
+  box-sizing:border-box;
+}
+#app .results-editorial-page .results-editorial-content .mc-results>.mc-hero,
+#app .results-editorial-page .results-editorial-content .mc-results-seniors-a>.mc-hero,
+#app .results-editorial-page .results-editorial-content .mc-results-u13-premium>.mc-hero{
+  width:100%;
+  max-width:100%;
+  margin-left:auto;
+  margin-right:auto;
+  box-sizing:border-box;
+}
+#app .results-editorial-page .results-editorial-content .mc-result-main{
+  margin-left:auto;
+  margin-right:auto;
+}
+@media(max-width:760px){
+ #app .results-editorial-page{padding-bottom:36px}
+ #app .results-editorial-page .results-editorial-content{padding:16px 10px}
+ #app .results-editorial-page .results-editorial-content .calendar-editorial-results-heading{align-items:flex-start;gap:8px;flex-direction:column}
+}
