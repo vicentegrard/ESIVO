@@ -237,3 +237,9 @@
 #app .editorial-results-panel #weekendResults .result-score > strong {
   color: #fff !important;
 }
+
+
+/* Le libellé « Match nul » reprend l'accent jaune, sans modifier le score ni les autres résultats. */
+#app .editorial-results-panel #weekendResults .result-score > span.match-draw {
+  color: #C8A64B !important;
+}
