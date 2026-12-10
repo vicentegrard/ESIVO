@@ -12391,15 +12391,49 @@ function showPage(page) {
   const app = document.getElementById("app");
   const pagesAvecEquipes = ["Calendrier", "Résultats", "Classements"];
 
-  let html = `
-    <button class="back-button" onclick="home()">← Retour à l'accueil</button>
-    <div class="page-title">
-      <h2>${page}</h2>
-      <p>Retrouvez les informations de l'ESIVO.</p>
+  let html = page === "Calendrier" ? `
+    <div class="calendar-editorial-page">
+      <button class="back-button" onclick="home()">← Retour à l'accueil</button>
+      <section class="calendar-editorial-hero">
+        <div class="calendar-editorial-hero-copy">
+          <span class="calendar-editorial-kicker">ESIVO · SAISON 2026 / 2027</span>
+          <h2>LE CALENDRIER<span>DES MATCHS.</span></h2>
+          <p>Chaque équipe, chaque rendez-vous, une même passion. Retrouvez toutes les rencontres de l'ESIVO.</p>
+        </div>
+        <div class="calendar-editorial-mark" aria-hidden="true">90'<span>ESIVO</span></div>
+        <div class="calendar-editorial-hero-foot"><span>UN CLUB · UN TERRITOIRE · UNE PASSION</span><span>LES RENDEZ-VOUS DU TERRAIN ↗</span></div>
+      </section>
+      <section class="calendar-editorial-selector" aria-label="Choisir une équipe">
+        <div class="calendar-editorial-selector-heading">
+          <div><span>CHOISIR SON ÉQUIPE</span><h3>LES CATÉGORIES</h3></div>
+          <p>Explorez les calendriers par équipe.</p>
+        </div>
+        <div class="calendar-category-groups">
+          <div class="calendar-category-group">
+            <span class="calendar-category-label">ÉCOLE DE FOOT & JEUNES</span>
+            <div class="calendar-category-list">
+              ${["U7","U9","U11","U13","U18"].map((e,i)=>`<button type="button" class="calendar-category" data-team="${e}" aria-pressed="false" onclick="selectTeam('${e}')"><small>0${i+1}</small><strong>${e}</strong><span>↗</span></button>`).join("")}
+            </div>
+          </div>
+          <div class="calendar-category-group">
+            <span class="calendar-category-label">SENIORS</span>
+            <div class="calendar-category-list">
+              ${["Seniors A","Seniors B","Seniors C","Seniors Vétérans","Seniors Féminines à 8"].map((e,i)=>`<button type="button" class="calendar-category" data-team="${e}" aria-pressed="false" onclick="selectTeam('${e}')"><small>0${i+6}</small><strong>${e}</strong><span>↗</span></button>`).join("")}
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="calendar-editorial-results" aria-live="polite">
+        <div class="calendar-editorial-results-heading"><span>LE PROGRAMME</span><h3 id="calendarSelectedTeam">U7 · LES RENCONTRES</h3></div>
+        <div class="team-result" id="teamContent"><p>Chargement du calendrier…</p></div>
+      </section>
     </div>
+  ` : `
+    <button class="back-button" onclick="home()">← Retour à l'accueil</button>
+    <div class="page-title"><h2>${page}</h2><p>Retrouvez les informations de l'ESIVO.</p></div>
   `;
 
-  if (pagesAvecEquipes.includes(page)) {
+  if (pagesAvecEquipes.includes(page) && page !== "Calendrier") {
     html += `
       <div class="content-card">
         <h3>Sélectionner une équipe</h3>
@@ -13324,6 +13358,10 @@ if (badge) {
 
   app.innerHTML = html;
 
+  if (page === "Calendrier") {
+    selectTeam("U7");
+  }
+
   if (page === "Pronostics" && typeof window.initialiserPronosticsPage === "function") {
     window.initialiserPronosticsPage();
   }
@@ -13748,8 +13786,19 @@ async function selectTeam(equipe) {
     await chargerCalendriersFirebase();
   }
 
-  const page = document.querySelector(".page-title h2").textContent;
+  const titrePage = document.querySelector(".calendar-editorial-page h2") || document.querySelector(".page-title h2");
+  const page = titrePage ? (titrePage.textContent.includes("CALENDRIER") ? "Calendrier" : titrePage.textContent) : "";
   const contenu = document.getElementById("teamContent");
+
+  if (page === "Calendrier") {
+    document.querySelectorAll(".calendar-category").forEach(bouton => {
+      const actif = bouton.dataset.team === equipe;
+      bouton.classList.toggle("active", actif);
+      bouton.setAttribute("aria-pressed", actif ? "true" : "false");
+    });
+    const titreEquipe = document.getElementById("calendarSelectedTeam");
+    if (titreEquipe) titreEquipe.textContent = equipe.toUpperCase() + " · LES RENCONTRES";
+  }
 
   
 if (page === "Calendrier") {
