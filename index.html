@@ -13827,8 +13827,9 @@ async function selectTeam(equipe) {
     await chargerCalendriersFirebase();
   }
 
-  const titrePage = document.querySelector(".calendar-editorial-page h2") || document.querySelector(".page-title h2");
-  const page = titrePage ? (titrePage.textContent.includes("CALENDRIER") ? "Calendrier" : titrePage.textContent) : "";
+  const titrePage = document.querySelector(".calendar-editorial-page h2") || document.querySelector(".results-editorial-page h2") || document.querySelector(".page-title h2");
+  const texteTitrePage = titrePage ? titrePage.textContent.toUpperCase() : "";
+  const page = texteTitrePage.includes("CALENDRIER") ? "Calendrier" : texteTitrePage.includes("RÉSULTATS") ? "Résultats" : (titrePage ? titrePage.textContent : "");
   const contenu = document.getElementById("teamContent");
 
   if (page === "Calendrier" || page === "Résultats") {
