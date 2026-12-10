@@ -133,3 +133,51 @@
 .editorial-results-panel .match-win .result-score span { color: #237a4b; }
 .editorial-results-panel .match-loss .result-score span { color: #a6222d; }
 .editorial-results-panel .match-draw .result-score span { color: #666; }
+
+
+/* Le carrousel « Derniers résultats » conserve finalement le thème sombre. */
+.editorial-results-panel {
+  background: #111216;
+  color: #fff;
+}
+.editorial-results-panel .editorial-panel-heading > div > span {
+  color: #f18a91;
+}
+.editorial-results-panel .editorial-status-light {
+  border-color: rgba(255,255,255,.25);
+  color: #ddd;
+}
+.editorial-results-panel .empty-state {
+  border-color: rgba(255,255,255,.2);
+  color: #bbb;
+}
+.editorial-results-panel .home-next-match,
+.editorial-results-panel .home-next-match * {
+  color: #fff;
+}
+.editorial-results-panel .home-next-match {
+  background: #1c2026;
+  border: 1px solid #34383e;
+}
+.editorial-results-panel .mc-eyebrow {
+  color: #f18a91;
+}
+.editorial-results-panel .home-match-info {
+  border-top-color: #383b42;
+  color: #b9bdc4;
+}
+.editorial-results-panel .home-match-info * {
+  color: inherit;
+}
+.editorial-results-panel .match-win .result-score span {
+  color: #58bd83;
+}
+.editorial-results-panel .match-loss .result-score span {
+  color: #f07880;
+}
+.editorial-results-panel .match-draw .result-score span {
+  color: #c2c2c2;
+}
+.editorial-results-panel .home-carousel-dot.active {
+  background: #e75a65;
+}
