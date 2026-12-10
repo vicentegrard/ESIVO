@@ -6668,6 +6668,9 @@ body {
   </span>
   Compte
 </button>
+    <button id="adminNavButton" type="button" style="display:none" onclick="showPage('Administration')">
+      <span>⚙️</span>Administration
+    </button>
   </div>
 </nav>
 
@@ -6778,8 +6781,13 @@ window.esivoAuth = firebase.auth();
   }
 }
 
-  window.esivoAuth.onAuthStateChanged(() => {
+  window.esivoAuth.onAuthStateChanged((utilisateur) => {
   actualiserAvatarCompte();
+  const boutonAdministration = document.getElementById("adminNavButton");
+  if (boutonAdministration) {
+    boutonAdministration.style.display =
+      utilisateur && utilisateur.uid === ADMIN_UID ? "" : "none";
+  }
 });
 
 const ADMIN_UID = "89slmmfD1FQdOmwbdPna1lqXIVH2";
@@ -12374,6 +12382,8 @@ async function importerCalendriersExistantsAdmin() {
 function showPage(page) {
   if (page === "Mon compte") {
     definirNavigationActive(3);
+  } else if (page === "Administration") {
+    definirNavigationActive(4);
   } else if (["Calendrier", "Résultats", "Classements"].includes(page)) {
     definirNavigationActive(1);
   }
