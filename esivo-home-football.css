@@ -100,12 +100,10 @@
 .efh-navigation-links button>b{margin-left:auto;color:#f18a83;font-size:16px}
 .efh-navigation-club .efh-navigation-links button>b{color:#b83238}
 
-/* Contraste renforcé dans les panneaux foncés : aucun texte sombre sur fond sombre. */
-.efh-match-panel,.efh-match-panel :is(h1,h2,h3,h4,p,span,strong,small,b,em,a,button,div){color:#fff!important}
-.efh-match-panel .mc-eyebrow,.efh-panel-title small{color:#ffaaa4!important}
-.efh-match-panel .home-match-info{color:#e0e2e5!important}
-.efh-match-panel .home-carousel-dot{background:#aaa!important}
-.efh-match-panel .home-carousel-dot.active{background:#e84a42!important}
-.efh-match-panel .home-carousel-arrow{color:#fff!important}
+/* Contraste ciblé : titres et texte descriptif de la rubrique équipes sur fond sombre. */
+.efh-teams .efh-section-head h2{color:#fff}
+.efh-teams .efh-section-head>p{color:#fff}
+
+/* Les statuts VICTOIRE, MATCH NUL et DÉFAITE conservent leurs styles d'origine. */
 @media(max-width:900px){.efh-navigation-groups{grid-template-columns:1fr}}
 @media(max-width:600px){.efh-navigation-groups{gap:8px;margin:12px 0 55px}.efh-navigation-group{padding:18px 15px}.efh-navigation-heading h2{font-size:29px}.efh-navigation-heading p{font-size:10px}.efh-navigation-links button{min-height:44px}.efh-navigation-links button strong{font-size:12px}}
