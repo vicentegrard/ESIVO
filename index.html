@@ -6455,7 +6455,8 @@ body {
 
   <link rel="stylesheet" href="esivo-home-premium.css">
   <link rel="stylesheet" href="esivo-design-system.css">
-  <link rel="stylesheet" href="esivo-home-editorial.css?v=20261210-2">
+  <link rel="stylesheet" href="esivo-home-football.css?v=20261211-1">
+<link rel="stylesheet" href="esivo-home-editorial.css?v=20261210-2">
   <link rel="stylesheet" href="esivo-calendar-editorial.css">
   <link rel="stylesheet" href="esivo-calendar-fixtures.css?v=20261210-1">
   <link rel="stylesheet" href="esivo-results-editorial.css?v=20261210-1">
@@ -6545,76 +6546,70 @@ body {
   </div>
 </div>
 
-<main id="app" class="esivo-home editorial-home">
-  <section class="editorial-hero" aria-labelledby="homeHeroTitle">
-    <div class="editorial-hero-image" aria-hidden="true"></div>
-    <div class="editorial-hero-content">
-      <span class="editorial-kicker">LE CLUB · LA PASSION · LE COLLECTIF</span>
-      <h2 id="homeHeroTitle">ENSEMBLE.<span>PLUS FORTS.</span></h2>
-      <p>Un club, plusieurs générations, une même passion. Bienvenue dans l'univers de l'Entente Sportive Intercommunale Vallée de l'Orne.</p>
-      <div class="editorial-actions">
-        <button type="button" class="editorial-button editorial-button-red" onclick="showPage('Calendrier')">LES PROCHAINES RENCONTRES <b aria-hidden="true">↗</b></button>
-        <button type="button" class="editorial-button editorial-button-outline" onclick="showPage('Contacts')">DÉCOUVRIR LE CLUB</button>
+<main id="app" class="esivo-home esivo-football-home">
+  <section class="efh-hero" aria-labelledby="homeHeroTitle">
+    <div class="efh-hero-photo" aria-hidden="true"></div>
+    <div class="efh-hero-top"><span class="efh-brand">ESIVO</span><span>ENTENTE SPORTIVE INTERCOMMUNALE<br>VALLÉE DE L'ORNE</span><span class="efh-season">SAISON 2026 / 2027</span></div>
+    <div class="efh-hero-copy">
+      <span class="efh-kicker"><i></i> LE FOOTBALL, ENSEMBLE</span>
+      <h2 id="homeHeroTitle">ICI, C'EST<br><em>NOTRE CLUB.</em></h2>
+      <p>Bienvenue à l'ESIVO. Retrouvez les matchs, les équipes et toute la vie du club en quelques secondes.</p>
+      <div class="efh-hero-actions">
+        <button type="button" class="efh-btn efh-btn-primary" onclick="showPage('Calendrier')">VOIR LES MATCHS <b>→</b></button>
+        <button type="button" class="efh-btn efh-btn-ghost" onclick="showPage('Contacts')">DÉCOUVRIR LE CLUB</button>
       </div>
     </div>
-    <div class="editorial-hero-meta"><span>ESIVO</span><i></i><small>SAISON 2026 / 2027</small></div>
-    <div class="editorial-hero-index">01 — 03</div>
+    <div class="efh-hero-bottom"><span>UN CLUB · PLUSIEURS GÉNÉRATIONS</span><span>VALLÉE DE L'ORNE · NORMANDIE</span></div>
   </section>
 
-  <div class="editorial-ticker" aria-label="L'esprit ESIVO">
-    <div>UN CLUB <b>✳</b> UN TERRITOIRE <b>✳</b> UNE PASSION <b>✳</b> ENSEMBLE, PLUS FORTS <b>✳</b> UN CLUB <b>✳</b> UN TERRITOIRE <b>✳</b> UNE PASSION <b>✳</b></div>
-  </div>
-
-  <section class="editorial-story" aria-label="L'esprit du club">
-    <div class="editorial-story-photo"><span>DEPUIS NOS TERRITOIRES</span></div>
-    <div class="editorial-story-copy">
-      <span class="editorial-overline">BIEN PLUS QUE DU FOOTBALL</span>
-      <h2>LE GOÛT<br>DU <em>COLLECTIF.</em></h2>
-      <p>Des plus jeunes aux équipes seniors, l'ESIVO rassemble joueurs, éducateurs, bénévoles et familles autour d'une même énergie : faire vivre le football et l'esprit d'équipe dans la Vallée de l'Orne.</p>
-      <button type="button" class="editorial-text-link" onclick="showPage('Contacts')">RENCONTRER LE CLUB <b aria-hidden="true">↗</b></button>
-      <span class="editorial-story-number">01<span>/</span> L'ESPRIT ESIVO</span>
-    </div>
+  <section class="efh-shortcuts" aria-label="Accès rapides">
+    <a href="#efh-match-center" class="efh-shortcut efh-shortcut-main"><span class="efh-shortcut-icon">⚽</span><span><small>LE WEEK-END</small><strong>Matchs & résultats</strong></span><b>↘</b></a>
+    <button type="button" class="efh-shortcut" onclick="showPage('Classements')"><span class="efh-shortcut-icon">▤</span><span><small>COMPÉTITIONS</small><strong>Classements</strong></span><b>↗</b></button>
+    <button type="button" class="efh-shortcut" onclick="showPage('Galerie photos')"><span class="efh-shortcut-icon">▧</span><span><small>AU CŒUR DU CLUB</small><strong>Photos</strong></span><b>↗</b></button>
+    <button type="button" class="efh-shortcut" onclick="showPage('Communauté')"><span class="efh-shortcut-icon">◎</span><span><small>ESPRIT D'ÉQUIPE</small><strong>Communauté</strong></span><b>↗</b></button>
   </section>
 
-  <section class="editorial-matchday" aria-labelledby="homeWeekendTitle">
-    <div class="editorial-section-heading">
-      <div><span class="editorial-overline">LE RENDEZ-VOUS DU CLUB</span><h2 id="homeWeekendTitle">LE TERRAIN<br><em>NOUS RASSEMBLE.</em></h2></div>
-      <button type="button" class="editorial-text-link" onclick="showPage('Calendrier')">TOUS LES MATCHS <b aria-hidden="true">↗</b></button>
+  <section class="efh-match-center" id="efh-match-center" aria-labelledby="homeWeekendTitle">
+    <div class="efh-section-head">
+      <div><span class="efh-overline">SUIVRE LE CLUB</span><h2 id="homeWeekendTitle">LE RENDEZ-VOUS<br><em>DU TERRAIN.</em></h2></div>
+      <button type="button" class="efh-link" onclick="showPage('Calendrier')">TOUS LES MATCHS <b>→</b></button>
     </div>
-    <div class="editorial-scoreboard">
-      <article class="editorial-live-panel">
-        <div class="editorial-panel-heading"><div><span>À SUIVRE</span><h3>Prochaines rencontres</h3></div><b class="editorial-status"><i></i> À VENIR</b></div>
+    <div class="efh-scoreboard">
+      <article class="efh-match-panel">
+        <div class="efh-panel-title"><span class="efh-panel-icon">◷</span><div><small>À VENIR</small><h3>Prochaines rencontres</h3></div><button type="button" onclick="showPage('Calendrier')">VOIR TOUT →</button></div>
         <div id="weekendMatches" class="weekend-list"><p class="empty-state">Chargement des rencontres...</p></div>
       </article>
-      <article class="editorial-results-panel">
-        <div class="editorial-panel-heading"><div><span>LE BILAN</span><h3>Derniers résultats</h3></div><b class="editorial-status editorial-status-light">RÉSULTATS</b></div>
+      <article class="efh-match-panel efh-results-panel">
+        <div class="efh-panel-title"><span class="efh-panel-icon">✓</span><div><small>LES DERNIERS SCORES</small><h3>Résultats récents</h3></div><button type="button" onclick="showPage('Résultats')">VOIR TOUT →</button></div>
         <div id="weekendResults" class="weekend-list"><p class="empty-state">Chargement des résultats...</p></div>
       </article>
     </div>
   </section>
 
-  <button type="button" class="editorial-prono" onclick="showPage('Pronostics')">
-    <span class="editorial-prono-index">P.</span>
-    <span class="editorial-prono-copy"><small>À VOUS DE JOUER</small><strong>ET SI VOUS AVIEZ LE BON SCORE ?</strong><span>Faites vos pronostics, défiez la communauté et grimpez au classement.</span></span>
-    <span class="editorial-prono-link">JOUER MAINTENANT <b aria-hidden="true">↗</b></span>
-  </button>
-
-  <section class="editorial-universe" aria-labelledby="homeExploreTitle">
-    <div class="editorial-section-heading">
-      <div><span class="editorial-overline">TOUT L'UNIVERS ESIVO</span><h2 id="homeExploreTitle">LE CLUB.<br><em>À PORTÉE DE MAIN.</em></h2></div>
-      <span class="editorial-universe-note">SUIVEZ CHAQUE TEMPS FORT<br>DE LA VIE DU CLUB.</span>
+  <section class="efh-teams" aria-labelledby="efh-teams-title">
+    <div class="efh-section-head"><div><span class="efh-overline">DU PLUS PETIT AU PLUS GRAND</span><h2 id="efh-teams-title">TOUTES NOS<br><em>ÉQUIPES.</em></h2></div><p>Un club qui rassemble les jeunes, les seniors, les féminines et les vétérans autour du même maillot.</p></div>
+    <div class="efh-team-grid">
+      <button type="button" onclick="showPage('Calendrier')" class="efh-team-card efh-team-youth"><span>01 / FORMATION</span><strong>JEUNES</strong><small>U7 · U9 · U11 · U13 · U18</small><b>→</b></button>
+      <button type="button" onclick="showPage('Calendrier')" class="efh-team-card efh-team-senior"><span>02 / COMPÉTITION</span><strong>SENIORS</strong><small>A · B · C</small><b>→</b></button>
+      <button type="button" onclick="showPage('Calendrier')" class="efh-team-card efh-team-women"><span>03 / FÉMININES</span><strong>FÉMININES</strong><small>LE FOOT AU FÉMININ</small><b>→</b></button>
+      <button type="button" onclick="showPage('Calendrier')" class="efh-team-card efh-team-vets"><span>04 / EXPÉRIENCE</span><strong>VÉTÉRANS</strong><small>LA PASSION À TOUT ÂGE</small><b>→</b></button>
     </div>
-    <div class="editorial-links">
-      <button class="editorial-link editorial-link-feature" onclick="showPage('Calendrier')"><span>01 / MATCHDAY</span><strong>LE<br>CALENDRIER</strong><small>TOUTES NOS RENCONTRES</small><b aria-hidden="true">↗</b></button>
-      <button class="editorial-link editorial-link-red" onclick="showPage('Résultats')"><span>02 / SCORES</span><strong>LES<br>RÉSULTATS</strong><small>LES SCORES DU WEEK-END</small><b aria-hidden="true">↗</b></button>
-      <button class="editorial-link" onclick="showPage('Classements')"><span>03 / COMPÉTITION</span><strong>LES<br>CLASSEMENTS</strong><small>SUIVRE NOS ÉQUIPES</small><b aria-hidden="true">↗</b></button>
-      <button class="editorial-link" onclick="showPage('Galerie photos')"><span>04 / SOUVENIRS</span><strong>LA<br>GALERIE</strong><small>LES MOMENTS DU CLUB</small><b aria-hidden="true">↗</b></button>
-      <button class="editorial-link" onclick="showPage('Communauté')"><span>05 / ENSEMBLE</span><strong>LA<br>COMMUNAUTÉ</strong><small>LES MEMBRES DE L'ESIVO</small><b aria-hidden="true">↗</b></button>
-      <button class="editorial-link" onclick="showPage('Contacts')"><span>06 / CONTACT</span><strong>NOUS<br>REJOINDRE</strong><small>LES INTERLOCUTEURS DU CLUB</small><b aria-hidden="true">↗</b></button>
+    <p class="efh-team-note">Retrouvez les calendriers et les informations de chaque catégorie dans la rubrique Matchs.</p>
+  </section>
+
+  <button type="button" class="efh-prono" onclick="showPage('Pronostics')"><span class="efh-prono-ball">P.</span><span><small>LE PETIT DÉFI DU CLUB</small><strong>ET TOI, TU VOIS QUEL SCORE ?</strong><em>Fais tes pronostics, défie la communauté et grimpe au classement.</em></span><b>JOUER →</b></button>
+
+  <section class="efh-club" aria-label="La vie du club">
+    <div class="efh-club-copy"><span class="efh-overline">BIEN PLUS QU'UN MATCH</span><h2>LA PASSION<br>SE <em>PARTAGE.</em></h2><p>Joueurs, éducateurs, bénévoles, familles et supporters : l'ESIVO vit grâce à toutes celles et ceux qui font le club.</p><button type="button" class="efh-btn efh-btn-primary" onclick="showPage('Contacts')">RENCONTRER LE CLUB <b>→</b></button></div>
+    <div class="efh-club-links">
+      <button type="button" onclick="showPage('Galerie photos')"><span>01</span><strong>Galerie photos</strong><b>↗</b></button>
+      <button type="button" onclick="showPage('Communauté')"><span>02</span><strong>Communauté</strong><b>↗</b></button>
+      <button type="button" onclick="showPage('Contacts')"><span>03</span><strong>Contacts & infos</strong><b>↗</b></button>
+      <button type="button" onclick="showPage('Pronostics')"><span>04</span><strong>Pronostics</strong><b>↗</b></button>
     </div>
   </section>
 
-  <footer class="editorial-footer"><div><strong>ESIVO</strong><span>ENTENTE SPORTIVE INTERCOMMUNALE<br>VALLÉE DE L'ORNE</span></div><small>UN CLUB · UN TERRITOIRE · UNE PASSION</small><b>2026 / 2027</b></footer>
+  <footer class="efh-footer"><strong>ESIVO</strong><span>ENTENTE SPORTIVE INTERCOMMUNALE VALLÉE DE L'ORNE</span><span>UN CLUB · UN TERRITOIRE · UNE PASSION</span><b>2026 / 2027</b></footer>
 </main>
 
 <!-- FENÊTRE DE RECADRAGE PHOTO -->
