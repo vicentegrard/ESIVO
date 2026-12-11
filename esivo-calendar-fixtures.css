@@ -196,3 +196,473 @@
   #app .mc-calendar-premium .mc-fixture{transition:none}
   #app .mc-calendar-premium .mc-fixture-clickable:hover{transform:none}
 }
+
+
+/* ==========================================================
+   ESIVO — CALENDRIER 2026 : TABLEAU DES RENCONTRES
+   Remplace les affiches par une lecture éditoriale, sobre
+   et immédiatement scannable. Les données et interactions
+   restent portées par le HTML/JavaScript existant.
+========================================================== */
+#app .calendar-editorial-page .mc-calendar-premium{
+  max-width:1180px;
+  margin:0 auto;
+  gap:24px;
+}
+
+/* Prochain match : bandeau de programme, plus une affiche */
+#app .calendar-editorial-page .mc-calendar-premium .mc-hero{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:
+    "top top"
+    "heading competition"
+    "teams teams"
+    "details details";
+  align-items:center;
+  gap:18px 24px;
+  min-height:0;
+  padding:24px 30px 22px;
+  overflow:hidden;
+  isolation:isolate;
+  border:1px solid #d8d1c5;
+  border-left:5px solid #e84a42;
+  border-radius:3px;
+  background:#f4f0e8;
+  color:#111318;
+  box-shadow:none;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-hero:before{display:none}
+#app .calendar-editorial-page .mc-calendar-premium .mc-top{
+  grid-area:top;
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:12px;
+  border-bottom:1px solid #d9d2c7;
+  color:#68645f;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1.6px;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-top span:first-child{color:#111318}
+#app .calendar-editorial-page .mc-calendar-premium .mc-heading{
+  grid-area:heading;
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:0;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-eyebrow{
+  color:#b52f37;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1.6px;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-heading h2{
+  margin:5px 0 0;
+  color:#111318;
+  font-size:clamp(23px,3vw,34px);
+  line-height:1;
+  letter-spacing:-.7px;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-live-label{
+  padding:7px 10px;
+  border:1px solid #e1b5b2;
+  border-radius:2px;
+  background:#f8e5e1;
+  color:#9d252e;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-competition{
+  grid-area:competition;
+  justify-content:flex-end;
+  margin:0;
+  color:#6d665c;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+  text-align:right;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-competition:before,
+#app .calendar-editorial-page .mc-calendar-premium .mc-competition:after{display:none}
+#app .calendar-editorial-page .mc-calendar-premium .mc-main-teams{
+  grid-area:teams;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);
+  align-items:center;
+  gap:16px;
+  max-width:760px;
+  width:100%;
+  margin:0 auto;
+  padding:17px 0;
+  border-top:1px solid #e0d9ce;
+  border-bottom:1px solid #e0d9ce;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-team{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-team:last-child{
+  flex-direction:row-reverse;
+  text-align:right;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-team img{
+  width:54px;
+  height:54px;
+  padding:4px;
+  border:1px solid #e1dbd1;
+  border-radius:50%;
+  background:#fff;
+  filter:none;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-team strong{
+  color:#111318;
+  font-size:clamp(12px,1.4vw,16px);
+  font-weight:900;
+  line-height:1.2;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-vs{
+  color:#b52f37;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:1px;
+  text-align:center;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-main-details{
+  grid-area:details;
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:8px 22px;
+  margin:0;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-main-details span{
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:#55514c;
+  font-size:10px;
+  font-weight:750;
+}
+
+/* En-tête de la liste : une vraie grille de programme */
+#app .calendar-editorial-page .mc-calendar-premium .mc-list-heading{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:14px;
+  margin:8px 0 0;
+  padding:0 0 12px;
+  border-bottom:2px solid #e84a42;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-list-heading .mc-eyebrow{
+  color:#c8a64b;
+  font-size:9px;
+  letter-spacing:1.7px;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-list-heading h3{
+  margin:5px 0 0;
+  color:#f4f0e8;
+  font-size:clamp(20px,3vw,27px);
+  letter-spacing:-.4px;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-count{
+  padding:7px 10px;
+  border:1px solid rgba(200,166,75,.38);
+  border-radius:2px;
+  background:rgba(200,166,75,.1);
+  color:#e0c77f;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.8px;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixtures{
+  display:flex;
+  flex-direction:column;
+  gap:0;
+  border-top:1px solid rgba(244,240,232,.16);
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture:not(.mc-fixture-plateau){
+  display:grid;
+  grid-template-columns:76px minmax(0,1fr) 190px;
+  align-items:center;
+  gap:18px;
+  min-width:0;
+  padding:15px 16px;
+  border:0;
+  border-bottom:1px solid rgba(244,240,232,.15);
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture:not(.mc-fixture-plateau):before{display:none}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture-clickable:hover{
+  transform:none;
+  border-color:rgba(244,240,232,.24);
+  background:rgba(244,240,232,.055);
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-date{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:4px;
+  min-height:0;
+  padding:0 12px 0 0;
+  border:0;
+  border-right:1px solid rgba(244,240,232,.2);
+  text-align:left;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-date strong{
+  color:#f4f0e8;
+  font-size:15px;
+  font-weight:900;
+  letter-spacing:.4px;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-date span{
+  color:#e98a83;
+  font-size:10px;
+  font-weight:800;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture-teams{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture-team{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture-team:last-child{
+  justify-content:flex-end;
+  text-align:right;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture-team img{
+  width:32px;
+  height:32px;
+  flex:0 0 32px;
+  padding:2px;
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:50%;
+  background:#fff;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture-team strong{
+  color:#f4f0e8;
+  font-size:12px;
+  font-weight:800;
+  line-height:1.25;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture-vs{
+  color:#c8a64b;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.8px;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture-meta{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-end;
+  gap:5px 7px;
+  min-width:0;
+  color:#b9b6b1;
+  font-size:9px;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture-meta>span{
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  line-height:1.4;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture-meta .mc-location{
+  padding-left:7px;
+  border-left:1px solid rgba(244,240,232,.25);
+  color:#e98a83;
+  font-weight:900;
+  letter-spacing:.5px;
+}
+#app .calendar-editorial-page .mc-calendar-premium .mc-fixture-meta .fixture-postponed{
+  color:#f2c66d;
+  font-size:9px;
+}
+
+/* Les plateaux jeunes gardent leurs listes d'équipes et leurs lieux,
+   mais adoptent le même langage visuel sobre. */
+#app .calendar-editorial-page .mc-fixture-plateau{
+  display:block;
+  margin:0;
+  padding:18px 20px;
+  border:0;
+  border-bottom:1px solid rgba(244,240,232,.15);
+  border-radius:0;
+  background:rgba(244,240,232,.035);
+  box-shadow:none;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-organizer{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding-bottom:13px;
+  border-bottom:1px solid rgba(244,240,232,.12);
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-organizer>img,
+#app .calendar-editorial-page .mc-fixture-plateau .u9-next-organizer img{
+  width:40px;
+  height:40px;
+  padding:4px;
+  border:1px solid rgba(255,255,255,.14);
+  border-radius:50%;
+  background:#fff;
+  object-fit:contain;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-organizer-text span,
+#app .calendar-editorial-page .mc-fixture-plateau .u11-section-title span,
+#app .calendar-editorial-page .mc-fixture-plateau .u11-event-details>div>span{
+  color:#c8a64b;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-organizer-text strong,
+#app .calendar-editorial-page .mc-fixture-plateau .u11-team strong,
+#app .calendar-editorial-page .mc-fixture-plateau .u11-section-title strong,
+#app .calendar-editorial-page .mc-fixture-plateau .u11-event-details strong{
+  color:#f4f0e8;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-organizer-text small,
+#app .calendar-editorial-page .mc-fixture-plateau .u11-event-details small{
+  color:#b9b6b1;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-category{
+  margin-left:auto;
+  padding:5px 8px;
+  border:1px solid rgba(232,74,66,.35);
+  color:#f08b93;
+  font-size:9px;
+  font-weight:900;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-teams-section{padding:14px 0}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-teams-grid{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-team{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 9px;
+  border:1px solid rgba(244,240,232,.13);
+  background:rgba(244,240,232,.045);
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-team img{
+  width:25px;
+  height:25px;
+  object-fit:contain;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-team strong{font-size:10px}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-event-details{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+  padding-top:13px;
+  border-top:1px solid rgba(244,240,232,.12);
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-event-details>div{
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-event-details strong{font-size:11px}
+
+/* Le prochain match U11/U9 : bloc d'information simple, pas une affiche */
+#app .calendar-editorial-page .u11-next-plateau{
+  margin:0 0 16px;
+  padding:16px 18px;
+  border:1px solid rgba(200,166,75,.28);
+  border-left:4px solid #e84a42;
+  border-radius:2px;
+  background:rgba(244,240,232,.045);
+  box-shadow:none;
+}
+#app .calendar-editorial-page .u11-next-plateau .u11-next-header{
+  display:flex;
+  justify-content:space-between;
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(244,240,232,.13);
+  color:#e98a83;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1px;
+}
+#app .calendar-editorial-page .u11-next-plateau .u11-next-date strong,
+#app .calendar-editorial-page .u11-next-plateau .u11-next-location strong{color:#f4f0e8}
+#app .calendar-editorial-page .u11-next-plateau .u11-next-date span,
+#app .calendar-editorial-page .u11-next-plateau .u11-next-location span{color:#b9b6b1}
+#app .calendar-editorial-page .u11-next-plateau .u11-next-teams{gap:12px}
+#app .calendar-editorial-page .u11-next-plateau .u11-next-teams img{background:#fff;border-radius:50%;padding:3px}
+#app .calendar-editorial-page .u11-next-plateau .u11-next-teams strong{color:#f4f0e8}
+
+@media(max-width:700px){
+  #app .calendar-editorial-page .mc-calendar-premium{gap:18px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-hero{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"top" "heading" "competition" "teams" "details";
+    gap:13px;
+    padding:17px 14px;
+  }
+  #app .calendar-editorial-page .mc-calendar-premium .mc-top{font-size:8px;letter-spacing:1px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-heading{justify-content:space-between;gap:8px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-heading h2{font-size:clamp(22px,7vw,29px)}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-live-label{padding:6px 8px;font-size:8px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-competition{justify-content:flex-start;text-align:left}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-main-teams{grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);gap:7px;padding:13px 0}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-team{flex-direction:column;gap:6px;text-align:center}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-team:last-child{flex-direction:column;text-align:center}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-team img{width:42px;height:42px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-team strong{font-size:10px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-main-details{justify-content:flex-start;gap:7px 14px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-main-details span{font-size:9px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-list-heading{align-items:flex-end}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-list-heading h3{font-size:19px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-fixture:not(.mc-fixture-plateau){
+    grid-template-columns:52px minmax(0,1fr);
+    gap:8px 10px;
+    padding:12px 8px;
+  }
+  #app .calendar-editorial-page .mc-calendar-premium .mc-date{grid-column:1;grid-row:1;min-height:44px;padding-right:7px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-date strong{font-size:12px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-date span{font-size:9px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-fixture-teams{grid-column:2;grid-row:1;gap:5px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-fixture-team{flex-direction:column;gap:4px;text-align:center}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-fixture-team:last-child{align-items:center;text-align:center}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-fixture-team img{width:27px;height:27px;flex-basis:27px}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-fixture-team strong{font-size:9px;line-height:1.15;text-align:center}
+  #app .calendar-editorial-page .mc-calendar-premium .mc-fixture-meta{
+    grid-column:2;
+    grid-row:2;
+    justify-content:center;
+    padding-top:7px;
+    border-top:1px solid rgba(244,240,232,.1);
+    font-size:8px;
+  }
+  #app .calendar-editorial-page .mc-fixture-plateau{padding:13px 10px}
+  #app .calendar-editorial-page .mc-fixture-plateau .u11-teams-grid{gap:6px}
+  #app .calendar-editorial-page .mc-fixture-plateau .u11-team{padding:5px 6px}
+  #app .calendar-editorial-page .mc-fixture-plateau .u11-event-details{grid-template-columns:1fr;gap:10px}
+  #app .calendar-editorial-page .u11-next-plateau{padding:13px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .calendar-editorial-page .mc-fixture{transition:none}
+}
