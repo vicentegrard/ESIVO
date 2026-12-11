@@ -49,3 +49,147 @@
  #app .results-editorial-page .results-editorial-content{padding:16px 10px}
  #app .results-editorial-page .results-editorial-content .calendar-editorial-results-heading{align-items:flex-start;gap:8px;flex-direction:column}
 }
+
+
+/* ==========================================================
+   ESIVO — RÉSULTATS : ALIGNEMENT SUR LE TABLEAU DU CALENDRIER
+   Même langage graphique, avec les scores et statuts conservés.
+========================================================== */
+#app .results-editorial-page .mc-results{gap:22px;max-width:1180px;margin:0 auto}
+#app .results-editorial-page .mc-results .mc-hero{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"top top" "heading competition" "teams teams" "details details";
+  align-items:center;gap:16px 24px;min-height:0;padding:24px 30px;
+  overflow:hidden;border:1px solid #d8d1c5;border-left:5px solid #e84a42;
+  border-radius:3px;background:#f4f0e8;color:#111318;box-shadow:none;
+}
+#app .results-editorial-page .mc-results .mc-hero:before{display:none}
+#app .results-editorial-page .mc-results .mc-top{
+  grid-area:top;display:flex;justify-content:space-between;gap:12px;
+  padding-bottom:12px;border-bottom:1px solid #d9d2c7;
+  color:#68645f;font-size:9px;font-weight:800;letter-spacing:1.5px
+}
+#app .results-editorial-page .mc-results .mc-top span:first-child{color:#111318}
+#app .results-editorial-page .mc-results .mc-heading{grid-area:heading;display:flex;align-items:center;gap:12px;margin:0}
+#app .results-editorial-page .mc-results .mc-eyebrow{color:#b52f37;font-size:9px;font-weight:900;letter-spacing:1.5px}
+#app .results-editorial-page .mc-results .mc-heading h2{margin:5px 0 0;color:#111318;font-size:clamp(23px,3vw,34px);line-height:1;letter-spacing:-.7px}
+#app .results-editorial-page .mc-results .mc-live-label{padding:7px 10px;border:1px solid #d8d1c5;border-radius:2px;background:#e8e3d9;color:#55514c;font-size:9px;font-weight:900;letter-spacing:1px}
+#app .results-editorial-page .mc-results .mc-competition{
+  grid-area:competition;display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  margin:0;color:#6d665c;font-size:10px;font-weight:800;letter-spacing:.5px;text-align:right
+}
+#app .results-editorial-page .mc-results .mc-competition:before,
+#app .results-editorial-page .mc-results .mc-competition:after{display:none}
+#app .results-editorial-page .mc-results .mc-result-main{
+  grid-area:teams;display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);
+  align-items:center;gap:16px;max-width:760px;width:100%;margin:0 auto;
+  padding:16px 0;border-top:1px solid #e0d9ce;border-bottom:1px solid #e0d9ce
+}
+#app .results-editorial-page .mc-results .mc-result-team{display:flex;align-items:center;gap:12px;min-width:0}
+#app .results-editorial-page .mc-results .mc-result-team:last-child{flex-direction:row-reverse;text-align:right}
+#app .results-editorial-page .mc-results .mc-result-team img{width:52px;height:52px;padding:4px;border:1px solid #e1dbd1;border-radius:50%;background:#fff;filter:none}
+#app .results-editorial-page .mc-results .mc-result-team strong{color:#111318;font-size:clamp(12px,1.4vw,16px);font-weight:900;line-height:1.2}
+#app .results-editorial-page .mc-results .mc-result-score{display:flex;flex-direction:column;align-items:center;gap:7px}
+#app .results-editorial-page .mc-results .mc-result-score>strong{color:#111318;font-size:clamp(27px,3.2vw,38px);font-weight:900;letter-spacing:.5px}
+#app .results-editorial-page .mc-results .mc-result-score>span{padding:5px 7px;border-radius:2px;font-size:8px;font-weight:900;letter-spacing:.5px}
+#app .results-editorial-page .mc-results .mc-result-score .match-win{color:#176b3a;background:#dceee2}
+#app .results-editorial-page .mc-results .mc-result-score .match-draw{color:#806016;background:#f4eacb}
+#app .results-editorial-page .mc-results .mc-result-score .match-loss{color:#9d252e;background:#f5dfe0}
+#app .results-editorial-page .mc-results .mc-result-details{
+  grid-area:details;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;
+  margin:0;padding:0;border:0;color:#55514c;font-size:10px
+}
+#app .results-editorial-page .mc-results .mc-result-details span{color:inherit}
+
+/* Résultats précédents : mêmes lignes, avec le score au centre et le bilan à droite. */
+#app .results-editorial-page .mc-results-list{display:flex;flex-direction:column;gap:0;border-top:1px solid rgba(244,240,232,.16)}
+#app .results-editorial-page .mc-result-fixture:not(.u13-challenge-card){
+  display:grid;grid-template-columns:76px minmax(0,1fr) 190px;grid-template-rows:auto;
+  align-items:center;gap:12px 16px;min-width:0;margin:0;padding:14px;
+  border:0;border-bottom:1px solid rgba(244,240,232,.15);border-radius:0;
+  background:transparent;box-shadow:none;transition:background .15s ease
+}
+#app .results-editorial-page .mc-result-fixture:not(.u13-challenge-card):before{display:none}
+#app .results-editorial-page .mc-result-clickable:hover{transform:none;background:rgba(244,240,232,.055)}
+#app .results-editorial-page .mc-result-date{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-height:0;padding:0 12px 0 0;border:0;border-right:1px solid rgba(244,240,232,.2);text-align:left}
+#app .results-editorial-page .mc-result-date strong{color:#f4f0e8;font-size:14px;font-weight:900;letter-spacing:.3px}
+#app .results-editorial-page .mc-result-date span{color:#e98a83;font-size:10px;font-weight:800}
+#app .results-editorial-page .mc-result-fixture-teams{
+  grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);
+  align-items:center;gap:9px;min-width:0
+}
+#app .results-editorial-page .mc-result-fixture-team{display:flex;align-items:center;gap:9px;min-width:0;color:#f4f0e8;font-size:12px}
+#app .results-editorial-page .mc-result-fixture-team:last-child{justify-content:flex-end;text-align:right}
+#app .results-editorial-page .mc-result-fixture-team img{width:32px;height:32px;flex:0 0 32px;padding:2px;border:1px solid rgba(255,255,255,.13);border-radius:50%;background:#fff;object-fit:contain}
+#app .results-editorial-page .mc-result-fixture-team strong{min-width:0;color:#f4f0e8;font-size:12px;font-weight:800;line-height:1.2}
+#app .results-editorial-page .mc-result-fixture-score{padding:0;color:#f4f0e8;font-size:20px;font-weight:900;text-align:center;white-space:nowrap}
+#app .results-editorial-page .mc-result-meta{
+  grid-column:3;grid-row:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;
+  gap:5px 8px;min-width:0;margin:0;color:#b9b6b1;font-size:9px
+}
+#app .results-editorial-page .mc-result-meta>span{padding:0;border:0;border-radius:0;background:transparent;line-height:1.4}
+#app .results-editorial-page .mc-result-meta .match-win{color:#8ee0ae;font-weight:900}
+#app .results-editorial-page .mc-result-meta .match-draw{color:#f0cf75;font-weight:900}
+#app .results-editorial-page .mc-result-meta .match-loss{color:#ff9299;font-weight:900}
+
+/* Plateaux et bilans jeunes : présentation harmonisée, contenu intégralement conservé. */
+#app .results-editorial-page .mc-results-list .u13-challenge-card{
+  display:block;margin:0;padding:16px 18px;border:0;border-bottom:1px solid rgba(244,240,232,.15);
+  border-radius:0;background:rgba(244,240,232,.035);box-shadow:none
+}
+#app .results-editorial-page .u13-challenge-card .u11-organizer{display:flex;align-items:center;gap:12px;padding:0 0 12px;border-bottom:1px solid rgba(244,240,232,.12);background:transparent}
+#app .results-editorial-page .u13-challenge-card .u11-organizer>img{width:40px;height:40px;flex:0 0 40px;padding:4px;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:#fff;object-fit:contain}
+#app .results-editorial-page .u13-challenge-card .u11-organizer-text span,
+#app .results-editorial-page .u13-challenge-card .u11-section-title span,
+#app .results-editorial-page .u13-challenge-card .u11-event-details>div>span{color:#c8a64b;font-size:9px;font-weight:900;letter-spacing:1px}
+#app .results-editorial-page .u13-challenge-card .u11-organizer-text strong,
+#app .results-editorial-page .u13-challenge-card .u11-team strong,
+#app .results-editorial-page .u13-challenge-card .u11-section-title strong,
+#app .results-editorial-page .u13-challenge-card .u11-event-details strong{color:#f4f0e8}
+#app .results-editorial-page .u13-challenge-card .u11-organizer-text small,
+#app .results-editorial-page .u13-challenge-card .u13-challenge-results p,
+#app .results-editorial-page .u13-challenge-card .u11-event-details small{color:#b9b6b1}
+#app .results-editorial-page .u13-challenge-card .u11-category{margin-left:auto;padding:5px 8px;border:1px solid rgba(232,74,66,.35);color:#f08b93;font-size:9px;font-weight:900}
+#app .results-editorial-page .u13-challenge-card .u11-teams-section{padding:13px 0}
+#app .results-editorial-page .u13-challenge-card .u11-teams-grid{display:flex;flex-wrap:wrap;gap:8px}
+#app .results-editorial-page .u13-challenge-card .u11-team{display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid rgba(244,240,232,.13);background:rgba(244,240,232,.045)}
+#app .results-editorial-page .u13-challenge-card .u11-team img{width:25px;height:25px;object-fit:contain}
+#app .results-editorial-page .u13-challenge-card .u11-team strong{font-size:10px}
+#app .results-editorial-page .u13-challenge-card .u13-challenge-results{padding:13px 0;border-top:1px solid rgba(244,240,232,.12)}
+#app .results-editorial-page .u13-challenge-card .u13-challenge-match{display:flex;flex-wrap:wrap;gap:8px}
+#app .results-editorial-page .u13-challenge-card .u13-challenge-match strong{padding:6px 9px;border:1px solid rgba(244,240,232,.12);font-size:10px}
+#app .results-editorial-page .u13-challenge-card .u13-challenge-match .match-win{color:#8ee0ae}
+#app .results-editorial-page .u13-challenge-card .u13-challenge-match .match-loss{color:#ff9299}
+#app .results-editorial-page .u13-challenge-card .u11-event-details{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:12px;border-top:1px solid rgba(244,240,232,.12)}
+#app .results-editorial-page .u13-challenge-card .u11-event-details>div{display:flex;flex-direction:column;gap:5px}
+#app .results-editorial-page .u13-challenge-card .u11-event-details strong{font-size:11px}
+
+@media(max-width:700px){
+  #app .results-editorial-page .mc-results .mc-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "heading" "competition" "teams" "details";gap:12px;padding:16px 13px}
+  #app .results-editorial-page .mc-results .mc-top{font-size:8px;letter-spacing:.9px}
+  #app .results-editorial-page .mc-results .mc-heading{justify-content:space-between;gap:7px}
+  #app .results-editorial-page .mc-results .mc-heading h2{font-size:clamp(21px,7vw,28px)}
+  #app .results-editorial-page .mc-results .mc-live-label{padding:6px 8px;font-size:8px}
+  #app .results-editorial-page .mc-results .mc-competition{justify-content:flex-start;text-align:left}
+  #app .results-editorial-page .mc-results .mc-result-main{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:6px;padding:12px 0}
+  #app .results-editorial-page .mc-results .mc-result-team,
+  #app .results-editorial-page .mc-results .mc-result-team:last-child{flex-direction:column;gap:6px;text-align:center}
+  #app .results-editorial-page .mc-results .mc-result-team img{width:40px;height:40px}
+  #app .results-editorial-page .mc-results .mc-result-team strong{font-size:10px}
+  #app .results-editorial-page .mc-results .mc-result-score>strong{font-size:clamp(23px,7vw,30px)}
+  #app .results-editorial-page .mc-results .mc-result-details{justify-content:flex-start;gap:6px 12px}
+  #app .results-editorial-page .mc-results-list .mc-result-fixture:not(.u13-challenge-card){grid-template-columns:50px minmax(0,1fr);gap:8px 9px;padding:11px 7px}
+  #app .results-editorial-page .mc-result-date{grid-column:1;grid-row:1;min-height:42px;padding-right:6px}
+  #app .results-editorial-page .mc-result-date strong{font-size:11px}
+  #app .results-editorial-page .mc-result-date span{font-size:9px}
+  #app .results-editorial-page .mc-result-fixture-teams{grid-column:2;grid-row:1;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:4px}
+  #app .results-editorial-page .mc-result-fixture-team,
+  #app .results-editorial-page .mc-result-fixture-team:last-child{flex-direction:column;align-items:center;gap:4px;text-align:center}
+  #app .results-editorial-page .mc-result-fixture-team img{width:26px;height:26px;flex-basis:26px}
+  #app .results-editorial-page .mc-result-fixture-team strong{font-size:9px;line-height:1.15;text-align:center}
+  #app .results-editorial-page .mc-result-fixture-score{font-size:16px}
+  #app .results-editorial-page .mc-result-meta{grid-column:2;grid-row:2;justify-content:center;padding-top:6px;border-top:1px solid rgba(244,240,232,.1);font-size:8px}
+  #app .results-editorial-page .mc-results-list .u13-challenge-card{padding:12px 9px}
+  #app .results-editorial-page .u13-challenge-card .u11-event-details{grid-template-columns:1fr;gap:9px}
+}
+@media(prefers-reduced-motion:reduce){#app .results-editorial-page .mc-result-fixture{transition:none}}
