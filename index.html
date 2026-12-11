@@ -6455,8 +6455,8 @@ body {
 
   <link rel="stylesheet" href="esivo-home-premium.css">
   <link rel="stylesheet" href="esivo-design-system.css">
-  <link rel="stylesheet" href="esivo-home-football.css?v=20261211-1">
 <link rel="stylesheet" href="esivo-home-editorial.css?v=20261210-2">
+  <link rel="stylesheet" href="esivo-home-football.css?v=20261211-2">
   <link rel="stylesheet" href="esivo-calendar-editorial.css">
   <link rel="stylesheet" href="esivo-calendar-fixtures.css?v=20261210-1">
   <link rel="stylesheet" href="esivo-results-editorial.css?v=20261210-1">
@@ -6562,11 +6562,24 @@ body {
     <div class="efh-hero-bottom"><span>UN CLUB · PLUSIEURS GÉNÉRATIONS</span><span>VALLÉE DE L'ORNE · NORMANDIE</span></div>
   </section>
 
-  <section class="efh-shortcuts" aria-label="Accès rapides">
-    <a href="#efh-match-center" class="efh-shortcut efh-shortcut-main"><span class="efh-shortcut-icon">⚽</span><span><small>LE WEEK-END</small><strong>Matchs & résultats</strong></span><b>↘</b></a>
-    <button type="button" class="efh-shortcut" onclick="showPage('Classements')"><span class="efh-shortcut-icon">▤</span><span><small>COMPÉTITIONS</small><strong>Classements</strong></span><b>↗</b></button>
-    <button type="button" class="efh-shortcut" onclick="showPage('Galerie photos')"><span class="efh-shortcut-icon">▧</span><span><small>AU CŒUR DU CLUB</small><strong>Photos</strong></span><b>↗</b></button>
-    <button type="button" class="efh-shortcut" onclick="showPage('Communauté')"><span class="efh-shortcut-icon">◎</span><span><small>ESPRIT D'ÉQUIPE</small><strong>Communauté</strong></span><b>↗</b></button>
+  <section class="efh-navigation-groups" aria-label="Explorer le site">
+    <article class="efh-navigation-group efh-navigation-football">
+      <div class="efh-navigation-heading"><span>01 / SUR LE TERRAIN</span><h2>LE <em>FOOTBALL</em></h2><p>Tout ce qui concerne nos équipes et leurs compétitions.</p></div>
+      <div class="efh-navigation-links">
+        <button type="button" onclick="showPage('Calendrier')"><span>⚽</span><strong>Calendrier & matchs</strong><b>↗</b></button>
+        <button type="button" onclick="showPage('Résultats')"><span>✓</span><strong>Résultats</strong><b>↗</b></button>
+        <button type="button" onclick="showPage('Classements')"><span>▤</span><strong>Classements</strong><b>↗</b></button>
+      </div>
+    </article>
+    <article class="efh-navigation-group efh-navigation-club">
+      <div class="efh-navigation-heading"><span>02 / ENSEMBLE AU CLUB</span><h2>LA VIE <em>DU CLUB</em></h2><p>Les images, les échanges et toutes les informations utiles.</p></div>
+      <div class="efh-navigation-links">
+        <button type="button" onclick="showPage('Galerie photos')"><span>▧</span><strong>Galerie photos</strong><b>↗</b></button>
+        <button type="button" onclick="showPage('Communauté')"><span>◎</span><strong>Communauté</strong><b>↗</b></button>
+        <button type="button" onclick="showPage('Contacts')"><span>✉</span><strong>Contacts & infos</strong><b>↗</b></button>
+        <button type="button" onclick="showPage('Pronostics')"><span>⚑</span><strong>Pronostics</strong><b>↗</b></button>
+      </div>
+    </article>
   </section>
 
   <section class="efh-match-center" id="efh-match-center" aria-labelledby="homeWeekendTitle">
