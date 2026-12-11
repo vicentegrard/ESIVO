@@ -107,3 +107,22 @@
 /* Les statuts VICTOIRE, MATCH NUL et DÉFAITE conservent leurs styles d'origine. */
 @media(max-width:900px){.efh-navigation-groups{grid-template-columns:1fr}}
 @media(max-width:600px){.efh-navigation-groups{gap:8px;margin:12px 0 55px}.efh-navigation-group{padding:18px 15px}.efh-navigation-heading h2{font-size:29px}.efh-navigation-heading p{font-size:10px}.efh-navigation-links button{min-height:44px}.efh-navigation-links button strong{font-size:12px}}
+
+
+/* Contraste renforcé sur les zones sombres de l'accueil. */
+.efh-match-center .efh-section-head h2{color:#fff}
+.efh-match-center .efh-link{color:#fff}
+.efh-footer strong{color:#fff}
+
+/* Accès dédié à l'espace membre, relié au système de compte existant. */
+.efh-account-access{display:flex;align-items:center;gap:22px;margin:0 0 76px;padding:26px 30px;background:#17191d;color:#fff;border-left:5px solid #e84a42}
+.efh-account-mark{display:grid;place-items:center;width:58px;height:58px;flex:none;border:1px solid rgba(255,255,255,.35);border-radius:50%;font-family:'Champions',Arial,sans-serif;font-size:19px;color:#fff}
+.efh-account-copy{min-width:0;flex:1}
+.efh-account-copy>span{display:block;color:#f18a83;font-size:8px;font-weight:800;letter-spacing:.15em}
+.efh-account-copy h2{margin:7px 0;font-family:'Champions',Arial,sans-serif;font-size:clamp(20px,2.5vw,30px);font-weight:400;color:#fff}
+.efh-account-copy h2 em{color:#e84a42;font-style:normal}
+.efh-account-copy p{max-width:620px;margin:0;color:#d0d1d3;font-size:11px;line-height:1.65}
+.efh-account-button{display:inline-flex;align-items:center;justify-content:center;gap:18px;min-height:48px;padding:0 18px;flex:none;border:0;background:#e84a42;color:#fff;font-family:'Champions',Arial,sans-serif;font-size:9px;letter-spacing:.04em;cursor:pointer}
+.efh-account-button:hover{background:#c93435}
+@media(max-width:900px){.efh-account-access{flex-wrap:wrap}.efh-account-copy{flex-basis:calc(100% - 85px)}.efh-account-button{margin-left:80px}}
+@media(max-width:600px){.efh-account-access{gap:13px;margin:0 0 55px;padding:19px 15px}.efh-account-mark{width:43px;height:43px;font-size:15px}.efh-account-copy{flex-basis:calc(100% - 58px)}.efh-account-copy h2{font-size:23px}.efh-account-copy p{font-size:10px}.efh-account-button{width:100%;margin-left:0;min-height:44px;font-size:8px}.efh-match-center .efh-section-head h2{font-size:clamp(38px,10.5vw,54px)}}
