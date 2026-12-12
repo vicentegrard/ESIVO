@@ -97,9 +97,57 @@
     const total=home+draw+away || 1;
     return [home/total,draw/total,away/total];
   };
+
+  const snapshotDepuisIntensites = (lambdaESIVO,lambdaAdverse,source,version,statistiques) => {
+    const probabilites=calculerProbabilites(lambdaESIVO,lambdaAdverse);
+    const cotes=probabilites.map(p=>Math.round((1/Math.max(0.025,p))*100)/100);
+    let scoreEstime=[0,0], meilleureProbabilite=-1;
+    for(let butsESIVO=0;butsESIVO<=7;butsESIVO++) for(let butsAdverse=0;butsAdverse<=7;butsAdverse++) {
+      const probabilite=poisson(lambdaESIVO,butsESIVO)*poisson(lambdaAdverse,butsAdverse);
+      if(probabilite>meilleureProbabilite){meilleureProbabilite=probabilite;scoreEstime=[butsESIVO,butsAdverse];}
+    }
+    return {
+      probabilites:probabilites.map(p=>Math.round(p*1000)/10),
+      cotes,lambdaESIVO,lambdaAdverse,scoreEstime,source,version,statistiques
+    };
+  };
   const cotesDepuisClassement = async (match) => {
     const version = "poisson-v4";
     const equipeESIVO = nomClubPronostic(match.equipe);
+    const adversaireNormalise=norm(match.adversaire);
+    const estDomicileESIVO=match.domicile===true
+      || ["domicile","home"].includes(norm(match.domicile))
+      || norm(match.domicile).includes("esivo");
+
+    // Données communiquées par le club pour ces deux rencontres de coupe.
+    // Les intensités sont prudentes : Thury Harcourt B n'est pas déclaré
+    // forfait pour ce match et aucune statistique non communiquée ne lui est attribuée.
+    if(norm(match.equipe)==="seniors a" && adversaireNormalise.includes("cormelles")) {
+      const lambdaESIVO=estDomicileESIVO?1.55:1.42;
+      const lambdaAdverse=estDomicileESIVO?1.42:1.55;
+      return snapshotDepuisIntensites(
+        lambdaESIVO,lambdaAdverse,
+        "Estimation spécifique : bilans 2026-2027 ESIVO (D1 Groupe A, 6e/12) et Cormelles (D1 Groupe B, 8e/12)",
+        "poisson-v5-cormelles-thury",
+        {
+          esivo:{niveau:"Départemental 1 - Groupe A",position:6,equipes:12,joues:9,victoires:4,nuls:2,defaites:3,butsPour:19,butsContre:21,difference:-2},
+          adversaire:{niveau:"Départemental 1 - Groupe B",position:8,equipes:12,joues:10,victoires:3,nuls:2,defaites:5,butsPour:18,butsContre:22,difference:-4}
+        }
+      );
+    }
+    if(norm(match.equipe)==="seniors c" && adversaireNormalise.includes("thury")) {
+      const lambdaESIVO=estDomicileESIVO?1.20:1.05;
+      const lambdaAdverse=estDomicileESIVO?1.55:1.72;
+      return snapshotDepuisIntensites(
+        lambdaESIVO,lambdaAdverse,
+        "Estimation spécifique : bilan ESIVO C (D4 Groupe B, 8e/8) et classement de Thury Harcourt B (D3 Groupe A, 11e/11, forfait général). Le forfait n'est pas considéré comme un forfait pour cette rencontre.",
+        "poisson-v5-cormelles-thury",
+        {
+          esivo:{niveau:"Départemental 4 - Groupe B",position:8,equipes:8,joues:6,victoires:0,nuls:1,defaites:5,butsPour:5,butsContre:26,difference:-21,forfaits:1},
+          adversaire:{niveau:"Départemental 3 - Groupe A",position:11,equipes:11,forfaitGeneral:true,statistiquesDeMatchNonCommuniquees:true}
+        }
+      );
+    }
     const normaliserNom = value => norm(value).replace(/[^a-z0-9]/g, "");
     const statistiques = (club,index=0) => {
       if(!club) return null;
@@ -612,7 +660,14 @@
           };
           // Compatibilité avec une ancienne fiche incomplète : on initialise
           // son snapshot une seule fois, uniquement s'il n'existe pas encore.
-          if(!donneesExistantes.oddsSnapshot) {
+          const recalculCible = (norm(match.equipe)==="seniors a" && norm(match.adversaire).includes("cormelles"))
+            || (norm(match.equipe)==="seniors c" && norm(match.adversaire).includes("thury"));
+          const snapshotSpecialDejaApplique=donneesExistantes.oddsSnapshot?.version==="poisson-v5-cormelles-thury";
+          // Exception limitée à ces deux rencontres futures : remplacement
+          // unique des anciens snapshots par les estimations statistiques.
+          // Tous les autres snapshots restent immuables.
+          if(!donneesExistantes.oddsSnapshot || (recalculCible && !snapshotSpecialDejaApplique
+            && donneesExistantes.resultatComptabilise!==true && dateHeure(match)>now)) {
             const odds=await cotesDepuisClassement(match);
             miseAJour.oddsSnapshot=odds;
             miseAJour.versionModele=odds.version||"poisson-v4";
