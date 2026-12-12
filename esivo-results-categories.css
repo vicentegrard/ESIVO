@@ -311,3 +311,38 @@
     grid-template-columns:repeat(3,minmax(0,1fr));
   }
 }
+
+
+/* ESIVO — STATUTS DE RÉSULTAT : LIBELLÉS LONGS SUR PLUSIEURS LIGNES */
+#app .results-editorial-page .mc-results .mc-result-main{
+  grid-template-columns:minmax(0,1fr) minmax(150px,auto) minmax(0,1fr);
+}
+#app .results-editorial-page .mc-results .mc-result-score>span{
+  box-sizing:border-box;
+  width:max-content;
+  max-width:min(190px,100%);
+  min-width:0;
+  padding:6px 9px;
+  white-space:normal;
+  overflow-wrap:break-word;
+  text-align:center;
+  line-height:1.3;
+}
+@media(max-width:760px){
+  #app .results-editorial-page .mc-results .mc-result-main{
+    grid-template-columns:minmax(0,1fr) minmax(122px,38vw) minmax(0,1fr);
+    gap:6px;
+  }
+  #app .results-editorial-page .mc-results .mc-result-score>span{
+    max-width:100%;
+    padding:5px 6px;
+    font-size:7px;
+    line-height:1.25;
+  }
+}
+@media(max-width:360px){
+  #app .results-editorial-page .mc-results .mc-result-main{
+    grid-template-columns:minmax(0,1fr) minmax(112px,36vw) minmax(0,1fr);
+    gap:4px;
+  }
+}
