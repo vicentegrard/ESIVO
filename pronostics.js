@@ -134,11 +134,13 @@
       );
     }
     if(norm(match.equipe)==="seniors c" && adversaireNormalise.includes("thury")) {
+      // Le snapshot conserve toujours l'ordre ESIVO / adversaire.
+      // L'affichage convertit ensuite vers domicile / nul / extérieur.
       // Thury Harcourt B reçoit : ESIVO C joue à l'extérieur.
       const lambdaESIVO=1.05;
       const lambdaAdverse=1.72;
       return snapshotDepuisIntensites(
-        lambdaAdverse,lambdaESIVO,
+        lambdaESIVO,lambdaAdverse,
         "Estimation spécifique : match à Thury Harcourt (ESIVO C à l'extérieur). Bilan ESIVO C (D4 Groupe B, 8e/8) et classement de Thury Harcourt B (D3 Groupe A, 11e/11, forfait général). Le forfait n'est pas considéré comme un forfait pour cette rencontre.",
         "poisson-v5-cormelles-thury",
         {
@@ -643,6 +645,7 @@
       );
       let created=0;
       let dejaPreparees=0;
+      let cotesActualisees=0;
 
       for(const match of futures) {
         const ref=db().collection("pronostics").doc(match.id);
@@ -670,6 +673,7 @@
             const odds=await cotesDepuisClassement(match);
             miseAJour.oddsSnapshot=odds;
             miseAJour.versionModele=odds.version||"poisson-v4";
+            if(recalculCible) cotesActualisees++;
             miseAJour.oddsCreatedAt=donneesExistantes.oddsCreatedAt
               || firebase.firestore.FieldValue.serverTimestamp();
           }
@@ -684,7 +688,7 @@
 
       resultat = futures.length===0
         ? "Aucune rencontre future éligible trouvée dans le calendrier (type « match », date à venir, résultat non enregistré)."
-        : created+" nouvelle(s) rencontre(s) préparée(s). "+dejaPreparees+" rencontre(s) existantes synchronisées sans modifier leurs cotes.";
+        : created+" nouvelle(s) rencontre(s) préparée(s). "+dejaPreparees+" rencontre(s) existantes synchronisées. "+cotesActualisees+" cote(s) spécifique(s) actualisée(s).";
       await window.initialiserPronosticsPage();
       const messageApresChargement=document.getElementById("pronosticsMessage");
       if(messageApresChargement) messageApresChargement.textContent=resultat;
