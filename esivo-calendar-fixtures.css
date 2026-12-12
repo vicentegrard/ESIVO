@@ -893,3 +893,67 @@
   #app .calendar-editorial-page .u11-next-plateau{padding:12px 11px}
 }
 @media(prefers-reduced-motion:reduce){#app .calendar-editorial-page .mc-fixture{transition:none}}
+
+
+/* ==========================================================
+   ESIVO — PLATEAUX : GRILLE D'ÉQUIPES HOMOGÈNE
+   Même rendu sur calendrier et résultats, sans toucher aux données.
+========================================================== */
+#app .calendar-editorial-page .mc-fixture-plateau .u11-teams-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  align-items:stretch;
+  gap:12px;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-team{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:auto;
+  min-width:0;
+  min-height:132px;
+  padding:15px 10px;
+  gap:10px;
+  border:1px solid rgba(244,240,232,.14);
+  border-radius:12px;
+  background:rgba(244,240,232,.045);
+  text-align:center;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-team img{
+  display:block;
+  width:54px;
+  height:54px;
+  padding:5px;
+  border:0;
+  border-radius:12px;
+  background:#fff;
+  object-fit:contain;
+}
+#app .calendar-editorial-page .mc-fixture-plateau .u11-team strong{
+  display:block;
+  width:100%;
+  min-width:0;
+  font-size:11px;
+  line-height:1.25;
+  overflow-wrap:anywhere;
+  text-align:center;
+}
+@media(max-width:760px){
+  #app .calendar-editorial-page .mc-fixture-plateau .u11-teams-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+  }
+  #app .calendar-editorial-page .mc-fixture-plateau .u11-team{
+    min-height:112px;
+    padding:12px 8px;
+  }
+  #app .calendar-editorial-page .mc-fixture-plateau .u11-team img{
+    width:46px;height:46px;
+  }
+}
+@media(min-width:761px) and (max-width:980px){
+  #app .calendar-editorial-page .mc-fixture-plateau .u11-teams-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
