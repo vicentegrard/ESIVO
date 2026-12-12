@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#AA1A24">
+<link rel="stylesheet" href="esivo-rankings.css">
 <title>ESIVO | Application officielle</title>
 
 <style>
@@ -12492,7 +12493,7 @@ function showPage(page) {
     <div class="page-title"><h2>${page}</h2><p>Retrouvez les informations de l'ESIVO.</p></div>
   `;
 
-  if (pagesAvecEquipes.includes(page) && page !== "Calendrier" && page !== "Résultats") {
+  if (pagesAvecEquipes.includes(page) && page !== "Calendrier" && page !== "Résultats" && page !== "Classements") {
     html += `
       <div class="content-card">
         <h3>Sélectionner une équipe</h3>
@@ -13419,6 +13420,8 @@ if (badge) {
 
   if (page === "Calendrier" || page === "Résultats") {
     selectTeam("U7");
+  } else if (page === "Classements") {
+    selectTeam("U18");
   }
 
   if (page === "Pronostics" && typeof window.initialiserPronosticsPage === "function") {
@@ -13845,19 +13848,19 @@ async function selectTeam(equipe) {
     await chargerCalendriersFirebase();
   }
 
-  const titrePage = document.querySelector(".calendar-editorial-page h2") || document.querySelector(".results-editorial-page h2") || document.querySelector(".page-title h2");
+  const titrePage = document.querySelector(".calendar-editorial-page h2") || document.querySelector(".results-editorial-page h2") || document.querySelector(".rankings-editorial-page h2") || document.querySelector(".page-title h2");
   const texteTitrePage = titrePage ? titrePage.textContent.toUpperCase() : "";
-  const page = texteTitrePage.includes("CALENDRIER") ? "Calendrier" : texteTitrePage.includes("RÉSULTATS") ? "Résultats" : (titrePage ? titrePage.textContent : "");
+  const page = texteTitrePage.includes("CALENDRIER") ? "Calendrier" : texteTitrePage.includes("RÉSULTATS") ? "Résultats" : texteTitrePage.includes("CLASSEMENTS") ? "Classements" : (titrePage ? titrePage.textContent : "");
   const contenu = document.getElementById("teamContent");
 
-  if (page === "Calendrier" || page === "Résultats") {
+  if (page === "Calendrier" || page === "Résultats" || page === "Classements") {
     document.querySelectorAll(".calendar-category").forEach(bouton => {
       const actif = bouton.dataset.team === equipe;
       bouton.classList.toggle("active", actif);
       bouton.setAttribute("aria-pressed", actif ? "true" : "false");
     });
-    const titreEquipe = document.getElementById(page === "Calendrier" ? "calendarSelectedTeam" : "resultsSelectedTeam");
-    if (titreEquipe) titreEquipe.textContent = equipe.toUpperCase() + (page === "Calendrier" ? " · LES RENCONTRES" : " · LES RÉSULTATS");
+    const titreEquipe = document.getElementById(page === "Calendrier" ? "calendarSelectedTeam" : page === "Résultats" ? "resultsSelectedTeam" : "rankingsSelectedTeam");
+    if (titreEquipe) titreEquipe.textContent = equipe.toUpperCase() + (page === "Calendrier" ? " · LES RENCONTRES" : page === "Résultats" ? " · LES RÉSULTATS" : " · LE CLASSEMENT");
   }
 
   
