@@ -115,16 +115,14 @@
     const version = "poisson-v4";
     const equipeESIVO = nomClubPronostic(match.equipe);
     const adversaireNormalise=norm(match.adversaire);
-    const estDomicileESIVO=match.domicile===true
-      || ["domicile","home"].includes(norm(match.domicile))
-      || norm(match.domicile).includes("esivo");
 
     // Données communiquées par le club pour ces deux rencontres de coupe.
     // Les intensités sont prudentes : Thury Harcourt B n'est pas déclaré
     // forfait pour ce match et aucune statistique non communiquée ne lui est attribuée.
     if(norm(match.equipe)==="seniors a" && adversaireNormalise.includes("cormelles")) {
-      const lambdaESIVO=estDomicileESIVO?1.55:1.42;
-      const lambdaAdverse=estDomicileESIVO?1.42:1.55;
+      // ESIVO reçoit Cormelles.
+      const lambdaESIVO=1.55;
+      const lambdaAdverse=1.42;
       return snapshotDepuisIntensites(
         lambdaESIVO,lambdaAdverse,
         "Estimation spécifique : bilans 2026-2027 ESIVO (D1 Groupe A, 6e/12) et Cormelles (D1 Groupe B, 8e/12)",
@@ -136,8 +134,9 @@
       );
     }
     if(norm(match.equipe)==="seniors c" && adversaireNormalise.includes("thury")) {
-      const lambdaESIVO=estDomicileESIVO?1.20:1.05;
-      const lambdaAdverse=estDomicileESIVO?1.55:1.72;
+      // Thury Harcourt B reçoit : ESIVO C joue à l'extérieur.
+      const lambdaESIVO=1.05;
+      const lambdaAdverse=1.72;
       return snapshotDepuisIntensites(
         lambdaAdverse,lambdaESIVO,
         "Estimation spécifique : match à Thury Harcourt (ESIVO C à l'extérieur). Bilan ESIVO C (D4 Groupe B, 8e/8) et classement de Thury Harcourt B (D3 Groupe A, 11e/11, forfait général). Le forfait n'est pas considéré comme un forfait pour cette rencontre.",
