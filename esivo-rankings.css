@@ -200,9 +200,9 @@
 .rankings-editorial-page .sa-panel { overflow: hidden; }
 .rankings-editorial-page .sa-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .rankings-editorial-page .sa-table { width: 100%; min-width: 680px; }
-.rankings-editorial-page .sa-mobile-table { width: 100%; }
+.rankings-editorial-page .sa-mobile-table { display: none !important; width: 100%; }
 .rankings-editorial-page .sa-note { color: #aeb0ba; line-height: 1.6; }
-.rankings-editorial-page .content-card { max-width: 100%; }
+.rankings-editorial-page .content-card { max-width: 100%; padding: 18px; border: 1px solid #393a44; border-radius: 12px; background: #22232b; color: #e9e7e2; }
 @media (max-width: 900px) {
   .rankings-editorial-page .calendar-category-groups { grid-template-columns: 1fr; }
   .rankings-editorial-page .calendar-category-list { grid-template-columns: repeat(5, minmax(0,1fr)); }
