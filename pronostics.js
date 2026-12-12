@@ -139,8 +139,8 @@
       const lambdaESIVO=estDomicileESIVO?1.20:1.05;
       const lambdaAdverse=estDomicileESIVO?1.55:1.72;
       return snapshotDepuisIntensites(
-        lambdaESIVO,lambdaAdverse,
-        "Estimation spécifique : bilan ESIVO C (D4 Groupe B, 8e/8) et classement de Thury Harcourt B (D3 Groupe A, 11e/11, forfait général). Le forfait n'est pas considéré comme un forfait pour cette rencontre.",
+        lambdaAdverse,lambdaESIVO,
+        "Estimation spécifique : match à Thury Harcourt (ESIVO C à l'extérieur). Bilan ESIVO C (D4 Groupe B, 8e/8) et classement de Thury Harcourt B (D3 Groupe A, 11e/11, forfait général). Le forfait n'est pas considéré comme un forfait pour cette rencontre.",
         "poisson-v5-cormelles-thury",
         {
           esivo:{niveau:"Départemental 4 - Groupe B",position:8,equipes:8,joues:6,victoires:0,nuls:1,defaites:5,butsPour:5,butsContre:26,difference:-21,forfaits:1},
