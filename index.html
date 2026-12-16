@@ -13627,7 +13627,8 @@ if (badge) {
   chargerNotificationsAdmin();
 }
   if (page === "Galerie photos") chargerGaleriePhotos();
-  if (page === "Administration" && window.esivoAuth.currentUser?.uid === ADMIN_UID) chargerGalerieAdmin();\n  window.scrollTo(0, 0);
+  if (page === "Administration" && window.esivoAuth.currentUser?.uid === ADMIN_UID) chargerGalerieAdmin();
+  window.scrollTo(0, 0);
 }
 
 
@@ -19003,7 +19004,7 @@ async function afficherJourneesChampionnatPubliques(equipe,contenu,configuration
   }
   const select=document.getElementById(selectId),games=document.getElementById(gamesId);
   if(!select||!games)return;
-  const cleEquipe=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+  const cleEquipe=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   const cleMatch=m=>[cleEquipe(m.dom),cleEquipe(m.ext)].sort().join("|");
   try{
     const snap=await window.esivoDb.collection("championnats_matchs").where("equipe","==",equipe).get();
