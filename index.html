@@ -13626,7 +13626,8 @@ if (badge) {
 ) {
   chargerNotificationsAdmin();
 }
-  if (page === "Galerie photos") chargerGaleriePhotos();\n  if (page === "Administration" && window.esivoAuth.currentUser?.uid === ADMIN_UID) chargerGalerieAdmin();\n  window.scrollTo(0, 0);
+  if (page === "Galerie photos") chargerGaleriePhotos();
+  if (page === "Administration" && window.esivoAuth.currentUser?.uid === ADMIN_UID) chargerGalerieAdmin();\n  window.scrollTo(0, 0);
 }
 
 
@@ -18879,7 +18880,7 @@ async function ouvrirFicheClubChampionnat(nomClub,equipe="Seniors A",logoClassem
   if(m.dom!==nomClub&&m.ext!==nomClub)return;
   const incidentJ6SeniorsC=equipe==="Seniors C"&&Number(n)===6&&[["CONDÉ EN NORMANDIE B","LA GRAVERIE B"],["J.S DU BOCAGE B","ESIVO C"],["INTER ODON B","CAMPEAUX"],["LE TOURNEUR","SAINT GERMAIN B"]].some(([a,b])=>[a,b].sort().join("|")===[String(m.dom||"").trim(),String(m.ext||"").trim()].sort().join("|"));
   const doc=incidentJ6SeniorsC?null:docs.find(d=>d.id==="cal_"+slug+"_"+n+"_"+index);
-  const estClubEsivo=String(nomClub||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase().includes("ESIVO");
+  const estClubEsivo=String(nomClub||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().includes("ESIVO");
   const nomEquipeESIVO=equipe==="Seniors C"?"ESIVO C":equipe==="Seniors B"?"ESIVO B":"ESIVO";
   const adversaireCalendrier=m.dom===nomEquipeESIVO?m.ext:m.dom;
   const sourceResultat=incidentJ6SeniorsC?null:resultatsDocs.find(d=>String(d.adversaire||"").trim().toUpperCase()===String(adversaireCalendrier||"").trim().toUpperCase()&&dateOrdreFR(d.date)===dateOrdreFR(m.date));
