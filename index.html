@@ -12640,6 +12640,115 @@ async function supprimerPhotoGalerieAdmin(id) {
   } catch(erreur) {console.error("Suppression photo galerie :",erreur);alert("Impossible de supprimer cette photo. Vérifie les règles Firebase.");}
 }
 
+
+/* CONTACTS ESIVO — configuration Firestore */
+const ESIVO_CONTACTS_DEFAULTS={
+ categories:[
+  {name:"Direction & administration",description:"Les personnes qui assurent la gestion et la coordination du club.",icon:"✦"},
+  {name:"Référents du club",description:"Des interlocuteurs dédiés aux différentes pratiques et à la vie associative.",icon:"◎"},
+  {name:"Communication",description:"Pour les actualités, les informations et les échanges autour de l'ESIVO.",icon:"↗"},
+  {name:"Encadrement sportif",description:"L'équipe qui accompagne les joueurs et organise le projet sportif.",icon:"⚽"}
+ ],
+ fonctions:[
+  {id:"president",name:"Président",categorie:"Direction & administration"},
+  {id:"co-president",name:"Co-président",categorie:"Direction & administration"},
+  {id:"secretaire-general",name:"Secrétaire général",categorie:"Direction & administration"},
+  {id:"tresorier",name:"Trésorier",categorie:"Direction & administration"},
+  {id:"correspondant",name:"Correspondant",categorie:"Direction & administration"},
+  {id:"referent-feminin",name:"Référent féminin",categorie:"Direction & administration"},
+  {id:"referent-foot-loisir",name:"Référent foot loisir",categorie:"Référents du club"},
+  {id:"referent-arbitre",name:"Référent arbitre",categorie:"Référents du club"},
+  {id:"responsable-communication",name:"Responsable pôle communication",categorie:"Communication"},
+  {id:"entraineur-general",name:"Entraîneur général",categorie:"Encadrement sportif"},
+  {id:"responsable-ecole-foot",name:"Responsable technique école de foot",categorie:"Encadrement sportif"},
+  {id:"responsables-techniques-jeunes",name:"Responsables techniques U6-U7, U8-U9, U10-U11 et U13",categorie:"Encadrement sportif"}
+ ],contacts:[]
+};
+let esivoContactsData=null;
+const esivoContactsDoc=()=>window.esivoDb.collection("parametres").doc("contacts");
+function esivoContactEscape(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function esivoContactId(){return "ct_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7);}
+async function chargerDonneesContacts(){
+ const snap=await esivoContactsDoc().get();
+ esivoContactsData=snap.exists?snap.data():JSON.parse(JSON.stringify(ESIVO_CONTACTS_DEFAULTS));
+ esivoContactsData.categories=Array.isArray(esivoContactsData.categories)?esivoContactsData.categories:ESIVO_CONTACTS_DEFAULTS.categories;
+ esivoContactsData.fonctions=Array.isArray(esivoContactsData.fonctions)?esivoContactsData.fonctions:[];
+ esivoContactsData.contacts=Array.isArray(esivoContactsData.contacts)?esivoContactsData.contacts:[];
+ return esivoContactsData;
+}
+async function enregistrerDonneesContacts(){
+ const u=window.esivoAuth.currentUser;if(!u||u.uid!==ADMIN_UID)throw Error("Accès refusé.");
+ await esivoContactsDoc().set({categories:esivoContactsData.categories,fonctions:esivoContactsData.fonctions,contacts:esivoContactsData.contacts,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:u.uid});
+}
+function afficherContactsPublics(){
+ const grid=document.getElementById("esivoContactsPublicGrid");if(!grid||!esivoContactsData)return;
+ grid.innerHTML=esivoContactsData.categories.map((cat,i)=>{
+  const fs=esivoContactsData.fonctions.filter(f=>f.categorie===cat.name);
+  const items=fs.length?fs.map(f=>{
+   const people=esivoContactsData.contacts.filter(c=>c.fonctionId===f.id);
+   if(!people.length)return '<li><span></span><div class="esivo-contact-person"><strong>'+esivoContactEscape(f.name)+'</strong><small>Coordonnées disponibles prochainement</small></div></li>';
+   return people.map(p=>{
+    const links=[p.telephone?'<a href="tel:'+esivoContactEscape(p.telephone)+'">☎ '+esivoContactEscape(p.telephone)+'</a>':"",p.email?'<a href="mailto:'+esivoContactEscape(p.email)+'">✉ '+esivoContactEscape(p.email)+'</a>':""].filter(Boolean).join("");
+    return '<li><span></span><div class="esivo-contact-person"><strong>'+esivoContactEscape(p.nom)+'</strong><small>'+esivoContactEscape(f.name)+'</small>'+(links?'<div class="esivo-contact-links">'+links+'</div>':"")+'</div></li>';
+   }).join("");
+  }).join(""):'<li><span></span><div class="esivo-contact-person"><strong>Aucune fonction renseignée</strong></div></li>';
+  return '<article class="esivo-contact-card"><div class="esivo-contact-card-top"><span class="esivo-contact-number">'+String(i+1).padStart(2,"0")+' / ESIVO</span><span class="esivo-contact-icon">'+esivoContactEscape(cat.icon||"✦")+'</span></div><h3>'+esivoContactEscape(cat.name)+'</h3><p class="esivo-contact-description">'+esivoContactEscape(cat.description||"Les interlocuteurs de ce pôle.")+'</p><div class="esivo-contact-divider"></div><span class="esivo-contact-label">VOS INTERLOCUTEURS</span><ul>'+items+'</ul><div class="esivo-contact-note"><span>✉</span><p>Les informations sont mises à jour par le club</p></div></article>';
+ }).join("");
+}
+async function initialiserContactsPublics(){
+ const grid=document.getElementById("esivoContactsPublicGrid");if(!grid)return;
+ try{await chargerDonneesContacts();afficherContactsPublics();}
+ catch(e){console.error("Chargement contacts :",e);grid.innerHTML='<div class="esivo-contacts-loading">Les contacts ne peuvent pas être chargés pour le moment.</div>';}
+}
+async function initialiserAdminContacts(){
+ if(window.esivoAuth.currentUser?.uid!==ADMIN_UID)return;
+ try{
+  await chargerDonneesContacts();
+  if(!(await esivoContactsDoc().get()).exists)await enregistrerDonneesContacts();
+  afficherFonctionsContactsAdmin();afficherListeContactsAdmin();
+ }catch(e){console.error("Admin contacts :",e);const m=document.getElementById("esivoContactAdminMessage");if(m)m.textContent="Impossible de charger l'annuaire. Vérifie les règles Firestore.";}
+}
+function afficherFonctionsContactsAdmin(){
+ const sel=document.getElementById("esivoContactFunction"),list=document.getElementById("esivoContactsAdminFunctions");
+ if(sel)sel.innerHTML='<option value="">-- Choisir une fonction --</option>'+esivoContactsData.fonctions.map(f=>'<option value="'+esivoContactEscape(f.id)+'">'+esivoContactEscape(f.name)+' · '+esivoContactEscape(f.categorie)+'</option>').join("");
+ if(list)list.innerHTML=esivoContactsData.fonctions.length?esivoContactsData.fonctions.map(f=>'<div class="esivo-contacts-admin-row"><div><strong>'+esivoContactEscape(f.name)+'</strong><small>'+esivoContactEscape(f.categorie)+'</small></div><button type="button" onclick="supprimerFonctionContactAdmin(\''+esivoContactEscape(f.id)+'\')">Supprimer</button></div>').join(""):"<p>Aucune fonction enregistrée.</p>";
+}
+function afficherListeContactsAdmin(){
+ const list=document.getElementById("esivoContactsAdminPeople");if(!list)return;
+ list.innerHTML=esivoContactsData.contacts.length?esivoContactsData.contacts.map(c=>{const f=esivoContactsData.fonctions.find(x=>x.id===c.fonctionId);return '<div class="esivo-contacts-admin-row"><div><strong>'+esivoContactEscape(c.nom)+'</strong><small>'+esivoContactEscape(f?.name||"Fonction supprimée")+(c.telephone?" · "+esivoContactEscape(c.telephone):"")+(c.email?" · "+esivoContactEscape(c.email):"")+'</small></div><button type="button" onclick="supprimerContactAdmin(\''+esivoContactEscape(c.id)+'\')">Supprimer</button></div>';}).join(""):"<p>Aucun contact nominatif ajouté pour le moment.</p>";
+}
+async function ajouterContactAdmin(){
+ const m=document.getElementById("esivoContactAdminMessage");if(window.esivoAuth.currentUser?.uid!==ADMIN_UID){if(m)m.textContent="Accès refusé.";return;}
+ const nom=document.getElementById("esivoContactName")?.value.trim(),fonctionId=document.getElementById("esivoContactFunction")?.value,telephone=document.getElementById("esivoContactPhone")?.value.trim()||"",email=document.getElementById("esivoContactEmail")?.value.trim()||"";
+ if(!nom||!fonctionId){if(m)m.textContent="Renseigne un nom et sélectionne une fonction.";return;}
+ if(!esivoContactsData.fonctions.some(f=>f.id===fonctionId)){if(m)m.textContent="Cette fonction n'existe plus.";return;}
+ try{esivoContactsData.contacts.push({id:esivoContactId(),nom,fonctionId,telephone,email});await enregistrerDonneesContacts();document.getElementById("esivoContactName").value="";document.getElementById("esivoContactPhone").value="";document.getElementById("esivoContactEmail").value="";afficherListeContactsAdmin();if(m)m.textContent="Contact ajouté à la rubrique publique.";}
+ catch(e){console.error(e);if(m)m.textContent="Impossible d'ajouter ce contact. Vérifie les règles Firestore.";}
+}
+async function ajouterFonctionContactAdmin(){
+ const m=document.getElementById("esivoFunctionAdminMessage");if(window.esivoAuth.currentUser?.uid!==ADMIN_UID){if(m)m.textContent="Accès refusé.";return;}
+ const nom=document.getElementById("esivoFunctionName")?.value.trim(),categorie=document.getElementById("esivoFunctionCategory")?.value;
+ if(!nom){if(m)m.textContent="Renseigne un intitulé de fonction.";return;}
+ if(esivoContactsData.fonctions.some(f=>f.name.toLocaleLowerCase("fr")===nom.toLocaleLowerCase("fr"))){if(m)m.textContent="Cette fonction existe déjà.";return;}
+ try{esivoContactsData.fonctions.push({id:esivoContactId(),name:nom,categorie});await enregistrerDonneesContacts();document.getElementById("esivoFunctionName").value="";afficherFonctionsContactsAdmin();if(m)m.textContent="Fonction ajoutée.";}
+ catch(e){console.error(e);if(m)m.textContent="Impossible d'ajouter la fonction. Vérifie les règles Firestore.";}
+}
+async function supprimerContactAdmin(id){
+ if(window.esivoAuth.currentUser?.uid!==ADMIN_UID)return alert("Accès refusé.");
+ const c=esivoContactsData.contacts.find(x=>x.id===id);if(!c||!confirm("Supprimer le contact « "+c.nom+" » de la rubrique publique ?"))return;
+ try{esivoContactsData.contacts=esivoContactsData.contacts.filter(x=>x.id!==id);await enregistrerDonneesContacts();afficherListeContactsAdmin();}
+ catch(e){console.error(e);alert("Impossible de supprimer ce contact. Vérifie les règles Firestore.");}
+}
+async function supprimerFonctionContactAdmin(id){
+ if(window.esivoAuth.currentUser?.uid!==ADMIN_UID)return alert("Accès refusé.");
+ const f=esivoContactsData.fonctions.find(x=>x.id===id);if(!f)return;
+ const count=esivoContactsData.contacts.filter(x=>x.fonctionId===id).length;
+ const q=count?"Cette fonction est attribuée à "+count+" contact(s). La supprimer retirera aussi ces contacts de l'annuaire public. Continuer ?":"Supprimer la fonction « "+f.name+" » ?";
+ if(!confirm(q))return;
+ try{esivoContactsData.fonctions=esivoContactsData.fonctions.filter(x=>x.id!==id);esivoContactsData.contacts=esivoContactsData.contacts.filter(x=>x.fonctionId!==id);await enregistrerDonneesContacts();afficherFonctionsContactsAdmin();afficherListeContactsAdmin();}
+ catch(e){console.error(e);alert("Impossible de supprimer cette fonction. Vérifie les règles Firestore.");}
+}
+
 function showPage(page) {
   if (page === "Mon compte") {
     definirNavigationActive(3);
@@ -12845,74 +12954,18 @@ function showPage(page) {
       </div>
     `;
   } else if (page === "Contacts") {
-    const contacts = [
-      {
-        categorie: "Direction & administration",
-        repere: "01",
-        icone: "✦",
-        description: "Les personnes qui assurent la gestion et la coordination du club.",
-        fonctions: ["Président", "Co-président", "Secrétaire général", "Trésorier", "Correspondant", "Référent féminin"]
-      },
-      {
-        categorie: "Référents du club",
-        repere: "02",
-        icone: "◎",
-        description: "Des interlocuteurs dédiés aux différentes pratiques et à la vie associative.",
-        fonctions: ["Référent foot loisir", "Référent arbitre"]
-      },
-      {
-        categorie: "Communication",
-        repere: "03",
-        icone: "↗",
-        description: "Pour les actualités, les informations et les échanges autour de l'ESIVO.",
-        fonctions: ["Responsable pôle communication"]
-      },
-      {
-        categorie: "Encadrement sportif",
-        repere: "04",
-        icone: "⚽",
-        description: "L'équipe qui accompagne les joueurs et organise le projet sportif.",
-        fonctions: ["Entraîneur général", "Responsable technique école de foot", "Responsables techniques U6-U7, U8-U9, U10-U11 et U13"]
-      }
-    ];
-
     html += `
       <div class="esivo-contacts-page">
-        <section class="esivo-contacts-hero">
-          <div class="esivo-contacts-hero-copy">
-            <span class="esivo-contacts-kicker"><i></i> ESIVO · TOUJOURS À VOS CÔTÉS</span>
-            <h2>UN CLUB.<br><em>DES VISAGES.</em></h2>
-            <p>Une question, une envie de rejoindre le club ou besoin d'un renseignement ? Retrouvez les différents pôles et responsables qui font vivre l'ESIVO.</p>
-            <div class="esivo-contacts-hero-foot"><span>LES BONS INTERLOCUTEURS</span><span>UNE MÊME PASSION</span></div>
-          </div>
-          <div class="esivo-contacts-hero-mark" aria-hidden="true"><span>ESI</span><strong>VO</strong><small>À VOTRE ÉCOUTE</small></div>
-        </section>
-
-        <div class="esivo-contacts-intro">
-          <div><span class="esivo-contacts-overline">L'ORGANISATION DU CLUB</span><h3>COMMENT <em>NOUS CONTACTER ?</em></h3></div>
-          <p>Choisissez le domaine qui correspond à votre demande. Les coordonnées directes seront ajoutées ici dès qu'elles seront disponibles.</p>
-        </div>
-
-        <section class="esivo-contacts-grid" aria-label="Les interlocuteurs de l'ESIVO">
-          ${contacts.map(contact => `
-            <article class="esivo-contact-card">
-              <div class="esivo-contact-card-top"><span class="esivo-contact-number">${contact.repere} / ESIVO</span><span class="esivo-contact-icon" aria-hidden="true">${contact.icone}</span></div>
-              <h3>${contact.categorie}</h3>
-              <p class="esivo-contact-description">${contact.description}</p>
-              <div class="esivo-contact-divider"></div>
-              <span class="esivo-contact-label">VOS INTERLOCUTEURS</span>
-              <ul>${contact.fonctions.map(fonction => `<li><span></span>${fonction}</li>`).join("")}</ul>
-              <div class="esivo-contact-note"><span>✉</span><p>Coordonnées disponibles prochainement</p></div>
-            </article>
-          `).join("")}
-        </section>
-
-        <section class="esivo-contacts-bottom">
-          <div class="esivo-contacts-bottom-mark">ES</div>
-          <div><span>ENSEMBLE, FAISONS VIVRE LE CLUB</span><h3>UNE QUESTION ? <em>ON EST LÀ.</em></h3><p>Merci à toutes celles et ceux qui s'investissent chaque jour pour l'ESIVO.</p></div>
-        </section>
-      </div>
-    `;
+        <section class="esivo-contacts-hero"><div class="esivo-contacts-hero-copy">
+          <span class="esivo-contacts-kicker"><i></i> ESIVO · TOUJOURS À VOS CÔTÉS</span>
+          <h2>UN CLUB.<br><em>DES VISAGES.</em></h2>
+          <p>Une question, une envie de rejoindre le club ou besoin d'un renseignement ? Retrouvez les personnes et les responsables qui font vivre l'ESIVO.</p>
+          <div class="esivo-contacts-hero-foot"><span>LES BONS INTERLOCUTEURS</span><span>UNE MÊME PASSION</span></div>
+        </div><div class="esivo-contacts-hero-mark" aria-hidden="true"><span>ESI</span><strong>VO</strong><small>À VOTRE ÉCOUTE</small></div></section>
+        <div class="esivo-contacts-intro"><div><span class="esivo-contacts-overline">L'ORGANISATION DU CLUB</span><h3>COMMENT <em>NOUS CONTACTER ?</em></h3></div><p>Choisissez le domaine qui correspond à votre demande. Les interlocuteurs sont actualisés par le club.</p></div>
+        <section class="esivo-contacts-grid" id="esivoContactsPublicGrid" aria-label="Les interlocuteurs de l'ESIVO"><div class="esivo-contacts-loading">Chargement des contacts…</div></section>
+        <section class="esivo-contacts-bottom"><div class="esivo-contacts-bottom-mark">ES</div><div><span>ENSEMBLE, FAISONS VIVRE LE CLUB</span><h3>UNE QUESTION ? <em>ON EST LÀ.</em></h3><p>Merci à toutes celles et ceux qui s'investissent chaque jour pour l'ESIVO.</p></div></section>
+      </div>`;
   } else if (page === "Galerie photos") {
     html += `
       <div class="esivo-gallery-page">
@@ -13052,7 +13105,7 @@ function showPage(page) {
             <aside class="admin-sidebar"><span class="admin-sidebar-title">NAVIGATION</span>
               <a href="#admin-calendriers">📅 Calendriers</a><a href="#admin-resultats">⚽ Résultats</a>
               <a href="#admin-classements">🏆 Classements</a><a href="#admin-commentaires">🛡️ Modération</a><a href="#" onclick="showPage('Pronostics');return false;">🎯 Pronostics et côtes</a>
-              <a href="#admin-galerie">▧ Galerie photos</a><a href="#admin-notifications">🔔 Notifications</a>
+              <a href="#admin-contacts">✉ Contacts</a><a href="#admin-galerie">▧ Galerie photos</a><a href="#admin-notifications">🔔 Notifications</a>
             </aside>
             <div class="admin-main">
 <div class="content-card" id="admin-calendriers">
@@ -13240,6 +13293,26 @@ function showPage(page) {
   <p id="adminCommentairesMessage"></p>
 </div>
 
+
+<div class="content-card esivo-contacts-admin" id="admin-contacts" style="margin-top:20px;">
+  <div class="esivo-contacts-admin-head"><div><span>ESIVO · ANNUAIRE DU CLUB</span><h3>✉ Gestion des contacts</h3><p>Ajoute ou retire les personnes et les fonctions qui apparaissent dans la rubrique publique.</p></div><b>ÉDITION EN DIRECT</b></div>
+  <div class="esivo-contacts-admin-grid">
+    <section class="esivo-contacts-admin-panel"><h4>Ajouter un contact</h4>
+      <div class="form-group"><label for="esivoContactName">Nom et prénom</label><input id="esivoContactName" type="text" maxlength="90" placeholder="Ex. : Jean Dupont"></div>
+      <div class="form-group"><label for="esivoContactFunction">Fonction</label><select id="esivoContactFunction"><option value="">Chargement…</option></select></div>
+      <div class="form-group"><label for="esivoContactPhone">Téléphone (facultatif)</label><input id="esivoContactPhone" type="tel" maxlength="30" placeholder="06…"></div>
+      <div class="form-group"><label for="esivoContactEmail">E-mail (facultatif)</label><input id="esivoContactEmail" type="email" maxlength="120" placeholder="contact@club.fr"></div>
+      <button type="button" class="btn-primary" onclick="ajouterContactAdmin()">Ajouter le contact</button><p id="esivoContactAdminMessage" role="status"></p>
+    </section>
+    <section class="esivo-contacts-admin-panel"><h4>Ajouter une fonction</h4>
+      <div class="form-group"><label for="esivoFunctionName">Intitulé de la fonction</label><input id="esivoFunctionName" type="text" maxlength="90" placeholder="Ex. : Responsable équipement"></div>
+      <div class="form-group"><label for="esivoFunctionCategory">Pôle / catégorie</label><select id="esivoFunctionCategory"><option>Direction & administration</option><option>Référents du club</option><option>Communication</option><option>Encadrement sportif</option></select></div>
+      <button type="button" class="btn-primary" onclick="ajouterFonctionContactAdmin()">Ajouter la fonction</button><p id="esivoFunctionAdminMessage" role="status"></p>
+    </section>
+  </div>
+  <div class="esivo-contacts-admin-list"><h4>Contacts enregistrés</h4><div id="esivoContactsAdminPeople"><p>Chargement…</p></div></div>
+  <div class="esivo-contacts-admin-list"><h4>Fonctions disponibles</h4><div id="esivoContactsAdminFunctions"><p>Chargement…</p></div></div>
+</div>
 
 <div class="content-card esivo-gallery-admin" id="admin-galerie" style="margin-top:20px;">
   <div class="esivo-gallery-admin-head"><div><span>ESIVO · MÉDIATHÈQUE</span><h3>▧ Gestion de la galerie photos</h3><p>Ajoute des souvenirs dans le bon album. Tu peux sélectionner plusieurs photos en une fois.</p></div><b>01—05</b></div>
@@ -13758,8 +13831,10 @@ if (badge) {
 ) {
   chargerNotificationsAdmin();
 }
+  if (page === "Contacts") initialiserContactsPublics();
   if (page === "Galerie photos") initialiserGaleriePhotos();
   if (page === "Administration" && window.esivoAuth.currentUser?.uid === ADMIN_UID) initialiserAdminGaleriePhotos();
+  if (page === "Administration" && window.esivoAuth.currentUser?.uid === ADMIN_UID) initialiserAdminContacts();
   window.scrollTo(0, 0);
 }
 
@@ -22179,6 +22254,33 @@ async function supprimerNotificationAdmin(id) {
 @media(max-width:600px){.esivo-gallery-hero{min-height:0;padding:25px 20px;border-radius:18px}.esivo-gallery-hero-mark{flex:0 0 86px;width:86px;height:86px}.esivo-gallery-hero-mark span,.esivo-gallery-hero-mark strong{font-size:27px;letter-spacing:-3px}.esivo-gallery-hero-mark small{font-size:6px;margin-top:6px}.esivo-gallery-hero h2{font-size:36px}.esivo-gallery-hero p{font-size:12px}.esivo-gallery-hero-foot{font-size:8px}.esivo-gallery-heading{align-items:flex-start;flex-direction:column;gap:8px}.esivo-gallery-heading>p{text-align:left}.esivo-gallery-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.esivo-gallery-team{min-height:100px;padding:12px 10px}.esivo-gallery-team strong{font-size:12px}.esivo-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.esivo-gallery-album{padding:13px;margin-top:24px}.esivo-gallery-album-head h3{font-size:21px}.esivo-gallery-viewer{gap:7px;padding:12px}.esivo-gallery-viewer figure{max-width:calc(100vw - 90px)}.esivo-gallery-viewer-nav,.esivo-gallery-viewer-close{width:36px;height:36px;flex-basis:36px;font-size:22px}.esivo-gallery-viewer-close{top:12px;right:12px}.esivo-gallery-admin-row{gap:8px}.esivo-gallery-admin-row img{width:46px;height:42px}.esivo-gallery-admin-row button{padding:7px 8px}}
 @media(prefers-reduced-motion:reduce){.esivo-gallery-team,.esivo-gallery-photo img{transition:none}}
 
+/* CONTACTS — ADMINISTRATION ET ANNUAIRE DYNAMIQUE */
+.esivo-contacts-loading{grid-column:1/-1;padding:35px;text-align:center;color:#aeb0bb}
+.esivo-contact-card li{flex-wrap:wrap}
+.esivo-contact-person{display:flex;flex-direction:column;gap:3px;min-width:0}
+.esivo-contact-person strong{color:#fff;font-size:12px}
+.esivo-contact-person small{color:#a5a5af;font-size:10px;overflow-wrap:anywhere}
+.esivo-contact-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.esivo-contact-links a{color:#e5bd37;font-size:10px;text-decoration:none}
+.esivo-contacts-admin-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:18px}
+.esivo-contacts-admin-head>div>span{color:#e5bd37;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.esivo-contacts-admin-head h3{margin:7px 0;font-size:21px}
+.esivo-contacts-admin-head p{margin:0;color:#aeb0bb;font-size:12px;line-height:1.6}
+.esivo-contacts-admin-head>b{color:#e5bd37;font-size:10px;white-space:nowrap}
+.esivo-contacts-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.esivo-contacts-admin-panel{display:grid;align-content:start;gap:12px;padding:17px;border:1px solid #41434e;border-radius:13px;background:#20212a}
+.esivo-contacts-admin-panel h4,.esivo-contacts-admin-list h4{margin:0;color:#fff;font-size:14px}
+.esivo-contacts-admin-panel .form-group{margin:0}
+.esivo-contacts-admin-panel input,.esivo-contacts-admin-panel select{box-sizing:border-box;width:100%;min-height:43px;padding:10px 12px;border:1px solid #484a56;border-radius:9px;background:#171820;color:#fff}
+.esivo-contacts-admin-panel button{min-height:42px}
+.esivo-contacts-admin-panel p{margin:0;color:#e5bd37;font-size:11px}
+.esivo-contacts-admin-list{margin-top:22px}
+.esivo-contacts-admin-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #3a3b45}
+.esivo-contacts-admin-row>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.esivo-contacts-admin-row strong{color:#fff;font-size:12px}
+.esivo-contacts-admin-row small{color:#aeb0bb;font-size:10px;overflow-wrap:anywhere}
+.esivo-contacts-admin-row button{padding:7px 10px;border:1px solid #8e3b45;border-radius:8px;background:#3a2026;color:#f3a5ac;font-size:10px;font-weight:800;cursor:pointer}
+@media(max-width:650px){.esivo-contacts-admin-grid{grid-template-columns:1fr}.esivo-contacts-admin-head{flex-direction:column}.esivo-contacts-admin-row{align-items:flex-start}}
 /* ==========================================
    CONTACTS — IDENTITÉ & MISE EN PAGE
 ========================================== */
