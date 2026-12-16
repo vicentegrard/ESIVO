@@ -508,6 +508,53 @@
 @media(max-width:560px){.pronostics-personal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.pronostics-match{padding:14px}.pronostics-match-top{font-size:.72rem}.pronostics-teams strong{font-size:.94rem}.pronostics-toolbar{align-items:stretch}.pronostics-toolbar button{width:100%}.pronostics-pick button{width:100%}}
 
+
+/* =====================================
+   NOTIFICATIONS — INTERFACE REDESIGN
+===================================== */
+#notificationOverlay{position:fixed;inset:0;z-index:9997;background:rgba(5,7,12,.66);backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease}
+#notificationOverlay.is-open{opacity:1;visibility:visible}
+#notificationPanel{display:none;position:fixed;z-index:9998;top:0;right:0;width:min(460px,100vw);height:100dvh;max-height:100dvh;overflow:hidden;box-sizing:border-box;padding:0;background:#17191f;color:#f7f7f8;border:1px solid rgba(255,255,255,.09);border-right:0;border-radius:22px 0 0 22px;box-shadow:-24px 0 70px rgba(0,0,0,.42);flex-direction:column;transform:translateX(24px);opacity:0;transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .24s ease}
+#notificationPanel.is-open{display:flex;transform:translateX(0);opacity:1}
+.notification-panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:25px 24px 19px;background:linear-gradient(145deg,#242832,#1a1d24);border-bottom:1px solid rgba(255,255,255,.08)}
+.notification-panel-eyebrow{display:block;margin-bottom:6px;color:#d4ad55;font-size:10px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+.notification-panel-title{margin:0;color:#fff;font-size:23px;font-weight:800;letter-spacing:-.6px}
+.notification-panel-subtitle{display:block;margin-top:5px;color:#9da3af;font-size:12px}
+.notification-panel-close{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.05);color:#e5e7eb;font-size:23px;cursor:pointer;transition:background .2s,border-color .2s}
+.notification-panel-close:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}
+.notification-panel-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid rgba(255,255,255,.06)}
+.notification-unread-count{display:inline-flex;align-items:center;gap:7px;color:#c5c9d2;font-size:12px;font-weight:700}
+.notification-unread-count:before{content:"";width:7px;height:7px;border-radius:50%;background:#c9a34e;box-shadow:0 0 0 4px rgba(201,163,78,.12)}
+#notificationMarkAll{padding:8px 11px;border:1px solid rgba(201,163,78,.28);border-radius:9px;background:rgba(201,163,78,.08);color:#e5c779;font-size:11px;font-weight:700;cursor:pointer;transition:background .2s}
+#notificationMarkAll:hover{background:rgba(201,163,78,.16)}
+#notificationList{flex:1;min-height:0;overflow-y:auto;padding:17px 18px 28px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#454a55 transparent}
+#notificationList::-webkit-scrollbar{width:6px}#notificationList::-webkit-scrollbar-thumb{background:#454a55;border-radius:9px}
+.esivo-notification-card{position:relative;display:flex;gap:13px;margin:0 0 11px;padding:16px;border:1px solid rgba(255,255,255,.075);border-radius:15px;background:linear-gradient(145deg,#222630,#1c2028);box-shadow:0 5px 16px rgba(0,0,0,.13);cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.esivo-notification-card:hover{transform:translateY(-2px);border-color:rgba(201,163,78,.35)}
+.esivo-notification-card.is-unread{border-color:rgba(170,26,36,.48);background:linear-gradient(145deg,#30232a,#202129);box-shadow:inset 3px 0 0 #b52a35,0 7px 18px rgba(0,0,0,.16)}
+.esivo-notification-card.is-read{opacity:.82}
+.esivo-notification-card:before{content:"";width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:rgba(255,255,255,.06);background-position:center;background-repeat:no-repeat;background-size:17px;align-self:flex-start}
+.esivo-notification-card.is-unread:before{background-color:rgba(181,42,53,.16)}
+.esivo-notification-content{display:flex;flex:1;flex-direction:column;gap:8px;min-width:0}
+.esivo-notification-title{display:block;color:#fff;font-size:14px;line-height:1.4;font-weight:800;overflow-wrap:anywhere}
+.is-read .esivo-notification-title{color:#c6c9d0}
+.esivo-notification-message{margin:0;color:#aeb4c0;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.esivo-notification-status{display:flex;align-items:center;gap:6px;margin-top:3px;color:#aeb4c0;font-size:10px;font-weight:700;letter-spacing:.35px;text-transform:uppercase}
+.esivo-notification-card.is-unread .esivo-notification-status{color:#e2bf70}
+.esivo-notification-result,.esivo-notification-event{border:1px solid rgba(255,255,255,.07)!important;border-radius:12px!important;background:rgba(9,12,18,.34)!important;box-shadow:none!important}
+.esivo-notification-result{padding:12px!important}
+.esivo-notification-event{padding:10px 12px!important}
+#notificationList .notification-empty{display:flex;min-height:260px;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#aeb4c0;text-align:center}
+#notificationList .notification-empty-icon{display:grid;place-items:center;width:58px;height:58px;border:1px solid rgba(201,163,78,.22);border-radius:18px;background:rgba(201,163,78,.08);color:#d8b45d;font-size:25px}
+#notificationList .notification-empty strong{color:#f2f3f5;font-size:15px}
+#notificationList .notification-empty span{max-width:230px;font-size:12px;line-height:1.6}
+#adminNotificationsListe .admin-notification-card{padding:18px;margin:0 0 12px;border:1px solid #383d48;border-radius:14px;background:linear-gradient(145deg,#242832,#1d2028);color:#f5f6f8;box-shadow:0 6px 18px rgba(0,0,0,.12)}
+#adminNotificationsListe .admin-notification-card strong{font-size:15px}
+#adminNotificationsListe .admin-notification-card p{line-height:1.6}
+#adminNotificationsListe .admin-notification-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media(max-width:600px){#notificationPanel{top:auto;bottom:0;right:0;width:100vw;height:min(88dvh,760px);max-height:88dvh;border-radius:22px 22px 0 0;border:1px solid rgba(255,255,255,.1);transform:translateY(24px)}#notificationPanel.is-open{transform:translateY(0)}.notification-panel-head{padding:21px 19px 16px}.notification-panel-toolbar{padding:12px 19px}#notificationList{padding:13px 13px 22px}.esivo-notification-card{padding:14px;gap:10px}}
+@media(prefers-reduced-motion:reduce){#notificationOverlay,#notificationPanel,.esivo-notification-card,.notification-panel-close,#notificationMarkAll{transition:none!important}}
+
 </style>
   
 <style>
@@ -6507,45 +6554,26 @@ body {
 </div>
   </div>
 </header>
-  <div id="notificationPanel" style="
-  display:none;
-  position:fixed;
-  top:85px;
-  right:20px;
-  width:360px;
-  max-width:calc(100vw - 30px);
-  max-height:70vh;
-  overflow-y:auto;
-  background:#19191F;
-  border:1px solid #41414B;
-  border-radius:14px;
-  padding:18px;
-  z-index:9999;
-  box-shadow:0 10px 35px rgba(0,0,0,0.45);
-  color:#fff;
-">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-    <h3 style="margin:0;">🔔 Notifications</h3>
-    <button onclick="fermerNotifications()" style="background:none; border:none; color:#aaa; font-size:22px; cursor:pointer;">×</button>
+  <div id="notificationOverlay" onclick="fermerNotifications()" aria-hidden="true"></div>
+<div id="notificationPanel" role="dialog" aria-modal="true" aria-labelledby="notificationPanelTitle" aria-hidden="true">
+  <header class="notification-panel-head">
+    <div>
+      <span class="notification-panel-eyebrow">ESIVO · ACTUALITÉS DU CLUB</span>
+      <h3 class="notification-panel-title" id="notificationPanelTitle">Notifications</h3>
+      <span class="notification-panel-subtitle">Toutes les informations importantes, au même endroit.</span>
+    </div>
+    <button type="button" class="notification-panel-close" onclick="fermerNotifications()" aria-label="Fermer les notifications">×</button>
+  </header>
+  <div class="notification-panel-toolbar">
+    <span class="notification-unread-count" id="notificationUnreadSummary">Aucune non lue</span>
+    <button type="button" id="notificationMarkAll" onclick="toutMarquerCommeLu()">Tout marquer comme lu</button>
   </div>
-
-  <button onclick="toutMarquerCommeLu()" style="
-    width:100%;
-    padding:9px;
-    margin-bottom:15px;
-    background:#292930;
-    border:1px solid #444;
-    border-radius:8px;
-    color:#E5BD37;
-    cursor:pointer;
-  ">
-    Tout marquer comme lu
-  </button>
-
   <div id="notificationList">
-    <p style="color:#aaa; text-align:center;">Aucune notification pour le moment.</p>
+    <div class="notification-empty"><div class="notification-empty-icon">♧</div><strong>Tout est calme ici</strong><span>Les nouvelles du club apparaîtront dans cet espace.</span></div>
   </div>
 </div>
+
+
 
 <main id="app" class="esivo-home esivo-football-home">
   <section class="efh-hero" aria-labelledby="homeHeroTitle">
@@ -20645,19 +20673,25 @@ afficherResultatsWeekend();
 
   function ouvrirNotifications() {
   const panneau = document.getElementById("notificationPanel");
+  const overlay = document.getElementById("notificationOverlay");
 
   if (panneau) {
-    panneau.style.display = "block";
+    panneau.classList.add("is-open");
+    panneau.setAttribute("aria-hidden", "false");
+    overlay?.classList.add("is-open");
     definirNavigationActive(2);
   }
 }
 
 function fermerNotifications() {
   const panneau = document.getElementById("notificationPanel");
+  const overlay = document.getElementById("notificationOverlay");
 
   if (panneau) {
-    panneau.style.display = "none";
+    panneau.classList.remove("is-open");
+    panneau.setAttribute("aria-hidden", "true");
   }
+  overlay?.classList.remove("is-open");
 }
 
 
@@ -20879,6 +20913,13 @@ function afficherNotifications() {
     !lues.includes(notification.id)
   );
 
+  const resumeNonLues = document.getElementById("notificationUnreadSummary");
+  if (resumeNonLues) {
+    resumeNonLues.textContent = nonLues.length === 0
+      ? "Aucune non lue"
+      : nonLues.length + " notification" + (nonLues.length > 1 ? "s" : "") + " non lue" + (nonLues.length > 1 ? "s" : "");
+  }
+
   badges.forEach(badge => {
     badge.textContent = nonLues.length;
     badge.style.display = nonLues.length > 0 ? "flex" : "none";
@@ -20887,13 +20928,14 @@ function afficherNotifications() {
   liste.innerHTML = "";
 
   if (notifications.length === 0) {
-    liste.innerHTML = '<p style="color:#aaa;text-align:center;">Aucune notification pour le moment.</p>';
+    liste.innerHTML = '<div class="notification-empty"><div class="notification-empty-icon">♧</div><strong>Tout est calme ici</strong><span>Tu es à jour. Les prochaines nouvelles du club apparaîtront ici.</span></div>';
     return;
   }
 
   notifications.forEach(notification => {
     const estLue = lues.includes(notification.id);
     const carte = document.createElement("div");
+    carte.className = "esivo-notification-card " + (estLue ? "is-read" : "is-unread");
 
     carte.style.cssText = `
   padding:14px;
@@ -20910,6 +20952,7 @@ function afficherNotifications() {
 `;
 
     const contenu = document.createElement("div");
+contenu.className = "esivo-notification-content";
 contenu.style.cssText = `
   display:flex;
   flex-direction:column;
@@ -20918,6 +20961,7 @@ contenu.style.cssText = `
 `;
 
 const titre = document.createElement("strong");
+titre.className = "esivo-notification-title";
 titre.textContent = notification.titre || "Notification ESIVO";
 titre.style.cssText = `
   display:block;
@@ -20928,6 +20972,7 @@ titre.style.cssText = `
 
 contenu.appendChild(titre);
     const message = document.createElement("p");
+message.className = "esivo-notification-message";
 message.textContent = notification.message || "";
 message.style.cssText = `
   margin:0;
@@ -20944,6 +20989,7 @@ if (notification.message) {
 if (notification.typeAutomatique === "resultat") {
   const resultat = document.createElement("div");
 
+  resultat.className = "esivo-notification-result";
   resultat.style.cssText = `
     display:flex;
     align-items:center;
@@ -21113,6 +21159,7 @@ if (notification.typeAutomatique === "resultat_plateau") {
     
 (notification.evenements || []).forEach((evenement, indexEvenement) => {
     const ligne = document.createElement("div");
+  ligne.className = "esivo-notification-event";
   ligne.classList.add("esivo-notification-evenement");
 ligne.dataset.indexEvenement = indexEvenement;
 ligne.style.cursor = "pointer";
@@ -21194,6 +21241,7 @@ logo.alt = "";
 });
 
     const statut = document.createElement("small");
+    statut.className = "esivo-notification-status";
     statut.textContent = estLue ? "Lue" : "Non lue";
     statut.style.cssText = `
       display:block;
@@ -21589,6 +21637,7 @@ async function chargerNotificationsAdmin() {
 
     notifications.forEach(notification => {
       const carte = document.createElement("div");
+      carte.className = "admin-notification-card";
       carte.style.cssText = `
         background:#22232B;
         border:1px solid #41424D;
@@ -21616,6 +21665,7 @@ async function chargerNotificationsAdmin() {
       statut.style.color = notification.publie === false ? "#E5BD37" : "#55D68B";
 
       const actions = document.createElement("div");
+      actions.className = "admin-notification-actions";
       actions.style.cssText = "display:flex;flex-wrap:wrap;gap:8px;";
 
       const boutonModifier = document.createElement("button");
