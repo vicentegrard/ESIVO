@@ -21062,7 +21062,7 @@ function chargerNotifications() {
     return;
   }
 
-  window.esivoDb.collection("notifications").onSnapshot(snapshot => {
+  window.esivoDb.collection("notifications").where("publie", "==", true).onSnapshot(snapshot => {
     notificationsESIVO = snapshot.docs.map(doc => {
       const donnees = doc.data();
 
@@ -21871,6 +21871,9 @@ async function chargerNotificationsAdmin() {
       id: doc.id,
       ...doc.data()
     }));
+
+    // L’administration conserve la liste complète, y compris les brouillons.
+    notificationsESIVO = notifications;
 
     notifications.sort((a, b) =>
       (b.dateCreation?.toMillis?.() || 0) -
