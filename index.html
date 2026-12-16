@@ -12847,46 +12847,70 @@ function showPage(page) {
   } else if (page === "Contacts") {
     const contacts = [
       {
-        categorie: "Direction et administration",
-        fonctions: "Président · Correspondant · Secrétaire général · Référent féminin"
-      },
-      {
-        categorie: "Direction et administration",
-        fonctions: "Trésorier"
-      },
-      {
-        categorie: "Direction et administration",
-        fonctions: "Co-président"
+        categorie: "Direction & administration",
+        repere: "01",
+        icone: "✦",
+        description: "Les personnes qui assurent la gestion et la coordination du club.",
+        fonctions: ["Président", "Co-président", "Secrétaire général", "Trésorier", "Correspondant", "Référent féminin"]
       },
       {
         categorie: "Référents du club",
-        fonctions: "Référent foot loisir"
-      },
-      {
-        categorie: "Référents du club",
-        fonctions: "Référent arbitre"
+        repere: "02",
+        icone: "◎",
+        description: "Des interlocuteurs dédiés aux différentes pratiques et à la vie associative.",
+        fonctions: ["Référent foot loisir", "Référent arbitre"]
       },
       {
         categorie: "Communication",
-        fonctions: "Responsable pôle communication"
+        repere: "03",
+        icone: "↗",
+        description: "Pour les actualités, les informations et les échanges autour de l'ESIVO.",
+        fonctions: ["Responsable pôle communication"]
       },
       {
         categorie: "Encadrement sportif",
-        fonctions: "Entraîneur général · Responsable technique école de foot · Responsables techniques U6-U7, U8-U9, U10-U11 et U13"
+        repere: "04",
+        icone: "⚽",
+        description: "L'équipe qui accompagne les joueurs et organise le projet sportif.",
+        fonctions: ["Entraîneur général", "Responsable technique école de foot", "Responsables techniques U6-U7, U8-U9, U10-U11 et U13"]
       }
     ];
 
     html += `
-      <div class="contact-list">
-        <p>Retrouvez les différents responsables de l'ESIVO.</p>
-
-        ${contacts.map(contact => `
-          <div class="content-card">
-            <p>⚽ ${contact.categorie}</p>
-            <h3>${contact.fonctions}</h3>
-            <p>Coordonnées disponibles prochainement.</p>
+      <div class="esivo-contacts-page">
+        <section class="esivo-contacts-hero">
+          <div class="esivo-contacts-hero-copy">
+            <span class="esivo-contacts-kicker"><i></i> ESIVO · TOUJOURS À VOS CÔTÉS</span>
+            <h2>UN CLUB.<br><em>DES VISAGES.</em></h2>
+            <p>Une question, une envie de rejoindre le club ou besoin d'un renseignement ? Retrouvez les différents pôles et responsables qui font vivre l'ESIVO.</p>
+            <div class="esivo-contacts-hero-foot"><span>LES BONS INTERLOCUTEURS</span><span>UNE MÊME PASSION</span></div>
           </div>
-        `).join("")}
+          <div class="esivo-contacts-hero-mark" aria-hidden="true"><span>ESI</span><strong>VO</strong><small>À VOTRE ÉCOUTE</small></div>
+        </section>
+
+        <div class="esivo-contacts-intro">
+          <div><span class="esivo-contacts-overline">L'ORGANISATION DU CLUB</span><h3>COMMENT <em>NOUS CONTACTER ?</em></h3></div>
+          <p>Choisissez le domaine qui correspond à votre demande. Les coordonnées directes seront ajoutées ici dès qu'elles seront disponibles.</p>
+        </div>
+
+        <section class="esivo-contacts-grid" aria-label="Les interlocuteurs de l'ESIVO">
+          ${contacts.map(contact => `
+            <article class="esivo-contact-card">
+              <div class="esivo-contact-card-top"><span class="esivo-contact-number">${contact.repere} / ESIVO</span><span class="esivo-contact-icon" aria-hidden="true">${contact.icone}</span></div>
+              <h3>${contact.categorie}</h3>
+              <p class="esivo-contact-description">${contact.description}</p>
+              <div class="esivo-contact-divider"></div>
+              <span class="esivo-contact-label">VOS INTERLOCUTEURS</span>
+              <ul>${contact.fonctions.map(fonction => `<li><span></span>${fonction}</li>`).join("")}</ul>
+              <div class="esivo-contact-note"><span>✉</span><p>Coordonnées disponibles prochainement</p></div>
+            </article>
+          `).join("")}
+        </section>
+
+        <section class="esivo-contacts-bottom">
+          <div class="esivo-contacts-bottom-mark">ES</div>
+          <div><span>ENSEMBLE, FAISONS VIVRE LE CLUB</span><h3>UNE QUESTION ? <em>ON EST LÀ.</em></h3><p>Merci à toutes celles et ceux qui s'investissent chaque jour pour l'ESIVO.</p></div>
+        </section>
       </div>
     `;
   } else if (page === "Galerie photos") {
@@ -22154,6 +22178,51 @@ async function supprimerNotificationAdmin(id) {
 @media(max-width:850px){.esivo-gallery-teams{grid-template-columns:repeat(3,minmax(0,1fr))}.esivo-gallery-hero-mark{flex-basis:145px;width:145px;height:145px}.esivo-gallery-hero-mark span,.esivo-gallery-hero-mark strong{font-size:43px}}
 @media(max-width:600px){.esivo-gallery-hero{min-height:0;padding:25px 20px;border-radius:18px}.esivo-gallery-hero-mark{flex:0 0 86px;width:86px;height:86px}.esivo-gallery-hero-mark span,.esivo-gallery-hero-mark strong{font-size:27px;letter-spacing:-3px}.esivo-gallery-hero-mark small{font-size:6px;margin-top:6px}.esivo-gallery-hero h2{font-size:36px}.esivo-gallery-hero p{font-size:12px}.esivo-gallery-hero-foot{font-size:8px}.esivo-gallery-heading{align-items:flex-start;flex-direction:column;gap:8px}.esivo-gallery-heading>p{text-align:left}.esivo-gallery-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.esivo-gallery-team{min-height:100px;padding:12px 10px}.esivo-gallery-team strong{font-size:12px}.esivo-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.esivo-gallery-album{padding:13px;margin-top:24px}.esivo-gallery-album-head h3{font-size:21px}.esivo-gallery-viewer{gap:7px;padding:12px}.esivo-gallery-viewer figure{max-width:calc(100vw - 90px)}.esivo-gallery-viewer-nav,.esivo-gallery-viewer-close{width:36px;height:36px;flex-basis:36px;font-size:22px}.esivo-gallery-viewer-close{top:12px;right:12px}.esivo-gallery-admin-row{gap:8px}.esivo-gallery-admin-row img{width:46px;height:42px}.esivo-gallery-admin-row button{padding:7px 8px}}
 @media(prefers-reduced-motion:reduce){.esivo-gallery-team,.esivo-gallery-photo img{transition:none}}
+
+/* ==========================================
+   CONTACTS — IDENTITÉ & MISE EN PAGE
+========================================== */
+.esivo-contacts-page{--ec-red:#AA1A24;--ec-gold:#E5BD37;--ec-panel:#19191F;--ec-line:rgba(255,255,255,.09);width:100%;display:flex;flex-direction:column;gap:30px;color:#fff}
+.esivo-contacts-hero{position:relative;overflow:hidden;isolation:isolate;min-height:290px;padding:clamp(25px,5vw,48px);display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid rgba(255,255,255,.1);border-radius:24px;background:radial-gradient(ellipse at 82% 45%,rgba(170,26,36,.25),transparent 42%),linear-gradient(125deg,#202027 0%,#111116 75%);box-shadow:0 18px 48px rgba(0,0,0,.2)}
+.esivo-contacts-hero:after{content:"";position:absolute;z-index:-1;width:310px;height:310px;right:9%;top:50%;transform:translateY(-50%) rotate(18deg);border:1px solid rgba(229,189,55,.12);border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.015),0 0 0 54px rgba(255,255,255,.012)}
+.esivo-contacts-hero-copy{max-width:620px}
+.esivo-contacts-kicker,.esivo-contacts-overline{display:flex;align-items:center;gap:9px;color:#E5BD37;font-size:10px;font-weight:800;letter-spacing:2px}
+.esivo-contacts-kicker i{width:7px;height:7px;border-radius:50%;background:#AA1A24;box-shadow:0 0 12px rgba(170,26,36,.8)}
+.esivo-contacts-hero h2{margin:20px 0 12px;font-size:clamp(36px,6vw,62px);line-height:.98;letter-spacing:-1.8px;font-weight:900}
+.esivo-contacts-hero h2 em,.esivo-contacts-intro h3 em,.esivo-contacts-bottom h3 em{font-style:normal;color:#E5BD37}
+.esivo-contacts-hero-copy>p{max-width:540px;color:#B9B9C2;font-size:14px;line-height:1.8;margin:0}
+.esivo-contacts-hero-foot{display:flex;flex-wrap:wrap;gap:12px 25px;margin-top:27px;padding-top:17px;border-top:1px solid var(--ec-line);color:#888893;font-size:9px;font-weight:800;letter-spacing:1.5px}
+.esivo-contacts-hero-mark{flex:0 0 170px;width:170px;height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(229,189,55,.28);border-radius:50%;background:radial-gradient(circle,rgba(170,26,36,.2),rgba(17,17,22,.15) 68%);transform:rotate(-8deg)}
+.esivo-contacts-hero-mark span{font-size:28px;font-weight:900;letter-spacing:4px;color:#E5BD37;line-height:1}
+.esivo-contacts-hero-mark strong{font-size:42px;line-height:1.05;font-weight:900;letter-spacing:1px}
+.esivo-contacts-hero-mark small{margin-top:8px;color:#aaa;font-size:8px;letter-spacing:2px;font-weight:800}
+.esivo-contacts-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.esivo-contacts-intro h3{margin:8px 0 0;font-size:clamp(20px,3vw,27px);font-weight:900;letter-spacing:-.5px}
+.esivo-contacts-intro>p{max-width:410px;margin:0;color:#9D9DA7;font-size:12px;line-height:1.7}
+.esivo-contacts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.esivo-contact-card{min-width:0;padding:23px;border:1px solid var(--ec-line);border-radius:19px;background:linear-gradient(145deg,#222229,#17171D);box-shadow:0 10px 28px rgba(0,0,0,.14);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.esivo-contact-card:hover{transform:translateY(-4px);border-color:rgba(229,189,55,.42);box-shadow:0 16px 34px rgba(0,0,0,.23)}
+.esivo-contact-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:19px}
+.esivo-contact-number{color:#8D8D98;font-size:9px;font-weight:800;letter-spacing:1.6px}
+.esivo-contact-icon{width:39px;height:39px;display:grid;place-items:center;border:1px solid rgba(170,26,36,.4);border-radius:12px;background:rgba(170,26,36,.12);color:#E5BD37;font-size:17px}
+.esivo-contact-card h3{margin:0 0 8px;color:#fff;font-size:19px;font-weight:900;letter-spacing:-.3px}
+.esivo-contact-description{min-height:39px;margin:0;color:#A5A5AF;font-size:12px;line-height:1.65}
+.esivo-contact-divider{height:1px;margin:19px 0 15px;background:var(--ec-line)}
+.esivo-contact-label{color:#E5BD37;font-size:9px;font-weight:800;letter-spacing:1.5px}
+.esivo-contact-card ul{display:grid;gap:10px;margin:14px 0 20px;padding:0;list-style:none}
+.esivo-contact-card li{display:flex;align-items:flex-start;gap:10px;color:#E5E5E9;font-size:12px;line-height:1.5}
+.esivo-contact-card li span{flex:0 0 6px;width:6px;height:6px;margin-top:5px;border-radius:50%;background:#AA1A24;box-shadow:0 0 8px rgba(170,26,36,.45)}
+.esivo-contact-note{display:flex;align-items:center;gap:9px;padding:11px 12px;border:1px solid rgba(255,255,255,.06);border-radius:10px;background:rgba(255,255,255,.025)}
+.esivo-contact-note>span{color:#E5BD37;font-size:14px}
+.esivo-contact-note p{margin:0;color:#8F8F9A;font-size:10px;font-weight:700}
+.esivo-contacts-bottom{display:flex;align-items:center;gap:20px;padding:23px 26px;border:1px solid rgba(170,26,36,.25);border-radius:18px;background:linear-gradient(105deg,rgba(170,26,36,.13),rgba(25,25,31,.85) 58%)}
+.esivo-contacts-bottom-mark{flex:0 0 54px;width:54px;height:54px;display:grid;place-items:center;border-radius:15px;background:#AA1A24;color:#fff;font-size:20px;font-weight:900;letter-spacing:-1px}
+.esivo-contacts-bottom>div:last-child>span{color:#E5BD37;font-size:9px;font-weight:800;letter-spacing:1.5px}
+.esivo-contacts-bottom h3{margin:5px 0;font-size:19px;font-weight:900}
+.esivo-contacts-bottom p{margin:0;color:#A5A5AF;font-size:11px;line-height:1.6}
+@media(max-width:680px){.esivo-contacts-page{gap:22px}.esivo-contacts-hero{min-height:0;padding:25px 21px;border-radius:19px}.esivo-contacts-hero-mark{flex-basis:88px;width:88px;height:88px}.esivo-contacts-hero-mark span{font-size:17px}.esivo-contacts-hero-mark strong{font-size:25px}.esivo-contacts-hero-mark small{font-size:5px;letter-spacing:1px}.esivo-contacts-hero:after{width:180px;height:180px;right:-5%}.esivo-contacts-hero h2{font-size:38px}.esivo-contacts-hero-copy>p{font-size:12px}.esivo-contacts-hero-foot{font-size:8px;gap:9px 14px}.esivo-contacts-intro{display:block}.esivo-contacts-intro>p{margin-top:10px}.esivo-contacts-grid{grid-template-columns:1fr;gap:13px}.esivo-contact-card{padding:20px}.esivo-contact-description{min-height:0}.esivo-contacts-bottom{align-items:flex-start;padding:19px;gap:13px}.esivo-contacts-bottom-mark{flex-basis:43px;width:43px;height:43px}.esivo-contacts-bottom h3{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.esivo-contact-card{transition:none}.esivo-contact-card:hover{transform:none}}
+
 </style>
 </body>
 </html>
