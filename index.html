@@ -555,6 +555,24 @@
 @media(max-width:600px){#notificationPanel{top:auto;bottom:0;right:0;width:100vw;height:min(88dvh,760px);max-height:88dvh;border-radius:22px 22px 0 0;border:1px solid rgba(255,255,255,.1);transform:translateY(24px)}#notificationPanel.is-open{transform:translateY(0)}.notification-panel-head{padding:21px 19px 16px}.notification-panel-toolbar{padding:12px 19px}#notificationList{padding:13px 13px 22px}.esivo-notification-card{padding:14px;gap:10px}}
 @media(prefers-reduced-motion:reduce){#notificationOverlay,#notificationPanel,.esivo-notification-card,.notification-panel-close,#notificationMarkAll{transition:none!important}}
 
+
+/* Ajustements de priorité pour les styles historiques encore définis en ligne. */
+#notificationList .esivo-notification-card{padding:16px!important;margin:0 0 11px!important;border-radius:15px!important;background:linear-gradient(145deg,#222630,#1c2028)!important;border:1px solid rgba(255,255,255,.075)!important;border-left:1px solid rgba(255,255,255,.075)!important;box-shadow:0 5px 16px rgba(0,0,0,.13)!important;cursor:pointer!important;transition:transform .2s,border-color .2s,background .2s!important}
+#notificationList .esivo-notification-card.is-unread{border-color:rgba(170,26,36,.48)!important;border-left:3px solid #b52a35!important;background:linear-gradient(145deg,#30232a,#202129)!important}
+#notificationList .esivo-notification-card.is-read{border-color:rgba(255,255,255,.075)!important;border-left:3px solid #555b66!important;opacity:.82}
+#notificationList .esivo-notification-card:before{width:8px!important;height:8px!important;flex:0 0 8px!important;margin:5px 4px 0 0!important;border-radius:50%!important;background:#747b87!important;box-shadow:none!important}
+#notificationList .esivo-notification-card.is-unread:before{background:#d5ad59!important;box-shadow:0 0 0 4px rgba(213,173,89,.12)!important}
+#notificationList .esivo-notification-content{flex:1!important;gap:8px!important}
+#notificationList .esivo-notification-title{color:#fff!important;font-size:14px!important}
+#notificationList .esivo-notification-message{margin:0!important;color:#aeb4c0!important;font-size:12px!important;line-height:1.6!important}
+#notificationList .esivo-notification-status{margin:3px 0 0!important;color:#aeb4c0!important;font-size:10px!important}
+#notificationList .esivo-notification-card.is-unread .esivo-notification-status{color:#e2bf70!important}
+#notificationList .esivo-notification-result,#notificationList .esivo-notification-event{border:1px solid rgba(255,255,255,.07)!important;border-radius:12px!important;background:rgba(9,12,18,.34)!important;box-shadow:none!important}
+#notificationList .esivo-notification-result{padding:12px!important}
+#notificationList .esivo-notification-event{padding:10px 12px!important}
+#adminNotificationsListe .admin-notification-card{padding:18px!important;margin:0 0 12px!important;border:1px solid #383d48!important;border-radius:14px!important;background:linear-gradient(145deg,#242832,#1d2028)!important}
+#adminNotificationsListe .admin-notification-card p{color:#b9bfca!important;font-size:13px!important}
+
 </style>
   
 <style>
@@ -6569,7 +6587,7 @@ body {
     <button type="button" id="notificationMarkAll" onclick="toutMarquerCommeLu()">Tout marquer comme lu</button>
   </div>
   <div id="notificationList">
-    <div class="notification-empty"><div class="notification-empty-icon">♧</div><strong>Tout est calme ici</strong><span>Les nouvelles du club apparaîtront dans cet espace.</span></div>
+    <div class="notification-empty"><div class="notification-empty-icon">🔔</div><strong>Tout est calme ici</strong><span>Les nouvelles du club apparaîtront dans cet espace.</span></div>
   </div>
 </div>
 
@@ -20928,7 +20946,7 @@ function afficherNotifications() {
   liste.innerHTML = "";
 
   if (notifications.length === 0) {
-    liste.innerHTML = '<div class="notification-empty"><div class="notification-empty-icon">♧</div><strong>Tout est calme ici</strong><span>Tu es à jour. Les prochaines nouvelles du club apparaîtront ici.</span></div>';
+    liste.innerHTML = '<div class="notification-empty"><div class="notification-empty-icon">🔔</div><strong>Tout est calme ici</strong><span>Tu es à jour. Les prochaines nouvelles du club apparaîtront ici.</span></div>';
     return;
   }
 
