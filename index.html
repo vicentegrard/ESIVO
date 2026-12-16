@@ -20573,7 +20573,7 @@ let esivoGaleriePhotosActives = [];
 let esivoGalerieIndexActif = 0;
 
 function esivoGalerieSlug(equipe) {
-  return String(equipe || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  return String(equipe || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 }
 function esivoGalerieDate(date) {
   const d = date && typeof date.toDate === "function" ? date.toDate() : date ? new Date(date) : null;
