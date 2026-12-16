@@ -6746,6 +6746,7 @@ body {
   <script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-storage-compat.js"></script>
 
 <script>
 function esivoAfficherHeure(valeur) {
@@ -12450,6 +12451,195 @@ async function importerCalendriersExistantsAdmin() {
 
 
   
+
+const ESIVO_GALLERY_TEAMS = ["Seniors A","Seniors B","Seniors C","Seniors Vétérans","Seniors Féminines à 8"];
+let esivoGalleryPhotos = [];
+let esivoGalleryActiveTeam = "Seniors A";
+let esivoGalleryViewerIndex = 0;
+
+function esivoGalleryEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function chargerGaleriePhotos() {
+  const grid = document.getElementById("esivoGalleryGrid");
+  if (!grid) return;
+  grid.innerHTML = '<div class="esivo-gallery-empty"><span>◌</span><strong>Chargement des souvenirs…</strong></div>';
+  try {
+    const snap = await window.esivoDb.collection("galerie_photos").orderBy("createdAt","desc").get();
+    esivoGalleryPhotos = snap.docs.map(doc => ({id:doc.id,...doc.data()})).filter(photo => ESIVO_GALLERY_TEAMS.includes(photo.equipe));
+    afficherAlbumGalerie(esivoGalleryActiveTeam);
+  } catch (erreur) {
+    console.error("Chargement de la galerie :",erreur);
+    grid.innerHTML = '<div class="esivo-gallery-empty"><span>!</span><strong>La galerie ne peut pas être chargée pour le moment.</strong><small>Réessaie dans quelques instants.</small></div>';
+  }
+}
+
+function afficherAlbumGalerie(equipe) {
+  esivoGalleryActiveTeam = equipe;
+  const photos = esivoGalleryPhotos.filter(photo => photo.equipe === equipe);
+  const title = document.getElementById("esivoGalleryAlbumTitle");
+  const eyebrow = document.getElementById("esivoGalleryAlbumEyebrow");
+  const count = document.getElementById("esivoGalleryAlbumCount");
+  const grid = document.getElementById("esivoGalleryGrid");
+  if (!grid) return;
+  if (title) title.textContent = equipe;
+  if (eyebrow) eyebrow.textContent = "ALBUM 0" + (ESIVO_GALLERY_TEAMS.indexOf(equipe)+1) + " · " + equipe.toLocaleUpperCase("fr-FR");
+  if (count) count.textContent = photos.length + (photos.length > 1 ? " PHOTOS" : " PHOTO");
+  document.querySelectorAll(".esivo-gallery-team").forEach(button => {
+    const active = button.dataset.galleryTeam === equipe;
+    button.classList.toggle("active",active);
+    button.setAttribute("aria-selected",active ? "true" : "false");
+  });
+  if (!photos.length) {
+    grid.innerHTML = '<div class="esivo-gallery-empty"><span>▧</span><strong>Cet album attend ses premiers souvenirs.</strong><small>Les prochaines photos de cette équipe apparaîtront ici.</small></div>';
+    return;
+  }
+  grid.innerHTML = photos.map((photo,index) => `
+    <button type="button" class="esivo-gallery-photo" data-gallery-photo-index="${index}" aria-label="Ouvrir la photo ${index+1}">
+      <img src="${esivoGalleryEscape(photo.url)}" alt="${esivoGalleryEscape(photo.caption || equipe)}" loading="lazy">
+      <span class="esivo-gallery-photo-overlay"><small>${esivoGalleryEscape(equipe)}</small><strong>${esivoGalleryEscape(photo.caption || "Un moment de vie au club")}</strong><b>↗</b></span>
+    </button>`).join("");
+}
+
+function ouvrirPhotoGalerie(index) {
+  const photos = esivoGalleryPhotos.filter(photo => photo.equipe === esivoGalleryActiveTeam);
+  if (!photos[index]) return;
+  esivoGalleryViewerIndex = index;
+  const viewer = document.getElementById("esivoGalleryViewer");
+  const img = document.getElementById("esivoGalleryViewerImage");
+  const caption = document.getElementById("esivoGalleryViewerCaption");
+  if (!viewer || !img) return;
+  img.src = photos[index].url;
+  img.alt = photos[index].caption || esivoGalleryActiveTeam;
+  if (caption) caption.textContent = photos[index].caption || esivoGalleryActiveTeam;
+  viewer.classList.add("is-open");
+  viewer.setAttribute("aria-hidden","false");
+  document.body.style.overflow = "hidden";
+}
+
+function fermerPhotoGalerie() {
+  const viewer = document.getElementById("esivoGalleryViewer");
+  if (!viewer) return;
+  viewer.classList.remove("is-open");
+  viewer.setAttribute("aria-hidden","true");
+  document.body.style.overflow = "";
+  const img = document.getElementById("esivoGalleryViewerImage");
+  if (img) img.src = "";
+}
+
+function naviguerPhotoGalerie(delta) {
+  const photos = esivoGalleryPhotos.filter(photo => photo.equipe === esivoGalleryActiveTeam);
+  if (!photos.length) return;
+  esivoGalleryViewerIndex = (esivoGalleryViewerIndex + delta + photos.length) % photos.length;
+  ouvrirPhotoGalerie(esivoGalleryViewerIndex);
+}
+
+function initialiserGaleriePhotos() {
+  document.querySelectorAll(".esivo-gallery-team").forEach(button => button.addEventListener("click",()=>afficherAlbumGalerie(button.dataset.galleryTeam)));
+  const grid = document.getElementById("esivoGalleryGrid");
+  if (grid) grid.addEventListener("click",event => {
+    const card = event.target.closest("[data-gallery-photo-index]");
+    if (card) ouvrirPhotoGalerie(Number(card.dataset.galleryPhotoIndex));
+  });
+  const viewer = document.getElementById("esivoGalleryViewer");
+  if (viewer) {
+    viewer.querySelector(".esivo-gallery-viewer-close")?.addEventListener("click",fermerPhotoGalerie);
+    viewer.querySelector(".prev")?.addEventListener("click",()=>naviguerPhotoGalerie(-1));
+    viewer.querySelector(".next")?.addEventListener("click",()=>naviguerPhotoGalerie(1));
+    viewer.addEventListener("click",event=>{if(event.target===viewer)fermerPhotoGalerie();});
+  }
+  document.addEventListener("keydown",event=>{
+    if (!document.getElementById("esivoGalleryViewer")?.classList.contains("is-open")) return;
+    if(event.key==="Escape")fermerPhotoGalerie();
+    if(event.key==="ArrowLeft")naviguerPhotoGalerie(-1);
+    if(event.key==="ArrowRight")naviguerPhotoGalerie(1);
+  });
+  chargerGaleriePhotos();
+}
+
+function initialiserAdminGaleriePhotos() {
+  const input = document.getElementById("esivoGalleryAdminFiles");
+  const preview = document.getElementById("esivoGalleryAdminPreview");
+  if (input && preview) input.addEventListener("change",()=>{
+    const files = Array.from(input.files || []);
+    preview.innerHTML = files.map(file=>`<span>${esivoGalleryEscape(file.name)}</span>`).join("");
+  });
+  chargerListeGaleriePhotosAdmin();
+}
+
+async function chargerListeGaleriePhotosAdmin() {
+  const conteneur = document.getElementById("esivoGalleryAdminList");
+  if (!conteneur) return;
+  try {
+    const snap = await window.esivoDb.collection("galerie_photos").orderBy("createdAt","desc").get();
+    const photos = snap.docs.map(doc=>({id:doc.id,...doc.data()}));
+    if (!photos.length) {conteneur.innerHTML="<p>Aucune photo publiée pour le moment.</p>";return;}
+    conteneur.innerHTML = photos.map(photo=>`
+      <div class="esivo-gallery-admin-row"><img src="${esivoGalleryEscape(photo.url)}" alt=""><div><strong>${esivoGalleryEscape(photo.equipe)}</strong><small>${esivoGalleryEscape(photo.caption || "Sans légende")}</small></div><button type="button" onclick="supprimerPhotoGalerieAdmin('${esivoGalleryEscape(photo.id)}')">Supprimer</button></div>`).join("");
+  } catch(erreur) {console.error("Liste galerie admin :",erreur);conteneur.textContent="Impossible de charger les photos. Vérifie les règles Firestore.";}
+}
+
+async function publierPhotosGalerieAdmin() {
+  const utilisateur = window.esivoAuth.currentUser;
+  const message = document.getElementById("esivoGalleryAdminMessage");
+  const input = document.getElementById("esivoGalleryAdminFiles");
+  const bouton = document.getElementById("esivoGalleryAdminUpload");
+  const equipe = document.getElementById("esivoGalleryAdminTeam")?.value;
+  const caption = document.getElementById("esivoGalleryAdminCaption")?.value.trim() || "";
+  const fichiers = Array.from(input?.files || []);
+  if (!utilisateur || utilisateur.uid !== ADMIN_UID) {if(message)message.textContent="Accès refusé.";return;}
+  if (!ESIVO_GALLERY_TEAMS.includes(equipe)) {if(message)message.textContent="Choisis une équipe valide.";return;}
+  if (!fichiers.length) {if(message)message.textContent="Sélectionne au moins une photo.";return;}
+  if (fichiers.some(file=>!["image/jpeg","image/png","image/webp"].includes(file.type))) {if(message)message.textContent="Seuls les fichiers JPG, PNG et WEBP sont acceptés.";return;}
+  if (fichiers.some(file=>file.size>12*1024*1024)) {if(message)message.textContent="Chaque photo doit faire moins de 12 Mo.";return;}
+  if (bouton) {bouton.disabled=true;bouton.textContent="Publication en cours…";}
+  let publies=0;
+  try {
+    for (const fichier of fichiers) {
+      const image = await new Promise((resolve,reject)=>{
+        const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=reader.result;};reader.onerror=reject;reader.readAsDataURL(fichier);
+      });
+      const canvas=document.createElement("canvas");
+      const ratio=Math.min(1,1800/Math.max(image.width,image.height));
+      canvas.width=Math.round(image.width*ratio);canvas.height=Math.round(image.height*ratio);
+      canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.84));
+      if(!blob)throw new Error("Compression impossible pour "+fichier.name);
+      const docRef=window.esivoDb.collection("galerie_photos").doc();
+      const chemin="galerie/"+docRef.id+".jpg";
+      const upload=await firebase.storage().ref(chemin).put(blob,{contentType:"image/jpeg"});
+      const url=await upload.ref.getDownloadURL();
+      await docRef.set({equipe,caption,url,storagePath:chemin,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:utilisateur.uid,originalName:fichier.name});
+      publies++;
+      if(message)message.textContent=publies+" / "+fichiers.length+" photo(s) publiée(s)…";
+    }
+    if(message)message.textContent=publies+" photo(s) ajoutée(s) à l'album "+equipe+".";
+    input.value="";
+    const preview=document.getElementById("esivoGalleryAdminPreview");if(preview)preview.innerHTML="";
+    const cap=document.getElementById("esivoGalleryAdminCaption");if(cap)cap.value="";
+    await chargerListeGaleriePhotosAdmin();
+  } catch(erreur) {
+    console.error("Publication galerie :",erreur);
+    if(message)message.textContent="Publication interrompue après "+publies+" photo(s). "+(erreur.code==="storage/unauthorized"||erreur.code==="permission-denied"?"Les règles de sécurité Firebase Storage / Firestore doivent autoriser l'administrateur.":(erreur.message||"Vérifie la connexion et les règles Firebase."));
+  } finally {if(bouton){bouton.disabled=false;bouton.textContent="Publier les photos";}}
+}
+
+async function supprimerPhotoGalerieAdmin(id) {
+  const utilisateur=window.esivoAuth.currentUser;
+  if(!utilisateur||utilisateur.uid!==ADMIN_UID)return alert("Accès refusé.");
+  if(!confirm("Supprimer définitivement cette photo de la galerie ?"))return;
+  try {
+    const ref=window.esivoDb.collection("galerie_photos").doc(id);
+    const snap=await ref.get();
+    if(!snap.exists)return;
+    const photo=snap.data();
+    if(photo.storagePath) await firebase.storage().ref(photo.storagePath).delete();
+    await ref.delete();
+    await chargerListeGaleriePhotosAdmin();
+  } catch(erreur) {console.error("Suppression photo galerie :",erreur);alert("Impossible de supprimer cette photo. Vérifie les règles Firebase.");}
+}
+
 function showPage(page) {
   if (page === "Mon compte") {
     definirNavigationActive(3);
@@ -12699,45 +12889,41 @@ function showPage(page) {
         `).join("")}
       </div>
     `;
-  } else if (page === "Galerie photos") {    
+  } else if (page === "Galerie photos") {
     html += `
-      <div class="gallery-intro">
-        <p>Revivez les moments forts de la vie de l'ESIVO !</p>
+      <div class="esivo-gallery-page">
+        <section class="esivo-gallery-hero">
+          <div class="esivo-gallery-hero-copy">
+            <span class="esivo-gallery-kicker">ESIVO · AU CŒUR DU CLUB</span>
+            <h2>LA VIE EN<br><em>ROUGE & NOIR.</em></h2>
+            <p>Les équipes, les émotions, les souvenirs. Revivez chaque instant de l'ESIVO.</p>
+            <div class="esivo-gallery-hero-foot"><span>5 ÉQUIPES · UNE MÊME PASSION</span><span>SAISON 2026 / 2027</span></div>
+          </div>
+          <div class="esivo-gallery-hero-mark" aria-hidden="true"><span>ESI</span><strong>VO</strong><small>PHOTOBOOK</small></div>
+        </section>
+        <section class="esivo-gallery-explore">
+          <div class="esivo-gallery-heading"><div><span>LES ALBUMS DU CLUB</span><h3>CHOISIS TON ÉQUIPE</h3></div><p>Chaque équipe a son histoire.<br>Retrouve-la en images.</p></div>
+          <div class="esivo-gallery-teams" role="tablist" aria-label="Catégories de la galerie">
+            ${[
+              ["Seniors A","01","L'équipe première"],
+              ["Seniors B","02","La réserve"],
+              ["Seniors C","03","L'équipe C"],
+              ["Seniors Vétérans","04","Les vétérans"],
+              ["Seniors Féminines à 8","05","L'équipe féminine"]
+            ].map((team,i)=>`<button type="button" class="esivo-gallery-team${i===0?" active":""}" data-gallery-team="${team[0]}" role="tab" aria-selected="${i===0?"true":"false"}"><small>${team[1]}</small><strong>${team[0]}</strong><span>${team[2]}</span><b>↗</b></button>`).join("")}
+          </div>
+        </section>
+        <section class="esivo-gallery-album" aria-live="polite">
+          <div class="esivo-gallery-album-head"><div><span id="esivoGalleryAlbumEyebrow">ALBUM 01 · SENIORS A</span><h3 id="esivoGalleryAlbumTitle">Seniors A</h3></div><span id="esivoGalleryAlbumCount">Chargement…</span></div>
+          <div class="esivo-gallery-grid" id="esivoGalleryGrid"><div class="esivo-gallery-empty"><span>◌</span><strong>Préparation de l'album…</strong></div></div>
+        </section>
+        <div class="esivo-gallery-viewer" id="esivoGalleryViewer" aria-hidden="true">
+          <button type="button" class="esivo-gallery-viewer-close" aria-label="Fermer">×</button>
+          <button type="button" class="esivo-gallery-viewer-nav prev" aria-label="Photo précédente">‹</button>
+          <figure><img id="esivoGalleryViewerImage" src="" alt=""><figcaption id="esivoGalleryViewerCaption"></figcaption></figure>
+          <button type="button" class="esivo-gallery-viewer-nav next" aria-label="Photo suivante">›</button>
+        </div>
       </div>
-
-
-<div class="gallery-filters">
-  <button class="gallery-filter active" data-filter="all">Tous les albums</button>
-  <button class="gallery-filter" data-filter="matchs">Matchs et compétitions</button>
-  <button class="gallery-filter" data-filter="club">Vie du club</button>
-  <button class="gallery-filter" data-filter="joueurs">Les moments de nos joueurs</button>
-</div>
-      <div class="gallery-grid">
-        <div class="content-card" data-category="matchs">
-        <img class="gallery-photo" src="photos/arnaud-doigts-leves.jpg" alt="Arnaud lors d'un moment au club">          
-        </div>
-
-        <div class="content-card" data-category="matchs">
-          <img class="gallery-photo" src="photos/arnaud-et-aurelien.jpg" alt="Arnaud et Aurélien au club">
-        </div>
-
-        <div class="content-card" data-category="matchs">
-          <img class="gallery-photo" src="photos/el-mehdi-2.jpg" alt="El Mehdi au club">
-        </div>
-        <div class="content-card" data-category="matchs">
-          <img class="gallery-photo" src="photos/enzo-hamon-et-aurelien.jpg" alt="Enzo Hamon et Aurélien au club">
-        </div>
-        <div class="content-card" data-category="matchs">
-  <img class="gallery-photo" src="photos/erwan-celebre.jpg" alt="Erwan qui célèbre un moment de football">
-</div>
-      </div>
-            <div class="photo-viewer" id="photoViewer">
-  <button class="photo-viewer-close" id="photoViewerClose" type="button" aria-label="Fermer">×</button>
-  <button class="photo-viewer-nav photo-viewer-prev" id="photoViewerPrev" type="button" aria-label="Photo précédente">‹</button>
-  <img id="photoViewerImage" src="" alt="Photo agrandie">
-  <p class="photo-viewer-counter" id="photoViewerCounter">1 / 5</p>
-  <button class="photo-viewer-nav photo-viewer-next" id="photoViewerNext" type="button" aria-label="Photo suivante">›</button>
-</div>
     `;
       } else if (page === "Communauté") {
     html += `
@@ -12842,7 +13028,7 @@ function showPage(page) {
             <aside class="admin-sidebar"><span class="admin-sidebar-title">NAVIGATION</span>
               <a href="#admin-calendriers">📅 Calendriers</a><a href="#admin-resultats">⚽ Résultats</a>
               <a href="#admin-classements">🏆 Classements</a><a href="#admin-commentaires">🛡️ Modération</a><a href="#" onclick="showPage('Pronostics');return false;">🎯 Pronostics et côtes</a>
-              <a href="#admin-notifications">🔔 Notifications</a>
+              <a href="#admin-galerie">▧ Galerie photos</a><a href="#admin-notifications">🔔 Notifications</a>
             </aside>
             <div class="admin-main">
 <div class="content-card" id="admin-calendriers">
@@ -13030,6 +13216,19 @@ function showPage(page) {
   <p id="adminCommentairesMessage"></p>
 </div>
 
+
+<div class="content-card esivo-gallery-admin" id="admin-galerie" style="margin-top:20px;">
+  <div class="esivo-gallery-admin-head"><div><span>ESIVO · MÉDIATHÈQUE</span><h3>▧ Gestion de la galerie photos</h3><p>Ajoute des souvenirs dans le bon album. Tu peux sélectionner plusieurs photos en une fois.</p></div><b>01—05</b></div>
+  <div class="esivo-gallery-admin-form">
+    <div class="form-group"><label for="esivoGalleryAdminTeam">Album de destination</label><select id="esivoGalleryAdminTeam"><option value="Seniors A">Seniors A</option><option value="Seniors B">Seniors B</option><option value="Seniors C">Seniors C</option><option value="Seniors Vétérans">Seniors Vétérans</option><option value="Seniors Féminines à 8">Seniors Féminines à 8</option></select></div>
+    <div class="form-group"><label for="esivoGalleryAdminCaption">Légende (facultatif)</label><input id="esivoGalleryAdminCaption" type="text" maxlength="100" placeholder="Ex. : Une belle victoire à domicile"></div>
+    <label class="esivo-gallery-drop" for="esivoGalleryAdminFiles"><span>＋</span><strong>Choisir les photos</strong><small>JPG, PNG ou WEBP · plusieurs fichiers possibles</small><input id="esivoGalleryAdminFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+    <div id="esivoGalleryAdminPreview" class="esivo-gallery-admin-preview"></div>
+    <button type="button" class="btn-primary" id="esivoGalleryAdminUpload" onclick="publierPhotosGalerieAdmin()">Publier les photos</button>
+    <p id="esivoGalleryAdminMessage" role="status"></p>
+  </div>
+  <div class="esivo-gallery-admin-list"><h4>Photos publiées</h4><div id="esivoGalleryAdminList"><p>Chargement des albums…</p></div></div>
+</div>
 
 <div class="content-card" id="admin-notifications" style="margin-top:20px;">
   <h3>🔔 Gestion des notifications</h3>
@@ -13535,75 +13734,8 @@ if (badge) {
 ) {
   chargerNotificationsAdmin();
 }
-    const galleryFilters = document.querySelectorAll(".gallery-filter");
-  const galleryCards = document.querySelectorAll(".gallery-grid .content-card");
-
-  galleryFilters.forEach(filter => {
-    filter.addEventListener("click", () => {
-      galleryFilters.forEach(button => button.classList.remove("active"));
-      filter.classList.add("active");
-
-      const category = filter.dataset.filter;
-
-      galleryCards.forEach(card => {
-        if (category === "all" || card.dataset.category === category) {
-          card.style.display = "";
-        } else {
-          card.style.display = "none";
-        }
-      });
-    });
-  });
-    const galleryPhotos = document.querySelectorAll(".gallery-photo");
-  const photoViewer = document.getElementById("photoViewer");
-  const photoViewerImage = document.getElementById("photoViewerImage");
-  const photoViewerClose = document.getElementById("photoViewerClose");
-  const photoViewerPrev = document.getElementById("photoViewerPrev");
-  const photoViewerNext = document.getElementById("photoViewerNext");
-  const photoViewerCounter = document.getElementById("photoViewerCounter");
-  let currentPhotoIndex = 0;
-    const updatePhotoViewer = () => {
-    photoViewerImage.src = galleryPhotos[currentPhotoIndex].src;
-    photoViewerCounter.textContent = `${currentPhotoIndex + 1} / ${galleryPhotos.length}`;
-  };
-
-  if (photoViewer && photoViewerImage) {
-    galleryPhotos.forEach((photo, index) => {
-  photo.addEventListener("click", () => {
-    currentPhotoIndex = index;
-updatePhotoViewer();
-photoViewer.style.display = "flex";
-  });
-});
-
-        if (photoViewerPrev) {
-  photoViewerPrev.addEventListener("click", () => {
-    currentPhotoIndex = (currentPhotoIndex - 1 + galleryPhotos.length) % galleryPhotos.length;
-    updatePhotoViewer();
-  });
-}
-
-if (photoViewerNext) {
-  photoViewerNext.addEventListener("click", () => {
-    currentPhotoIndex = (currentPhotoIndex + 1) % galleryPhotos.length;
-    updatePhotoViewer();
-  });
-}
-    const closePhotoViewer = () => {
-      photoViewer.style.display = "none";
-      photoViewerImage.src = "";
-    };
-
-    photoViewer.addEventListener("click", (event) => {
-      if (event.target === photoViewer) {
-        closePhotoViewer();
-      }
-    });
-
-    if (photoViewerClose) {
-      photoViewerClose.addEventListener("click", closePhotoViewer);
-    }
-  }
+  if (page === "Galerie photos") initialiserGaleriePhotos();
+  if (page === "Administration" && window.esivoAuth.currentUser?.uid === ADMIN_UID) initialiserAdminGaleriePhotos();
   window.scrollTo(0, 0);
 }
 
@@ -21957,6 +22089,71 @@ async function supprimerNotificationAdmin(id) {
   }
 }
 
+
+/* GALERIE PHOTOS — photobook ESIVO */
+.esivo-gallery-page{max-width:1180px;margin:0 auto;padding:10px 0 42px;color:#f8f8fa}
+.esivo-gallery-hero{position:relative;display:flex;justify-content:space-between;align-items:center;gap:28px;min-height:290px;padding:clamp(25px,5vw,52px);overflow:hidden;border:1px solid #55323a;border-radius:24px;background:radial-gradient(circle at 82% 18%,#b51f3155,transparent 34%),linear-gradient(120deg,#21191f,#171820 70%,#2b1b22);box-shadow:0 20px 50px #0003}
+.esivo-gallery-hero:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 18px,#ffffff05 19px 20px);pointer-events:none}
+.esivo-gallery-hero-copy{position:relative;z-index:1;max-width:610px}
+.esivo-gallery-kicker,.esivo-gallery-heading>div>span,.esivo-gallery-album-head>div>span,.esivo-gallery-admin-head>div>span{font-size:10px;font-weight:900;letter-spacing:1.8px;color:#e58a92}
+.esivo-gallery-hero h2{margin:18px 0 12px;font-size:clamp(35px,6vw,64px);line-height:.96;letter-spacing:-1.7px;font-weight:900}
+.esivo-gallery-hero h2 em{font-style:normal;color:#e5bd37}
+.esivo-gallery-hero p{max-width:440px;color:#c5c1c8;font-size:14px;line-height:1.7}
+.esivo-gallery-hero-foot{display:flex;flex-wrap:wrap;gap:12px 25px;margin-top:27px;color:#9e9da8;font-size:9px;font-weight:900;letter-spacing:1.1px}
+.esivo-gallery-hero-mark{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 190px;width:190px;height:190px;border:1px solid #ffffff20;border-radius:50%;background:radial-gradient(circle,#ffffff0c,#ffffff02 65%);transform:rotate(-9deg)}
+.esivo-gallery-hero-mark span,.esivo-gallery-hero-mark strong{font-size:55px;line-height:.85;font-weight:900;letter-spacing:-5px}
+.esivo-gallery-hero-mark span{color:#fff}.esivo-gallery-hero-mark strong{color:#e5bd37}
+.esivo-gallery-hero-mark small{margin-top:12px;color:#b8aeb2;font-size:8px;font-weight:900;letter-spacing:2px}
+.esivo-gallery-explore{margin-top:34px}
+.esivo-gallery-heading,.esivo-gallery-album-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:17px}
+.esivo-gallery-heading h3,.esivo-gallery-album-head h3{margin:6px 0 0;font-size:clamp(21px,3vw,29px);font-weight:900}
+.esivo-gallery-heading>p{margin:0;color:#a8a8b2;font-size:12px;line-height:1.6;text-align:right}
+.esivo-gallery-teams{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.esivo-gallery-team{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:112px;padding:15px 13px;border:1px solid #3b3c46;border-radius:14px;background:linear-gradient(145deg,#252630,#1c1d25);color:#fff;text-align:left;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.esivo-gallery-team small{color:#e5bd37;font-size:9px;font-weight:900;letter-spacing:1px}
+.esivo-gallery-team strong{font-size:13px;line-height:1.25}
+.esivo-gallery-team span{color:#9fa0aa;font-size:10px}
+.esivo-gallery-team b{position:absolute;right:12px;top:11px;color:#777985;font-size:16px}
+.esivo-gallery-team:hover{transform:translateY(-3px);border-color:#9b414a}
+.esivo-gallery-team.active{border-color:#c64b56;background:linear-gradient(145deg,#49232b,#28232c);box-shadow:inset 0 0 0 1px #c64b5633,0 8px 22px #0003}
+.esivo-gallery-team.active b{color:#e5bd37}
+.esivo-gallery-album{margin-top:34px;padding:clamp(16px,3vw,25px);border:1px solid #383a45;border-radius:20px;background:linear-gradient(145deg,#20212a,#191a21)}
+.esivo-gallery-album-head{align-items:center;margin-bottom:20px}
+.esivo-gallery-album-head>span{padding:7px 10px;border:1px solid #464752;border-radius:30px;color:#bfc0c8;font-size:9px;font-weight:900;letter-spacing:1px}
+.esivo-gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.esivo-gallery-photo{position:relative;display:block;min-width:0;aspect-ratio:4/3;padding:0;overflow:hidden;border:1px solid #444550;border-radius:13px;background:#111217;cursor:zoom-in;text-align:left}
+.esivo-gallery-photo img{width:100%;height:100%;display:block;object-fit:cover;transition:transform .45s}
+.esivo-gallery-photo:hover img{transform:scale(1.055)}
+.esivo-gallery-photo-overlay{position:absolute;inset:auto 0 0;display:flex;flex-direction:column;gap:5px;padding:28px 13px 13px;background:linear-gradient(transparent,#090a0fe8);color:#fff}
+.esivo-gallery-photo-overlay small{color:#e8c85b;font-size:8px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.esivo-gallery-photo-overlay strong{font-size:12px;line-height:1.3}
+.esivo-gallery-photo-overlay b{position:absolute;right:13px;bottom:14px;font-size:16px}
+.esivo-gallery-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:190px;padding:25px;border:1px dashed #484955;border-radius:14px;color:#fff;text-align:center}
+.esivo-gallery-empty>span{display:grid;place-items:center;width:42px;height:42px;margin-bottom:12px;border-radius:50%;background:#aa1a2426;color:#e5bd37;font-size:22px}
+.esivo-gallery-empty strong{font-size:14px}.esivo-gallery-empty small{margin-top:7px;color:#9fa0aa;font-size:11px}
+.esivo-gallery-viewer{position:fixed;inset:0;z-index:12000;display:none;align-items:center;justify-content:center;gap:20px;padding:30px;background:#05060fee;backdrop-filter:blur(12px)}
+.esivo-gallery-viewer.is-open{display:flex}
+.esivo-gallery-viewer figure{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:min(1100px,78vw);max-height:90vh;margin:0}
+.esivo-gallery-viewer figure img{max-width:100%;max-height:80vh;object-fit:contain;border-radius:12px;box-shadow:0 20px 70px #0009}
+.esivo-gallery-viewer figcaption{color:#ddd;font-size:12px;text-align:center}
+.esivo-gallery-viewer-close,.esivo-gallery-viewer-nav{display:grid;place-items:center;width:44px;height:44px;flex:0 0 44px;border:1px solid #ffffff35;border-radius:50%;background:#24252f;color:#fff;font-size:26px;cursor:pointer}
+.esivo-gallery-viewer-close{position:absolute;top:22px;right:22px}
+.esivo-gallery-admin-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.esivo-gallery-admin-head>div>span{color:#e5bd37}.esivo-gallery-admin-head h3{margin:7px 0;font-size:21px}.esivo-gallery-admin-head p{color:#aeb0bb;font-size:13px}.esivo-gallery-admin-head>b{color:#e5bd37;font-size:12px}
+.esivo-gallery-admin-form{display:grid;gap:13px;padding:18px;border:1px solid #41434e;border-radius:14px;background:#20212a}
+.esivo-gallery-admin-form .form-group{margin:0}.esivo-gallery-admin-form input,.esivo-gallery-admin-form select{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid #484a56;border-radius:9px;background:#171820;color:#fff}
+.esivo-gallery-drop{display:flex;flex-direction:column;align-items:center;gap:7px;padding:24px 12px;border:1px dashed #a84a54;border-radius:12px;background:#aa1a2412;text-align:center;cursor:pointer}
+.esivo-gallery-drop>span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#aa1a2433;color:#f0b5ba;font-size:24px}
+.esivo-gallery-drop strong{color:#fff;font-size:13px}.esivo-gallery-drop small{color:#aeb0bb;font-size:11px}.esivo-gallery-drop input{max-width:250px;min-height:auto;padding:5px;border:0;background:transparent}
+.esivo-gallery-admin-preview{display:flex;flex-wrap:wrap;gap:7px}.esivo-gallery-admin-preview span{padding:6px 9px;border-radius:8px;background:#30313c;color:#ddd;font-size:10px}
+.esivo-gallery-admin-form button:disabled{opacity:.55;cursor:wait}
+.esivo-gallery-admin-list{margin-top:23px}.esivo-gallery-admin-list h4{margin-bottom:12px}
+.esivo-gallery-admin-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #3a3b45}
+.esivo-gallery-admin-row img{width:58px;height:48px;object-fit:cover;border-radius:8px;background:#111}
+.esivo-gallery-admin-row>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}.esivo-gallery-admin-row strong{font-size:12px}.esivo-gallery-admin-row small{color:#aeb0bb;font-size:10px;overflow-wrap:anywhere}
+.esivo-gallery-admin-row button{padding:7px 10px;border:1px solid #8e3b45;border-radius:8px;background:#3a2026;color:#f3a5ac;font-size:11px;font-weight:800;cursor:pointer}
+@media(max-width:850px){.esivo-gallery-teams{grid-template-columns:repeat(3,minmax(0,1fr))}.esivo-gallery-hero-mark{flex-basis:145px;width:145px;height:145px}.esivo-gallery-hero-mark span,.esivo-gallery-hero-mark strong{font-size:43px}}
+@media(max-width:600px){.esivo-gallery-hero{min-height:0;padding:25px 20px;border-radius:18px}.esivo-gallery-hero-mark{flex:0 0 86px;width:86px;height:86px}.esivo-gallery-hero-mark span,.esivo-gallery-hero-mark strong{font-size:27px;letter-spacing:-3px}.esivo-gallery-hero-mark small{font-size:6px;margin-top:6px}.esivo-gallery-hero h2{font-size:36px}.esivo-gallery-hero p{font-size:12px}.esivo-gallery-hero-foot{font-size:8px}.esivo-gallery-heading{align-items:flex-start;flex-direction:column;gap:8px}.esivo-gallery-heading>p{text-align:left}.esivo-gallery-teams{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.esivo-gallery-team{min-height:100px;padding:12px 10px}.esivo-gallery-team strong{font-size:12px}.esivo-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.esivo-gallery-album{padding:13px;margin-top:24px}.esivo-gallery-album-head h3{font-size:21px}.esivo-gallery-viewer{gap:7px;padding:12px}.esivo-gallery-viewer figure{max-width:calc(100vw - 90px)}.esivo-gallery-viewer-nav,.esivo-gallery-viewer-close{width:36px;height:36px;flex-basis:36px;font-size:22px}.esivo-gallery-viewer-close{top:12px;right:12px}.esivo-gallery-admin-row{gap:8px}.esivo-gallery-admin-row img{width:46px;height:42px}.esivo-gallery-admin-row button{padding:7px 8px}}
+@media(prefers-reduced-motion:reduce){.esivo-gallery-team,.esivo-gallery-photo img{transition:none}}
 </style>
 </body>
 </html>
