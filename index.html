@@ -6822,7 +6822,8 @@ body {
 
   <script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore-compat.js"></script>\n<script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-storage-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-storage-compat.js"></script>
 
 <script>
 function esivoAfficherHeure(valeur) {
@@ -6874,7 +6875,8 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 window.esivoAuth = firebase.auth();
-  window.esivoDb = firebase.firestore();\nwindow.esivoStorage = firebase.storage();
+  window.esivoDb = firebase.firestore();
+window.esivoStorage = firebase.storage();
 
   // Remplace les photos de profil qui ne peuvent pas être chargées par un avatar local.
   const AVATAR_SECOURS_ESIVO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='64' fill='%23292930'/%3E%3Ccircle cx='64' cy='46' r='23' fill='%23fff'/%3E%3Cpath d='M20 120c4-26 21-40 44-40s40 14 44 40' fill='%23fff'/%3E%3C/svg%3E";
