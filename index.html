@@ -6746,7 +6746,6 @@ body {
   <script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/13.2.0/firebase-storage-compat.js"></script>
 
 <script>
 function esivoAfficherHeure(valeur) {
@@ -12461,14 +12460,24 @@ function esivoGalleryEscape(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-async function chargerGaleriePhotos() {
+async function chargerGaleriePhotos(equipe = esivoGalleryActiveTeam) {
   const grid = document.getElementById("esivoGalleryGrid");
   if (!grid) return;
+  esivoGalleryActiveTeam = equipe;
   grid.innerHTML = '<div class="esivo-gallery-empty"><span>◌</span><strong>Chargement des souvenirs…</strong></div>';
   try {
-    const snap = await window.esivoDb.collection("galerie_photos").orderBy("createdAt","desc").get();
-    esivoGalleryPhotos = snap.docs.map(doc => ({id:doc.id,...doc.data()})).filter(photo => ESIVO_GALLERY_TEAMS.includes(photo.equipe));
-    afficherAlbumGalerie(esivoGalleryActiveTeam);
+    // Une seule équipe est chargée à la fois pour limiter les lectures et le volume transféré.
+    const snap = await window.esivoDb.collection("galerie_photos")
+      .where("equipe","==",equipe)
+      .get();
+    esivoGalleryPhotos = snap.docs.map(doc => ({id:doc.id,...doc.data()}))
+      .filter(photo => ESIVO_GALLERY_TEAMS.includes(photo.equipe) && photo.url)
+      .sort((a,b) => {
+        const da = a.createdAt?.toMillis?.() || 0;
+        const db = b.createdAt?.toMillis?.() || 0;
+        return db - da;
+      });
+    afficherAlbumGalerie(equipe);
   } catch (erreur) {
     console.error("Chargement de la galerie :",erreur);
     grid.innerHTML = '<div class="esivo-gallery-empty"><span>!</span><strong>La galerie ne peut pas être chargée pour le moment.</strong><small>Réessaie dans quelques instants.</small></div>';
@@ -12536,7 +12545,7 @@ function naviguerPhotoGalerie(delta) {
 }
 
 function initialiserGaleriePhotos() {
-  document.querySelectorAll(".esivo-gallery-team").forEach(button => button.addEventListener("click",()=>afficherAlbumGalerie(button.dataset.galleryTeam)));
+  document.querySelectorAll(".esivo-gallery-team").forEach(button => button.addEventListener("click",()=>chargerGaleriePhotos(button.dataset.galleryTeam)));
   const grid = document.getElementById("esivoGalleryGrid");
   if (grid) grid.addEventListener("click",event => {
     const card = event.target.closest("[data-gallery-photo-index]");
@@ -12572,12 +12581,46 @@ async function chargerListeGaleriePhotosAdmin() {
   const conteneur = document.getElementById("esivoGalleryAdminList");
   if (!conteneur) return;
   try {
-    const snap = await window.esivoDb.collection("galerie_photos").orderBy("createdAt","desc").get();
+    const snap = await window.esivoDb.collection("galerie_photos").orderBy("createdAt","desc").limit(30).get();
     const photos = snap.docs.map(doc=>({id:doc.id,...doc.data()}));
     if (!photos.length) {conteneur.innerHTML="<p>Aucune photo publiée pour le moment.</p>";return;}
     conteneur.innerHTML = photos.map(photo=>`
       <div class="esivo-gallery-admin-row"><img src="${esivoGalleryEscape(photo.url)}" alt=""><div><strong>${esivoGalleryEscape(photo.equipe)}</strong><small>${esivoGalleryEscape(photo.caption || "Sans légende")}</small></div><button type="button" onclick="supprimerPhotoGalerieAdmin('${esivoGalleryEscape(photo.id)}')">Supprimer</button></div>`).join("");
   } catch(erreur) {console.error("Liste galerie admin :",erreur);conteneur.textContent="Impossible de charger les photos. Vérifie les règles Firestore.";}
+}
+
+async function esivoGalerieCompresserImage(fichier) {
+  const image = await new Promise((resolve,reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("Impossible de lire l'image."));
+      img.src = reader.result;
+    };
+    reader.onerror = () => reject(new Error("Lecture du fichier impossible."));
+    reader.readAsDataURL(fichier);
+  });
+
+  const canvas = document.createElement("canvas");
+  const contexte = canvas.getContext("2d");
+  if (!contexte) throw new Error("Compression d'image indisponible sur ce navigateur.");
+
+  // Firestore limite chaque document à 1 Mio : on garde une marge confortable.
+  for (const dimension of [1400,1200,1000,850,700,600]) {
+    const ratio = Math.min(1,dimension/Math.max(image.width,image.height));
+    canvas.width = Math.max(1,Math.round(image.width*ratio));
+    canvas.height = Math.max(1,Math.round(image.height*ratio));
+    contexte.fillStyle = "#ffffff";
+    contexte.fillRect(0,0,canvas.width,canvas.height);
+    contexte.drawImage(image,0,0,canvas.width,canvas.height);
+
+    for (const qualite of [0.78,0.68,0.58,0.48]) {
+      const dataUrl = canvas.toDataURL("image/jpeg",qualite);
+      if (dataUrl.length <= 340000) return dataUrl;
+    }
+  }
+  throw new Error("Cette photo reste trop volumineuse après compression. Choisis une image moins détaillée.");
 }
 
 async function publierPhotosGalerieAdmin() {
@@ -12593,24 +12636,21 @@ async function publierPhotosGalerieAdmin() {
   if (!fichiers.length) {if(message)message.textContent="Sélectionne au moins une photo.";return;}
   if (fichiers.some(file=>!["image/jpeg","image/png","image/webp"].includes(file.type))) {if(message)message.textContent="Seuls les fichiers JPG, PNG et WEBP sont acceptés.";return;}
   if (fichiers.some(file=>file.size>12*1024*1024)) {if(message)message.textContent="Chaque photo doit faire moins de 12 Mo.";return;}
-  if (bouton) {bouton.disabled=true;bouton.textContent="Publication en cours…";}
+  if (bouton) {bouton.disabled=true;bouton.textContent="Compression et publication…";}
   let publies=0;
   try {
     for (const fichier of fichiers) {
-      const image = await new Promise((resolve,reject)=>{
-        const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=reader.result;};reader.onerror=reject;reader.readAsDataURL(fichier);
+      const url = await esivoGalerieCompresserImage(fichier);
+      const docRef = window.esivoDb.collection("galerie_photos").doc();
+      await docRef.set({
+        equipe,
+        caption,
+        url,
+        createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+        createdBy:utilisateur.uid,
+        originalName:fichier.name,
+        storageMode:"firestore-data-url"
       });
-      const canvas=document.createElement("canvas");
-      const ratio=Math.min(1,1800/Math.max(image.width,image.height));
-      canvas.width=Math.round(image.width*ratio);canvas.height=Math.round(image.height*ratio);
-      canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);
-      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",0.84));
-      if(!blob)throw new Error("Compression impossible pour "+fichier.name);
-      const docRef=window.esivoDb.collection("galerie_photos").doc();
-      const chemin="galerie/"+docRef.id+".jpg";
-      const upload=await firebase.storage().ref(chemin).put(blob,{contentType:"image/jpeg"});
-      const url=await upload.ref.getDownloadURL();
-      await docRef.set({equipe,caption,url,storagePath:chemin,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:utilisateur.uid,originalName:fichier.name});
       publies++;
       if(message)message.textContent=publies+" / "+fichiers.length+" photo(s) publiée(s)…";
     }
@@ -12619,9 +12659,10 @@ async function publierPhotosGalerieAdmin() {
     const preview=document.getElementById("esivoGalleryAdminPreview");if(preview)preview.innerHTML="";
     const cap=document.getElementById("esivoGalleryAdminCaption");if(cap)cap.value="";
     await chargerListeGaleriePhotosAdmin();
+    await chargerGaleriePhotos(equipe);
   } catch(erreur) {
     console.error("Publication galerie :",erreur);
-    if(message)message.textContent="Publication interrompue après "+publies+" photo(s). "+(erreur.code==="storage/unauthorized"||erreur.code==="permission-denied"?"Les règles de sécurité Firebase Storage / Firestore doivent autoriser l'administrateur.":(erreur.message||"Vérifie la connexion et les règles Firebase."));
+    if(message)message.textContent="Publication interrompue après "+publies+" photo(s). "+(erreur.code==="permission-denied"?"Les règles Firestore refusent l'écriture.":(erreur.message||"Vérifie la connexion et réessaie."));
   } finally {if(bouton){bouton.disabled=false;bouton.textContent="Publier les photos";}}
 }
 
@@ -12630,14 +12671,11 @@ async function supprimerPhotoGalerieAdmin(id) {
   if(!utilisateur||utilisateur.uid!==ADMIN_UID)return alert("Accès refusé.");
   if(!confirm("Supprimer définitivement cette photo de la galerie ?"))return;
   try {
-    const ref=window.esivoDb.collection("galerie_photos").doc(id);
-    const snap=await ref.get();
-    if(!snap.exists)return;
-    const photo=snap.data();
-    if(photo.storagePath) await firebase.storage().ref(photo.storagePath).delete();
-    await ref.delete();
+    // L'image est intégrée au document Firestore : aucune opération Storage n'est nécessaire.
+    await window.esivoDb.collection("galerie_photos").doc(id).delete();
     await chargerListeGaleriePhotosAdmin();
-  } catch(erreur) {console.error("Suppression photo galerie :",erreur);alert("Impossible de supprimer cette photo. Vérifie les règles Firebase.");}
+    await chargerGaleriePhotos(esivoGalleryActiveTeam);
+  } catch(erreur) {console.error("Suppression photo galerie :",erreur);alert("Impossible de supprimer cette photo. Vérifie les règles Firestore.");}
 }
 
 
@@ -13315,11 +13353,11 @@ function showPage(page) {
 </div>
 
 <div class="content-card esivo-gallery-admin" id="admin-galerie" style="margin-top:20px;">
-  <div class="esivo-gallery-admin-head"><div><span>ESIVO · MÉDIATHÈQUE</span><h3>▧ Gestion de la galerie photos</h3><p>Ajoute des souvenirs dans le bon album. Tu peux sélectionner plusieurs photos en une fois.</p></div><b>01—05</b></div>
+  <div class="esivo-gallery-admin-head"><div><span>ESIVO · MÉDIATHÈQUE</span><h3>▧ Gestion de la galerie photos</h3><p>Ajoute des souvenirs dans le bon album. Tu peux sélectionner plusieurs photos en une fois. Les images sont compressées puis enregistrées dans Firestore, sans Firebase Storage.</p></div><b>01—05</b></div>
   <div class="esivo-gallery-admin-form">
     <div class="form-group"><label for="esivoGalleryAdminTeam">Album de destination</label><select id="esivoGalleryAdminTeam"><option value="Seniors A">Seniors A</option><option value="Seniors B">Seniors B</option><option value="Seniors C">Seniors C</option><option value="Seniors Vétérans">Seniors Vétérans</option><option value="Seniors Féminines à 8">Seniors Féminines à 8</option></select></div>
     <div class="form-group"><label for="esivoGalleryAdminCaption">Légende (facultatif)</label><input id="esivoGalleryAdminCaption" type="text" maxlength="100" placeholder="Ex. : Une belle victoire à domicile"></div>
-    <label class="esivo-gallery-drop" for="esivoGalleryAdminFiles"><span>＋</span><strong>Choisir les photos</strong><small>JPG, PNG ou WEBP · plusieurs fichiers possibles</small><input id="esivoGalleryAdminFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+    <label class="esivo-gallery-drop" for="esivoGalleryAdminFiles"><span>＋</span><strong>Choisir les photos</strong><small>JPG, PNG ou WEBP · plusieurs fichiers possibles · 340 Ko maximum après compression</small><input id="esivoGalleryAdminFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
     <div id="esivoGalleryAdminPreview" class="esivo-gallery-admin-preview"></div>
     <button type="button" class="btn-primary" id="esivoGalleryAdminUpload" onclick="publierPhotosGalerieAdmin()">Publier les photos</button>
     <p id="esivoGalleryAdminMessage" role="status"></p>
