@@ -20101,6 +20101,12 @@ async function supprimerMonCompte() {
       );
     }
 
+    // Supprimer les pronostics encore modifiables avant les autres données.
+    // Si le coup d'envoi survient entre la pré-vérification et cette écriture,
+    // les règles Firestore refusent la suppression et les autres données restent intactes.
+    message.textContent = "Suppression de tes pronostics...";
+    await supprimerReferences(mesParticipations);
+
     // 1. Retirer toutes les réactions déposées par ce membre.
     message.textContent = "Suppression de tes réactions...";
     const mesReactions = await db.collectionGroup("reactions")
@@ -20121,12 +20127,6 @@ async function supprimerMonCompte() {
       await supprimerReferences(reactions.docs.map(doc => doc.ref), 10);
     }
     await supprimerReferences(mesCommentaires.docs.map(doc => doc.ref));
-
-    // 3. Supprimer uniquement ses pronostics encore modifiables.
-    // Les pronostics verrouillés ont été détectés avant toute suppression.
-    // Les documents parents "pronostics/{matchId}" restent intacts.
-    message.textContent = "Suppression de tes pronostics...";
-    await supprimerReferences(mesParticipations);
 
     // 4. Supprimer ses documents personnels et ses données de classement.
     message.textContent = "Suppression de ton profil et de tes données...";
