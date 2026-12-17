@@ -20945,6 +20945,7 @@ function fermerNotifications() {
 
 
 let notificationsESIVO = [];
+let notificationsAdminESIVO = [];
   let notificationsJourMatchLocales = [];
   function genererNotificationsJourMatch() {
   const calendrier = window.calendriersFirebase || [];
@@ -21062,7 +21063,9 @@ function chargerNotifications() {
     return;
   }
 
-  window.esivoDb.collection("notifications").onSnapshot(snapshot => {
+  window.esivoDb.collection("notifications")
+    .where("publie", "==", true)
+    .onSnapshot(snapshot => {
     notificationsESIVO = snapshot.docs.map(doc => {
       const donnees = doc.data();
 
@@ -21863,14 +21866,38 @@ async function chargerNotificationsAdmin() {
   liste.textContent = "Chargement des notifications...";
 
   try {
-    const snapshot = await window.esivoDb
+    let snapshot = await window.esivoDb
       .collection("notifications")
       .get();
+
+    // Avant ce filtrage, les documents sans champ "publie" étaient affichés
+    // comme publiés. On conserve ce comportement en les normalisant une fois.
+    const notificationsAnciennes = snapshot.docs.filter(doc =>
+      typeof doc.data().publie !== "boolean"
+    );
+
+    for (let i = 0; i < notificationsAnciennes.length; i += 450) {
+      const lot = window.esivoDb.batch();
+      notificationsAnciennes.slice(i, i + 450).forEach(doc => {
+        lot.update(doc.ref, {
+          publie: true,
+          dateModification: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      });
+      await lot.commit();
+    }
+
+    if (notificationsAnciennes.length > 0) {
+      snapshot = await window.esivoDb
+        .collection("notifications")
+        .get();
+    }
 
     const notifications = snapshot.docs.map(doc => ({
       id: doc.id,
       ...doc.data()
     }));
+    notificationsAdminESIVO = notifications;
 
     notifications.sort((a, b) =>
       (b.dateCreation?.toMillis?.() || 0) -
@@ -21949,7 +21976,7 @@ async function chargerNotificationsAdmin() {
 
 
 function modifierNotificationAdmin(id) {
-  const notification = notificationsESIVO.find(item => item.id === id);
+  const notification = notificationsAdminESIVO.find(item => item.id === id);
 
   if (!notification) {
     alert("Notification introuvable.");
