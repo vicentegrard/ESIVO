@@ -20064,6 +20064,49 @@ async function supprimerMonCompte() {
       }
     }
 
+    // Vérifier tous les pronostics AVANT toute suppression de données.
+    // Un pronostic verrouillé ne peut plus être supprimé par son propriétaire.
+    // Sans serveur payant, l'administration doit alors effectuer le nettoyage
+    // manuel avant que le membre puisse relancer la suppression de son compte.
+    message.textContent = "Vérification de tes pronostics...";
+    const fichesPronostics = await db.collection("pronostics").get();
+    const mesParticipations = [];
+    const pronosticsVerrouilles = [];
+
+    for (const fiche of fichesPronostics.docs) {
+      const participation = await fiche.ref.collection("participants").doc(uid).get();
+      if (!participation.exists) continue;
+
+      mesParticipations.push(participation.ref);
+      const donneesMatch = fiche.data() || {};
+      const coupEnvoi = donneesMatch.kickoffAt?.toDate
+        ? donneesMatch.kickoffAt.toDate()
+        : null;
+
+      // En cas de métadonnée absente ou invalide, on bloque par prudence :
+      // mieux vaut demander une vérification admin que contourner le verrou.
+      if (!(coupEnvoi instanceof Date) || !Number.isFinite(coupEnvoi.getTime())
+        || coupEnvoi <= new Date()) {
+        pronosticsVerrouilles.push(fiche.id);
+      }
+    }
+
+    if (pronosticsVerrouilles.length) {
+      throw new Error(
+        "La suppression est momentanément bloquée : tu as " +
+        pronosticsVerrouilles.length +
+        " pronostic(s) déjà verrouillé(s). Pour préserver l'équité du classement, " +
+        "contacte l'administration ESIVO afin qu'elle effectue leur nettoyage. " +
+        "Aucune de tes données n'a été supprimée ; tu pourras relancer la procédure ensuite."
+      );
+    }
+
+    // Supprimer les pronostics encore modifiables avant les autres données.
+    // Si le coup d'envoi survient entre la pré-vérification et cette écriture,
+    // les règles Firestore refusent la suppression et les autres données restent intactes.
+    message.textContent = "Suppression de tes pronostics...";
+    await supprimerReferences(mesParticipations);
+
     // 1. Retirer toutes les réactions déposées par ce membre.
     message.textContent = "Suppression de tes réactions...";
     const mesReactions = await db.collectionGroup("reactions")
@@ -20084,18 +20127,6 @@ async function supprimerMonCompte() {
       await supprimerReferences(reactions.docs.map(doc => doc.ref), 10);
     }
     await supprimerReferences(mesCommentaires.docs.map(doc => doc.ref));
-
-    // 3. Supprimer uniquement ses pronostics dans chaque rencontre.
-    // Les documents parents "pronostics/{matchId}" restent intacts.
-    message.textContent = "Suppression de tes pronostics...";
-    const fichesPronostics = await db.collection("pronostics").get();
-    const mesParticipations = [];
-
-    for (const fiche of fichesPronostics.docs) {
-      const participation = await fiche.ref.collection("participants").doc(uid).get();
-      if (participation.exists) mesParticipations.push(participation.ref);
-    }
-    await supprimerReferences(mesParticipations);
 
     // 4. Supprimer ses documents personnels et ses données de classement.
     message.textContent = "Suppression de ton profil et de tes données...";
