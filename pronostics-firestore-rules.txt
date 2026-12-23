@@ -131,8 +131,15 @@ match /pronostics/{matchId} {
         || request.resource.data.qualifieEquipe == "adversaire")
       && request.resource.data.updatedAt == request.time;
 
-    // Un pronostic envoyé ne peut pas être effacé pour contourner le verrouillage.
-    allow delete: if false;
+    // Le propriétaire peut supprimer son pronostic avant le coup d'envoi.
+    // Après le coup d'envoi, seul un administrateur peut le supprimer.
+    allow delete: if isAdmin()
+      || (
+        estProprietaire()
+        && exists(/databases/$(database)/documents/pronostics/$(matchId))
+        && matchPronostic().kickoffAt is timestamp
+        && matchPronostic().kickoffAt > request.time
+      );
   }
 }
 
@@ -140,13 +147,17 @@ match /pronostics/{matchId} {
 match /pronostics_points/{uid} {
   allow read: if request.auth != null
     && (request.auth.uid == uid || isAdmin());
-  // Les membres peuvent consulter leurs points, mais pas supprimer leur historique.
-  allow write: if isAdmin();
+  // Le membre peut supprimer son propre document lors de la suppression du compte.
+  allow create, update: if isAdmin();
+  allow delete: if isAdmin()
+    || (request.auth != null && request.auth.uid == uid);
 }
 
 // Classement public : seule l'administration peut publier les points.
 match /pronostics_classement/{uid} {
   allow read: if true;
-  // Le classement est public ; toute écriture, y compris la suppression, est réservée aux dirigeants.
-  allow write: if isAdmin();
+  // Le classement est public. Le membre peut supprimer son propre document.
+  allow create, update: if isAdmin();
+  allow delete: if isAdmin()
+    || (request.auth != null && request.auth.uid == uid);
 }
