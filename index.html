@@ -20760,24 +20760,21 @@ async function inscrireAvecEmail() {
     return;
   }
 
+  let resultat;
+
+  // La création Auth est l'étape déterminante : ne pas la faire dépendre
+  // de la création des documents Firestore du profil.
   try {
-    const resultat = await window.esivoAuth.createUserWithEmailAndPassword(
+    resultat = await window.esivoAuth.createUserWithEmailAndPassword(
       email,
       password
     );
-
-    await assurerProfilPublicUtilisateur(resultat.user);
-    await resultat.user.sendEmailVerification();
-    await window.esivoAuth.signOut();
-
-    message.textContent =
-      "Ton compte est créé ! Consulte tes e-mails pour vérifier ton adresse avant de te connecter.";
   } catch (erreur) {
-    console.error("Erreur lors de l'inscription :", erreur);
+    console.error("Erreur lors de la création du compte :", erreur);
 
     if (erreur.code === "auth/email-already-in-use") {
       message.textContent =
-        "Cette adresse possède déjà un compte. Essaie de te connecter ou utilise Google.";
+        "Un compte existe déjà avec cette adresse. Essaie de te connecter ou utilise « Mot de passe oublié ? » si tu ne connais plus ton mot de passe.";
     } else if (erreur.code === "auth/invalid-email") {
       message.textContent = "L'adresse e-mail n'est pas valide.";
     } else if (erreur.code === "auth/weak-password") {
@@ -20785,6 +20782,31 @@ async function inscrireAvecEmail() {
     } else {
       message.textContent = "Impossible de créer ton compte. Réessaie.";
     }
+    return;
+  }
+
+  let verificationEnvoyee = false;
+
+  try {
+    await resultat.user.sendEmailVerification();
+    verificationEnvoyee = true;
+  } catch (erreur) {
+    console.error("Compte créé, mais envoi du mail de vérification impossible :", erreur);
+  }
+
+  // Une erreur d'envoi du mail ne doit pas laisser la session ouverte.
+  try {
+    await window.esivoAuth.signOut();
+  } catch (erreur) {
+    console.error("Impossible de fermer la session après l'inscription :", erreur);
+  }
+
+  if (verificationEnvoyee) {
+    message.textContent =
+      "Ton compte est créé ! Consulte tes e-mails pour vérifier ton adresse avant de te connecter.";
+  } else {
+    message.textContent =
+      "Ton compte est créé, mais le mail de vérification n'a pas pu être envoyé. Essaie de te connecter pour demander un nouveau lien.";
   }
 }
 
@@ -20806,11 +20828,34 @@ async function connecterAvecEmail() {
     );
 
     if (!resultat.user.emailVerified) {
-      await resultat.user.sendEmailVerification();
-      await window.esivoAuth.signOut();
+      let verificationEnvoyee = false;
 
+      try {
+        await resultat.user.sendEmailVerification();
+        verificationEnvoyee = true;
+      } finally {
+        await window.esivoAuth.signOut();
+      }
+
+      message.textContent = verificationEnvoyee
+        ? "Ton adresse n'est pas encore vérifiée. Nous venons de t'envoyer un nouveau lien de vérification."
+        : "Ton adresse n'est pas encore vérifiée. L'envoi du lien a échoué ; réessaie dans quelques instants.";
+      return;
+    }
+
+    // Récupère aussi les comptes dont l'inscription a été interrompue
+    // avant la création de leur fiche membre ou de leur profil public.
+    try {
+      await assurerProfilPublicUtilisateur(resultat.user);
+    } catch (erreurProfil) {
+      console.error("Impossible d'initialiser le profil après connexion :", erreurProfil);
+      try {
+        await window.esivoAuth.signOut();
+      } catch (erreurDeconnexion) {
+        console.error("Impossible de fermer la session après l'échec du profil :", erreurDeconnexion);
+      }
       message.textContent =
-        "Ton adresse n'est pas encore vérifiée. Nous venons de t'envoyer un nouveau lien de vérification.";
+        "Connexion impossible pour le moment : ton compte existe, mais ton profil n'a pas pu être initialisé. Réessaie un peu plus tard.";
       return;
     }
 
@@ -20823,8 +20868,8 @@ async function connecterAvecEmail() {
         erreur.code === "auth/wrong-password" ||
         erreur.code === "auth/invalid-credential") {
       message.textContent = "Adresse e-mail ou mot de passe incorrect.";
-        } else {
-      message.textContent = "Erreur : " + erreur.code;
+    } else {
+      message.textContent = "Erreur : " + (erreur.code || "connexion impossible");
     }
   }
 }
